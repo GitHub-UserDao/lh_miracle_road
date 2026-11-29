@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttribute;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttributeProvider;
+import dev.lhkongyu.lhmiracleroad.client.screen.occupation.OccupationLoadingScreen;
 import dev.lhkongyu.lhmiracleroad.client.screen.overlay.SoulHudOverlay;
 import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
 import net.minecraft.client.Minecraft;
@@ -49,6 +50,9 @@ public record ClientOccupationMessage(JsonObject playerOccupationAttributeObject
                 PlayerOccupationAttribute playerOccupationAttribute = optionalPlayerOccupationAttribute.get();
 
                 String occupationId = LHMiracleRoadTool.isAsString(playerOccupationAttributeObject.get("occupationId"));
+                if (clientPlayer == mc.player && mc.screen instanceof OccupationLoadingScreen loadingScreen) {
+                    loadingScreen.receiveOccupation(occupationId);
+                }
                 if (occupationId == null || occupationId.isEmpty()){
                     playerOccupationAttribute.setOccupationId(null);
                     return;

@@ -1,13 +1,10 @@
 package dev.lhkongyu.lhmiracleroad.client.screen.occupation;
 
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
-import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttributeProvider;
 import dev.lhkongyu.lhmiracleroad.config.initItem.StarterItemPreview;
 import dev.lhkongyu.lhmiracleroad.config.occupation.Occupation;
 import dev.lhkongyu.lhmiracleroad.config.occupation.OccupationAttribute;
 import dev.lhkongyu.lhmiracleroad.data.ClientData;
-import dev.lhkongyu.lhmiracleroad.packet.PlayerChannel;
-import dev.lhkongyu.lhmiracleroad.packet.PlayerOccupationMessage;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.player.RemotePlayer;
@@ -17,16 +14,20 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 public class OccupationChooseScreen extends OccupationTextureScreen {
 
     private static final int DETAILS_TEXT_COLOR = 0xC56F49;
+    private static final String DEFAULT_OCCUPATION_ID = "outcast";
 
     private static final ResourceLocation BACKGROUND =
             new ResourceLocation(LHMiracleRoad.MODID, "textures/gui/new/occupation_background.png");
 
+    private final Consumer<String> onSelect;
     private String selectedOccupationId;
     private LocalPlayer modelOwner;
     private RemotePlayer mannequin;
@@ -34,7 +35,7 @@ public class OccupationChooseScreen extends OccupationTextureScreen {
 
     private OccupationImageButton confirmButton;
 
-    public OccupationChooseScreen() {
+    public OccupationChooseScreen(Consumer<String> onSelect) {
         super(BACKGROUND, List.of(
                 pageLeftButton(14, 110),
                 pageRightButton(60, 110)
@@ -43,6 +44,7 @@ public class OccupationChooseScreen extends OccupationTextureScreen {
                 titleFrameImage(75, 56)
         ), Component.translatable("lhmiracleroad.gui.titles.init_item"),
                 Component.translatable("lhmiracleroad.gui.titles.init_attribute"));
+        this.onSelect = onSelect;
     }
 
     @Override
@@ -58,17 +60,29 @@ public class OccupationChooseScreen extends OccupationTextureScreen {
     }
 
     private boolean canConfirmOccupation() {
-        return minecraft != null && minecraft.player != null && displayedOccupation() != null
-                && minecraft.player.getCapability(PlayerOccupationAttributeProvider.PLAYER_OCCUPATION_ATTRIBUTE_PROVIDER)
-                .map(attributes -> attributes.getOccupationId() == null || attributes.getOccupationId().isBlank())
-                .orElse(false);
+        return displayedOccupation() != null;
     }
 
     private void confirmOccupation() {
         Occupation occupation = displayedOccupation();
         if (occupation == null || !canConfirmOccupation()) return;
-        PlayerChannel.sendToServer(new PlayerOccupationMessage(occupation.getId()));
-        onClose();
+        onSelect.accept(occupation.getId());
+    }
+
+    @Override
+    public void onClose() {
+        var catalog = ClientData.OCCUPATION_CATALOG;
+        if (catalog.containsKey(DEFAULT_OCCUPATION_ID)) {
+            onSelect.accept(DEFAULT_OCCUPATION_ID);
+        } else if (!catalog.isEmpty()) {
+            onSelect.accept(catalog.firstKey());
+        }
+    }
+
+    @Override
+    public void renderBackground(@NotNull GuiGraphics graphics) {
+        renderDirtBackground(graphics);
+        super.renderBackground(graphics);
     }
 
     @Override

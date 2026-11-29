@@ -117,19 +117,20 @@ public class PlayerForgeEvent {
      */
     @SubscribeEvent
     public static void playerLoggedInEvent(PlayerEvent.PlayerLoggedInEvent event){
-        Player player = event.getEntity();
-        Optional<PlayerOccupationAttribute> playerOccupationAttributeOptional = event.getEntity().getCapability(PlayerOccupationAttributeProvider.PLAYER_OCCUPATION_ATTRIBUTE_PROVIDER).resolve();
-        if (playerOccupationAttributeOptional.isPresent()) {
-            PlayerOccupationAttribute playerOccupationAttribute = playerOccupationAttributeOptional.get();
-            playerOccupationAttribute.setCurioAttributeLevel(Maps.newHashMap());
-            playerOccupationAttribute.queueCurioPenaltyRefresh();
-            loggedInSyncAttribute(playerOccupationAttribute, (ServerPlayer) player);
-            SyncTool.synchronizationClient(playerOccupationAttribute, (ServerPlayer) player);
-            //更新玩家奖惩状态
-            ItemPunishmentTool.refreshPenalties((ServerPlayer) player, playerOccupationAttribute);
-        }else {
-            SyncTool.synchronizationSoul(0, (ServerPlayer) player,0);
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        var data = player.getCapability(PlayerOccupationAttributeProvider.PLAYER_OCCUPATION_ATTRIBUTE_PROVIDER)
+                .resolve().orElse(null);
+        if (data == null) {
+            SyncTool.synchronizationSoul(0, player, 0);
+            return;
         }
+        data.setCurioAttributeLevel(Maps.newHashMap());
+        data.queueCurioPenaltyRefresh();
+        if (data.getOccupationId() != null && !data.getOccupationId().isBlank()) {
+            PlayerAttributeTool.restoreConfiguredOccupation(player, data);
+        }
+        SyncTool.synchronizationClient(data, player);
+        ItemPunishmentTool.refreshPenalties(player, data);
     }
 
     //交互事件
@@ -164,20 +165,6 @@ public class PlayerForgeEvent {
                 }
             }
             SyncTool.synchronizationClient(playerOccupationAttribute, (ServerPlayer) player);
-        }
-    }
-
-    /**
-     * 登录时 配置文件有可能进行修改之类的，或加上属性所需要的mod，需根据现有的条件下进行重新计算属性来达到同步
-     * @param playerOccupationAttribute
-     * @param player
-     */
-    private static void loggedInSyncAttribute(PlayerOccupationAttribute playerOccupationAttribute,ServerPlayer player){
-        String occupationId = playerOccupationAttribute.getOccupationId();
-        if (occupationId != null && !occupationId.isBlank()) {
-            PlayerAttributeTool.restoreConfiguredOccupation(player, playerOccupationAttribute);
-        } else {
-            player.sendSystemMessage(Component.translatable("lhmiracleroad.gui.prompt"));
         }
     }
 

@@ -93,7 +93,9 @@
   "lhmiracleroad.gui.attribute.text.details.agile_bow_mining_speed": "弓射速 %s",
   "lhmiracleroad.gui.attribute.text.details.armor_penetration": "护甲穿透 %s",
 
-  "lhmiracleroad.gui.prompt": "按H键选择职业",
+  "lhmiracleroad.gui.upgrade_hint": "按 %s 键可进行升级",
+  "lhmiracleroad.gui.selection.no_occupations": "服务器未配置可选职业，无法进入。",
+  "lhmiracleroad.gui.selection.sync_failed": "无法加载你的职业数据，请重新连接。",
   "lhmiracleroad.tooltip.describe.heavy": "+%s 沉重",
   "lhmiracleroad.tooltip.describe.power": "需要力量 %s",
   "lhmiracleroad.tooltip.describe.agile": "需要敏捷 %s",
