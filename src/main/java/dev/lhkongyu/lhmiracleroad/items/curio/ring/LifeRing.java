@@ -1,5 +1,6 @@
 package dev.lhkongyu.lhmiracleroad.items.curio.ring;
 
+import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig.Stat;
 import com.google.common.collect.ImmutableMultimap;
 import dev.lhkongyu.lhmiracleroad.items.curio.RingItem;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -16,9 +17,11 @@ import java.util.UUID;
  */
 public class LifeRing {
 
+    public static final double MAX_HEALTH = .2;
+
     public static RingItem addAttributeModifier(){
         ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
-        builder.put(Attributes.MAX_HEALTH, new AttributeModifier(UUID.fromString("e8e52ef2-a768-b716-ac00-6e77077b1f8a"), "", .25, AttributeModifier.Operation.MULTIPLY_BASE));
+        builder.put(Attributes.MAX_HEALTH, Stat.LIFE_RING_MAX_HEALTH.modifier(UUID.fromString("e8e52ef2-a768-b716-ac00-6e77077b1f8a"), AttributeModifier.Operation.MULTIPLY_BASE));
         return new RingItem(new Item.Properties().rarity(Rarity.RARE),builder.build());
     }
 

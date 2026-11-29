@@ -163,7 +163,10 @@ public class ItemEvent {
         if (event.phase == TickEvent.Phase.END && event.player instanceof ServerPlayer player) {
             // Curios fires its change event before applying the new item's equip effects.
             player.getCapability(PlayerOccupationAttributeProvider.PLAYER_OCCUPATION_ATTRIBUTE_PROVIDER).ifPresent(attributes -> {
-                if (attributes.consumeCurioPenaltyRefresh()) ItemPunishmentTool.refreshPenalties(player, attributes);
+                if (attributes.consumeCurioPenaltyRefresh()) {
+                    if (CurioEquipmentTool.refreshLevels(player, attributes)) SyncTool.synchronizationClient(attributes, player);
+                    ItemPunishmentTool.refreshPenalties(player, attributes);
+                }
             });
             ItemPunishmentTool.updateLoad(player);
         }

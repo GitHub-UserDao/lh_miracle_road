@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import dev.lhkongyu.lhmiracleroad.config.ShowGuiAttributeConfig;
+import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.HashSet;
@@ -42,6 +43,7 @@ final class ConfigEditorValidation {
             case TROPHY -> trophies(original, edited, rules);
             case COMMON -> CommonConfigEditor.validate(edited);
             case SOUL -> soul(original, edited);
+            case CURIO -> CurioConfig.validate(edited);
         }
     }
 

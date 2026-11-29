@@ -5,6 +5,7 @@ import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttributeProvider;
 import dev.lhkongyu.lhmiracleroad.client.screen.occupation.OccupationChooseScreen;
 import dev.lhkongyu.lhmiracleroad.client.screen.occupation.UpgradeInterfaceScreen;
 import dev.lhkongyu.lhmiracleroad.data.ClientData;
+import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig;
 import dev.lhkongyu.lhmiracleroad.config.strengthen.StrengthenConfig;
 import dev.lhkongyu.lhmiracleroad.items.trophy.TrophyManager;
 import net.minecraft.client.KeyMapping;
@@ -36,6 +37,7 @@ public class ClientEvents {
             ClientData.resetEquipment(null);
             ClientData.setWeaponTypes(null);
             ClientData.setSoulRewards(null);
+            CurioConfig.setClientSnapshot(null);
             ClientData.setOccupationLevelBase(null);
             StrengthenConfig.setClientSnapshot(null);
             TrophyManager.setClientSnapshot(null);

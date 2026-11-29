@@ -1,5 +1,6 @@
 package dev.lhkongyu.lhmiracleroad.items.curio.ring;
 
+import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig.Stat;
 import com.google.common.collect.ImmutableMultimap;
 import dev.lhkongyu.lhmiracleroad.attributes.LHMiracleRoadAttributes;
 import dev.lhkongyu.lhmiracleroad.items.curio.RingItem;
@@ -15,10 +16,14 @@ import java.util.UUID;
 
 public class MagicRing {
 
+    public static final double MAGIC_DAMAGE_ADDITION = .26;
+
+    public static final double DAMAGE_REDUCTION = -.08;
+
     public static RingItem addAttributeModifier(){
         ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
-        builder.put(LHMiracleRoadAttributes.MAGIC_ATTRIBUTE_DAMAGE, new AttributeModifier(UUID.fromString("9861f5dc-d42b-4293-997d-de85f32fa474"), "", 0.26, AttributeModifier.Operation.MULTIPLY_BASE));
-        builder.put(LHMiracleRoadAttributes.DAMAGE_REDUCTION, new AttributeModifier(UUID.fromString("7e3ae3b3-3fb4-4113-aa58-8ea98ec81d42"), "", -.08, AttributeModifier.Operation.MULTIPLY_TOTAL));
+        builder.put(LHMiracleRoadAttributes.MAGIC_ATTRIBUTE_DAMAGE, Stat.MAGIC_RING_MAGIC_DAMAGE_ADDITION.modifier(UUID.fromString("9861f5dc-d42b-4293-997d-de85f32fa474"), AttributeModifier.Operation.MULTIPLY_BASE));
+        builder.put(LHMiracleRoadAttributes.DAMAGE_REDUCTION, Stat.MAGIC_RING_DAMAGE_REDUCTION.modifier(UUID.fromString("7e3ae3b3-3fb4-4113-aa58-8ea98ec81d42"), AttributeModifier.Operation.MULTIPLY_TOTAL));
         if (LHMiracleRoadTool.isModExist("irons_spellbooks")) {
             String attributeName = "irons_spellbooks:ice_spell_power";
             ResourceLocation resourceLocation = ForgeRegistries.ATTRIBUTES.getKeys()
@@ -29,7 +34,7 @@ public class MagicRing {
 
             Attribute instanceAttribute = ForgeRegistries.ATTRIBUTES.getValue(resourceLocation);
             if (instanceAttribute != null) {
-                builder.put(instanceAttribute, new AttributeModifier(UUID.fromString("89939908-8925-4c39-a6ab-087389962aa9"), "", 0.26, AttributeModifier.Operation.MULTIPLY_BASE));
+                builder.put(instanceAttribute, Stat.MAGIC_RING_MAGIC_DAMAGE_ADDITION.modifier(UUID.fromString("89939908-8925-4c39-a6ab-087389962aa9"), AttributeModifier.Operation.MULTIPLY_BASE));
             }
         }
         return new RingItem(new Item.Properties().rarity(Rarity.EPIC),builder.build());

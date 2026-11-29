@@ -1,5 +1,6 @@
 package dev.lhkongyu.lhmiracleroad.items.curio.talisman;
 
+import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig.Stat;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerCurio;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerCurioProvider;
 import net.minecraft.nbt.CompoundTag;
@@ -11,7 +12,13 @@ import java.util.Optional;
 
 public class HeartOfBloodLust {
 
-    private static final String TIMER_TAG = "HeartOfBloodLustTimer";
+    public static final double AUTOMATIC_RESTORE = 2;
+
+    public static final double KILL_RESTORE = 4;
+
+    public static final double PERCENTAGE_RECOVERY = 0.025;
+
+    public static final double ABSORPTION_UPPER_LIMIT = 0.45;
 
     public static void equipHeartOfBloodLust(LivingEntity livingEntity, boolean isEquipHeartOfBloodLust){
         livingEntity.getCapability(PlayerCurioProvider.PLAYER_CURIO_PROVIDER).ifPresent(playerCurio -> {
@@ -27,6 +34,8 @@ public class HeartOfBloodLust {
     public static void bloodLust(LivingEntity entity){
         if (entity.level().isClientSide) return;
 
+        String TIMER_TAG = "HeartOfBloodLustTimer";
+
         CompoundTag data = entity.getPersistentData();
         int timer = data.getInt(TIMER_TAG);
         timer++;
@@ -38,9 +47,9 @@ public class HeartOfBloodLust {
     }
 
     public static void restoreHp(LivingEntity entity){
-        float toAdd = 2f;
-        int hpA = (int) Math.max(entity.getMaxHealth() * .025f,1);
-        int absorptionUpperLimit = (int) (entity.getMaxHealth() * 0.45F);
+        float toAdd = (float) Stat.HEART_OF_BLOODLUST_AUTOMATIC_RESTORE.amount(entity.level().isClientSide);
+        int hpA = (int) Math.max(entity.getMaxHealth() * Stat.HEART_OF_BLOODLUST_PERCENTAGE_RECOVERY.amount(entity.level().isClientSide),1);
+        int absorptionUpperLimit = (int) (entity.getMaxHealth() * Stat.HEART_OF_BLOODLUST_ABSORPTION_UPPER_LIMIT.amount(entity.level().isClientSide));
         if (entity.getHealth() >= entity.getMaxHealth()) {
             float absorption = entity.getAbsorptionAmount();
             if (absorption < absorptionUpperLimit) {
@@ -54,9 +63,9 @@ public class HeartOfBloodLust {
     }
 
     public static void killRestoreHp(LivingEntity entity){
-        float toAdd = 4f;
-        int hpA = (int) Math.max(entity.getMaxHealth() * .025f,1);
-        int absorptionUpperLimit = (int) (entity.getMaxHealth() * 0.45F);
+        float toAdd = (float) Stat.HEART_OF_BLOODLUST_KILL_RESTORE.amount(entity.level().isClientSide);
+        int hpA = (int) Math.max(entity.getMaxHealth() * Stat.HEART_OF_BLOODLUST_PERCENTAGE_RECOVERY.amount(entity.level().isClientSide),1);
+        int absorptionUpperLimit = (int) (entity.getMaxHealth() * Stat.HEART_OF_BLOODLUST_ABSORPTION_UPPER_LIMIT.amount(entity.level().isClientSide));
         float absorption = entity.getAbsorptionAmount();
         if (absorption < absorptionUpperLimit) {
             float newAbsorption = Math.min(absorption + toAdd + hpA, absorptionUpperLimit);

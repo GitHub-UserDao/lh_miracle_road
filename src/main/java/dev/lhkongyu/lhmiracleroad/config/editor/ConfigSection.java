@@ -12,7 +12,8 @@ public enum ConfigSection {
     TROPHY,
     COMMON,
     SHOW_GUI_ATTRIBUTE,
-    SOUL;
+    SOUL,
+    CURIO;
 
     public Component label() {
         return Component.translatable("lhmiracleroad.config_editor.section." + name().toLowerCase(Locale.ROOT));

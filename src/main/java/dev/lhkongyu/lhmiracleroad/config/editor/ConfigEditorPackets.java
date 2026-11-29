@@ -5,6 +5,7 @@ import com.google.gson.JsonParser;
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
 import dev.lhkongyu.lhmiracleroad.client.screen.config.ConfigEditorScreen;
 import dev.lhkongyu.lhmiracleroad.client.screen.weaponPodium.WeaponPodiumMenu;
+import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig;
 import dev.lhkongyu.lhmiracleroad.config.strengthen.StrengthenConfig;
 import dev.lhkongyu.lhmiracleroad.items.trophy.TrophyManager;
 import dev.lhkongyu.lhmiracleroad.packet.PlayerChannel;
@@ -219,6 +220,7 @@ public final class ConfigEditorPackets {
                 JsonObject data = JsonParser.parseString(new String(bytes, StandardCharsets.UTF_8)).getAsJsonObject();
                 if (section == ConfigSection.EQUIPMENT) ClientDataMessage.installEquipmentSnapshot(data);
                 if (section == ConfigSection.TROPHY) TrophyManager.setClientSnapshot(data);
+                if (section == ConfigSection.CURIO) CurioConfig.setClientSnapshot(data);
                 if (section == ConfigSection.STRENGTHEN) {
                     StrengthenConfig.setClientSnapshot(data);
                     var player = Minecraft.getInstance().player;

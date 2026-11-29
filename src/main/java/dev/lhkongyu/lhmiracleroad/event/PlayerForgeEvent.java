@@ -70,6 +70,7 @@ public class PlayerForgeEvent {
             playerOccupationAttribute.setOccupationId(optional.getOccupationId());
             playerOccupationAttribute.setAttributeModifier(optional.getAttributeModifier());
             playerOccupationAttribute.setOccupationAttributeLevel(optional.getOccupationAttributeLevel());
+            playerOccupationAttribute.setCurioAttributeLevel(Maps.newHashMap(optional.getCurioAttributeLevel()));
             playerOccupationAttribute.setEmpiricalCalculationFormula(optional.getEmpiricalCalculationFormula());
             playerOccupationAttribute.setAttributeMaxLevel(optional.getAttributeMaxLevel());
             playerOccupationAttribute.setMaxLevel(optional.getMaxLevel());
@@ -89,6 +90,7 @@ public class PlayerForgeEvent {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         player.getCapability(PlayerOccupationAttributeProvider.PLAYER_OCCUPATION_ATTRIBUTE_PROVIDER).ifPresent(playerOccupationAttribute -> {
             againAttachAttribute(playerOccupationAttribute,player);
+            playerOccupationAttribute.queueCurioPenaltyRefresh();
             ItemPunishmentTool.refreshPenalties(player, playerOccupationAttribute);
             //死亡后的灵魂量
             int soulCount = (int) (playerOccupationAttribute.getOccupationExperience() * LHMiracleRoadConfig.COMMON.SOUL_LOSS_COUNT.get());
@@ -120,6 +122,7 @@ public class PlayerForgeEvent {
         if (playerOccupationAttributeOptional.isPresent()) {
             PlayerOccupationAttribute playerOccupationAttribute = playerOccupationAttributeOptional.get();
             playerOccupationAttribute.setCurioAttributeLevel(Maps.newHashMap());
+            playerOccupationAttribute.queueCurioPenaltyRefresh();
             loggedInSyncAttribute(playerOccupationAttribute, (ServerPlayer) player);
             SyncTool.synchronizationClient(playerOccupationAttribute, (ServerPlayer) player);
             //更新玩家奖惩状态

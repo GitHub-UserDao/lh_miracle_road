@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
+import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
 import dev.lhkongyu.lhmiracleroad.config.editor.ConfigEditorPackets;
 import dev.lhkongyu.lhmiracleroad.config.editor.ConfigSection;
 import net.minecraft.client.Minecraft;
@@ -412,10 +413,23 @@ public final class ConfigEditorScreen extends Screen {
             bodyButton(Component.literal("▲"), words("Move up", "上移"), controls, y, 20,
                     mutable && index > 0, () -> move(array, index, index - 1));
         }
-        ItemStack icon = icon(row);
+        String listedItemId = listedItemId(row);
+        ItemStack icon = listedItemId == null ? icon(row) : item(listedItemId);
         int x = left + (icon.isEmpty() ? 11 : 34);
         if (!icon.isEmpty()) {
             lines.add(new Line(Component.empty(), left + 12, y + 2, TEXT, 0, icon));
+        }
+        if (listedItemId != null) {
+            Component edit = words("Edit", "编辑");
+            int buttonWidth = Math.max(44, font.width(edit) + 14);
+            int buttonX = controls - buttonWidth - 4;
+            int labelX = left + 34;
+            int labelWidth = buttonX - labelX - 6;
+            Component name = icon.isEmpty() ? words("Unknown item", "未知物品") : icon.getHoverName();
+            lines.add(new Line(name, labelX, y + 1, TEXT, labelWidth, null));
+            lines.add(new Line(Component.literal(listedItemId), labelX, y + 12, MUTED, labelWidth, null));
+            bodyButton(edit, row.label, buttonX, y, buttonWidth, true, () -> navigate(row.path));
+            return;
         }
         if (row.value.isJsonObject() || row.value.isJsonArray()) {
             Component title = Component.literal(row.label.getString() + "   ›");
@@ -896,12 +910,26 @@ public final class ConfigEditorScreen extends Screen {
         return Component.literal(font.plainSubstrByWidth(text.getString(), Math.max(0, limit - font.width("…"))) + "…");
     }
 
+    private String listedItemId(Row row) {
+        if (!(row.value instanceof JsonObject entry)) return null;
+        if (section == ConfigSection.CURIO && row.path.size() == 2) {
+            return LHMiracleRoad.MODID + ":" + row.key;
+        }
+        if (section == ConfigSection.EQUIPMENT && row.path.size() == 2 && "items".equals(row.path.get(0))) {
+            return row.key;
+        }
+        if (section == ConfigSection.TROPHY && row.path.size() == 4 && "entries".equals(row.path.get(2))) {
+            JsonElement id = entry.get("item");
+            return id != null && id.isJsonPrimitive() ? id.getAsString() : "";
+        }
+        return null;
+    }
+
     private ItemStack icon(Row row) {
         if (row.field.kind() == ConfigEditorPages.Kind.ITEM && row.value.isJsonPrimitive()) {
             return item(row.value.getAsString());
         }
-        if ((section == ConfigSection.EQUIPMENT && page().path.equals(List.of("items")))
-                || (section == ConfigSection.SOUL && page().path.equals(List.of("soul_items")))) {
+        if (section == ConfigSection.SOUL && page().path.equals(List.of("soul_items"))) {
             return item(row.key);
         }
         return ItemStack.EMPTY;

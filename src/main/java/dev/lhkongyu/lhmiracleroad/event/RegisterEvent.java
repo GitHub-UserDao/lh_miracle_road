@@ -7,6 +7,7 @@ import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttributeProvider;
 import dev.lhkongyu.lhmiracleroad.command.GetPlayerOccupationLevelCommand;
 import dev.lhkongyu.lhmiracleroad.config.ShowGuiAttributeConfig;
 import dev.lhkongyu.lhmiracleroad.config.SoulItemConfig;
+import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig;
 import dev.lhkongyu.lhmiracleroad.config.initItem.InitItemConfig;
 import dev.lhkongyu.lhmiracleroad.config.occupation.OccupationConfig;
 import dev.lhkongyu.lhmiracleroad.config.punishment.PunishmentConfig;
@@ -89,6 +90,7 @@ public class RegisterEvent {
             StrengthenConfig.load();
             WeaponTypeConfig.load();
             SoulItemConfig.load();
+            CurioConfig.load();
             ShowGuiAttributeConfig.load();
             OccupationConfig.load();
             InitItemConfig.load();

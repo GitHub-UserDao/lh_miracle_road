@@ -3,6 +3,7 @@ package dev.lhkongyu.lhmiracleroad.items.curio.talisman;
 
 import com.google.common.collect.Multimap;
 import dev.lhkongyu.lhmiracleroad.attributes.LHMiracleRoadAttributes;
+import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig.Stat;
 import dev.lhkongyu.lhmiracleroad.items.curio.TalismanItem;
 import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
 import net.minecraft.ChatFormatting;
@@ -26,12 +27,12 @@ import java.util.*;
 
 public class BigShieldTalisman extends TalismanItem {
 
-    private final AttributeModifier attributeModifier;
+    public static final double DAMAGE_REDUCTION = .3;
+
+    private static final UUID MODIFIER_ID = UUID.fromString("5949d5b2-0626-195d-984a-8929510d1a0d");
 
     public BigShieldTalisman(Properties properties, Multimap<Attribute, AttributeModifier> defaultModifiers) {
         super(properties, defaultModifiers);
-        attributeModifier = new AttributeModifier(UUID.fromString("5949d5b2-0626-195d-984a-8929510d1a0d"), "", .30, AttributeModifier.Operation.MULTIPLY_TOTAL);
-
     }
 
     @Override
@@ -51,9 +52,7 @@ public class BigShieldTalisman extends TalismanItem {
                 }
             }
         }
-        if (count == 1){
-            Objects.requireNonNull(entity.getAttribute(LHMiracleRoadAttributes.DAMAGE_REDUCTION)).addTransientModifier(attributeModifier);
-        }
+        if (count == 1) applyModifier(entity, false);
     }
 
     @Override
@@ -74,8 +73,26 @@ public class BigShieldTalisman extends TalismanItem {
         }
 
         if (count == 0){
-            Objects.requireNonNull(entity.getAttribute(LHMiracleRoadAttributes.DAMAGE_REDUCTION)).removeModifier(attributeModifier);
+            var attribute = entity.getAttribute(LHMiracleRoadAttributes.DAMAGE_REDUCTION);
+            if (attribute != null) attribute.removeModifier(MODIFIER_ID);
         }
+    }
+
+    public static void refreshModifier(LivingEntity entity) {
+        applyModifier(entity, true);
+    }
+
+    private static void applyModifier(LivingEntity entity, boolean onlyIfPresent) {
+        var attribute = entity.getAttribute(LHMiracleRoadAttributes.DAMAGE_REDUCTION);
+        if (attribute == null) return;
+        AttributeModifier current = attribute.getModifier(MODIFIER_ID);
+        if (onlyIfPresent && current == null) return;
+        double amount = Stat.BIG_SHIELD_TALISMAN_DAMAGE_REDUCTION.amount(entity.level().isClientSide);
+        if (current != null) {
+            if (current.getAmount() == amount) return;
+            attribute.removeModifier(current);
+        }
+        attribute.addTransientModifier(new AttributeModifier(MODIFIER_ID, "", amount, AttributeModifier.Operation.MULTIPLY_TOTAL));
     }
 
     /**

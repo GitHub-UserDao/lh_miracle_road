@@ -1,5 +1,6 @@
 package dev.lhkongyu.lhmiracleroad.items.curio.ring;
 
+import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig.Stat;
 import com.google.common.collect.ImmutableMultimap;
 import dev.lhkongyu.lhmiracleroad.attributes.LHMiracleRoadAttributes;
 import dev.lhkongyu.lhmiracleroad.items.curio.RingItem;
@@ -16,18 +17,18 @@ import java.util.*;
 
 public class CossetRing {
 
+    public static final double VALUE = .09;
 
+    public static final double LUCK = 2;
 
     public static RingItem addAttributeModifier(){
         ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
-        builder.put(Attributes.MAX_HEALTH, new AttributeModifier(UUID.fromString("ccb6a9aa-1ed4-1ddf-0f00-3ffca81a0f84"), "", .09, AttributeModifier.Operation.MULTIPLY_BASE));
-        builder.put(LHMiracleRoadAttributes.BURDEN, new AttributeModifier(UUID.fromString("81029488-7e04-251a-fceb-08151222fb1f"), "", .09, AttributeModifier.Operation.MULTIPLY_BASE));
-        builder.put(LHMiracleRoadAttributes.DAMAGE_ADDITION, new AttributeModifier(UUID.fromString("b53b2766-18dc-fd21-a48f-37317a4d373f"), "", .09, AttributeModifier.Operation.MULTIPLY_BASE));
-        builder.put(LHMiracleRoadAttributes.DAMAGE_REDUCTION, new AttributeModifier(UUID.fromString("ee13804d-af33-15ca-e1e7-cb2efdbb0bdf"), "", .09, AttributeModifier.Operation.MULTIPLY_TOTAL));
-        builder.put(Attributes.LUCK, new AttributeModifier(UUID.fromString("a9aa539b-7500-31f1-3fff-e6d53c7e1257"), "", 2, AttributeModifier.Operation.ADDITION));
-//        builder.put(LHMiracleRoadAttributes.CRITICAL_HIT_RATE, new AttributeModifier(UUID.fromString("7d1105bf-d69c-85ed-8f4a-50fd5386ba7c"), "", 10, AttributeModifier.Operation.ADDITION));
-//        builder.put(LHMiracleRoadAttributes.CRITICAL_HIT_DAMAGE, new AttributeModifier(UUID.fromString("79c20141-e336-dcc5-583a-c21d43f6d1fe"), "", .1, AttributeModifier.Operation.ADDITION));
-        builder.put(Attributes.ATTACK_SPEED, new AttributeModifier(UUID.fromString("07266f03-2624-1dac-fd42-e41b3d4a0be7"), "", .09, AttributeModifier.Operation.MULTIPLY_BASE));
+        builder.put(Attributes.MAX_HEALTH, Stat.COSSET_RING_VALUE.modifier(UUID.fromString("ccb6a9aa-1ed4-1ddf-0f00-3ffca81a0f84"), AttributeModifier.Operation.MULTIPLY_BASE));
+        builder.put(LHMiracleRoadAttributes.BURDEN, Stat.COSSET_RING_VALUE.modifier(UUID.fromString("81029488-7e04-251a-fceb-08151222fb1f"), AttributeModifier.Operation.MULTIPLY_BASE));
+        builder.put(LHMiracleRoadAttributes.DAMAGE_ADDITION, Stat.COSSET_RING_VALUE.modifier(UUID.fromString("b53b2766-18dc-fd21-a48f-37317a4d373f"), AttributeModifier.Operation.MULTIPLY_BASE));
+        builder.put(LHMiracleRoadAttributes.DAMAGE_REDUCTION, Stat.COSSET_RING_VALUE.modifier(UUID.fromString("ee13804d-af33-15ca-e1e7-cb2efdbb0bdf"), AttributeModifier.Operation.MULTIPLY_TOTAL));
+        builder.put(Attributes.LUCK, Stat.COSSET_RING_LUCK.modifier(UUID.fromString("a9aa539b-7500-31f1-3fff-e6d53c7e1257"), AttributeModifier.Operation.ADDITION));
+        builder.put(Attributes.ATTACK_SPEED, Stat.COSSET_RING_VALUE.modifier(UUID.fromString("07266f03-2624-1dac-fd42-e41b3d4a0be7"), AttributeModifier.Operation.MULTIPLY_BASE));
 
         if (LHMiracleRoadTool.isModExist("irons_spellbooks") || LHMiracleRoadTool.isModExist("epicfight")) {
             Map<UUID,String> attributeNameMap = new LinkedHashMap<>();
@@ -46,7 +47,7 @@ public class CossetRing {
                         .orElse(null);
                 Attribute instanceAttribute = ForgeRegistries.ATTRIBUTES.getValue(resourceLocation);
                 if (instanceAttribute != null) {
-                    builder.put(instanceAttribute, new AttributeModifier(key, "", .09 , AttributeModifier.Operation.MULTIPLY_BASE));
+                    builder.put(instanceAttribute, Stat.COSSET_RING_VALUE.modifier(key, AttributeModifier.Operation.MULTIPLY_BASE));
                 }
             }
         }

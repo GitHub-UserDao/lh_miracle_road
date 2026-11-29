@@ -7,6 +7,7 @@ import dev.lhkongyu.lhmiracleroad.config.editor.ConfigSection;
 import dev.lhkongyu.lhmiracleroad.config.strengthen.StrengthenConfig;
 import dev.lhkongyu.lhmiracleroad.items.trophy.TrophyManager;
 import dev.lhkongyu.lhmiracleroad.config.SoulItemConfig;
+import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig;
 import dev.lhkongyu.lhmiracleroad.config.strengthen.WeaponTypeConfig;
 import dev.lhkongyu.lhmiracleroad.packet.ClientDataMessage;
 import dev.lhkongyu.lhmiracleroad.packet.InitItemPreviewMessage;
@@ -25,6 +26,7 @@ public class SynchronizationData {
         ConfigEditorPackets.syncGameplay(player, ConfigSection.STRENGTHEN, StrengthenConfig.snapshot());
         ConfigEditorPackets.syncGameplay(player, ConfigSection.TROPHY, TrophyManager.snapshot());
         syncSoulRewards(player);
+        syncCurios(player);
         InitItemPreviewMessage.sendAll(player);
         OccupationCatalogMessage.sendAll(player);
         JsonObject equipment = new JsonObject();
@@ -35,6 +37,10 @@ public class SynchronizationData {
         equipment.addProperty("offhandWeightEnabled", config.IS_OFFHAND_CALCULATE_HEAVY.get());
         equipment.addProperty("attributePenaltiesEnabled", config.IS_SKILL_POINTS_RESTRICT.get());
         ConfigEditorPackets.syncGameplay(player, ConfigSection.EQUIPMENT, equipment);
+    }
+
+    public static void syncCurios(ServerPlayer player) {
+        ConfigEditorPackets.syncGameplay(player, ConfigSection.CURIO, CurioConfig.snapshot());
     }
 
     public static void syncSoulRewards(ServerPlayer player) {

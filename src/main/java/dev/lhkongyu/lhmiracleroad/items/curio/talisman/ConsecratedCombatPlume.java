@@ -1,5 +1,6 @@
 package dev.lhkongyu.lhmiracleroad.items.curio.talisman;
 
+import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig.Stat;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerCurio;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerCurioProvider;
 import dev.lhkongyu.lhmiracleroad.items.curio.TalismanItem;
@@ -12,6 +13,11 @@ import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import java.util.Optional;
 
 public class ConsecratedCombatPlume {
+
+    public static final double DAMAGE = .2;
+
+    public static final double DAMAGE_REDUCTION = .2;
+
 
     public static TalismanItem addAttributeModifier(){
         return new TalismanItem(new Item.Properties().rarity(Rarity.EPIC),null);
@@ -30,14 +36,14 @@ public class ConsecratedCombatPlume {
 
     public static void damageCount(LivingEntity source, LivingDamageEvent event){
         if (source.getHealth() == source.getMaxHealth()){
-            float damage = 1.2f;
+            float damage = (float) (1 + Stat.CONSECRATED_COMBAT_PLUME_DAMAGE.amount(source.level().isClientSide));
             event.setAmount(event.getAmount() * damage);
         }
     }
 
     public static void damageReduction(LivingEntity source, LivingDamageEvent event){
         if (source.getHealth() == source.getMaxHealth()){
-            float damage = 0.2f;
+            float damage = (float) Stat.CONSECRATED_COMBAT_PLUME_DAMAGE_REDUCTION.amount(source.level().isClientSide);
             float amount = event.getAmount();
             event.setAmount(amount - (amount * damage));
         }

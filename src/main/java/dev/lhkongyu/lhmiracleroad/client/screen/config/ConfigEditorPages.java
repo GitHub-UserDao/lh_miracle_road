@@ -5,6 +5,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
+import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
 import dev.lhkongyu.lhmiracleroad.config.editor.ConfigSection;
 import dev.lhkongyu.lhmiracleroad.data.ClientData;
 import net.minecraft.client.Minecraft;
@@ -82,7 +83,7 @@ final class ConfigEditorPages {
     static boolean canAddEntry(ConfigSection section, List<String> path) {
         String key = last(path);
         return switch (section) {
-            case OCCUPATION, STRENGTHEN, SHOW_GUI_ATTRIBUTE, SOUL -> false;
+            case OCCUPATION, STRENGTHEN, SHOW_GUI_ATTRIBUTE, SOUL, CURIO -> false;
             case WEAPON_TYPES -> path.size() == 1 && WEAPON_LISTS.contains(key);
             case EQUIPMENT -> Set.of("items", "presets", "attribute_need", "punishments").contains(key);
             case TROPHY -> path.size() == 1 || "entries".equals(key);
@@ -98,7 +99,7 @@ final class ConfigEditorPages {
 
     static Map<String, JsonElement> optionalFields(ConfigSection section, List<String> objectPath) {
         return switch (section) {
-            case OCCUPATION, STRENGTHEN, WEAPON_TYPES, COMMON, SHOW_GUI_ATTRIBUTE, SOUL -> Map.of();
+            case OCCUPATION, STRENGTHEN, WEAPON_TYPES, COMMON, SHOW_GUI_ATTRIBUTE, SOUL, CURIO -> Map.of();
             case EQUIPMENT -> {
                 if (objectPath.size() == 2 && "items".equals(objectPath.get(0))) {
                     yield Map.of("attribute_need", new JsonArray());
@@ -139,7 +140,7 @@ final class ConfigEditorPages {
                     ? object("item", "minecraft:iron_ingot", "weight", 1, "min", 1, "max", 1, "nbt", "", "luckWeight", 0.0)
                     : object("name", nextName(array, "name", "group_"), "weight", 1, "luckWeight", 0.0,
                     "roll_count_min", 1, "roll_count_max", 1, "allowRepeat", true, "entries", new JsonArray());
-            case OCCUPATION, STRENGTHEN, SHOW_GUI_ATTRIBUTE, SOUL -> null;
+            case OCCUPATION, STRENGTHEN, SHOW_GUI_ATTRIBUTE, SOUL, CURIO -> null;
             case COMMON -> newMobEntry(key, array);
         };
     }
@@ -229,6 +230,7 @@ final class ConfigEditorPages {
 
     static Component displayName(ConfigSection section, List<String> path, JsonElement value) {
         String key = last(path);
+        if (section == ConfigSection.CURIO && path.size() == 2) return itemLabel(LHMiracleRoad.MODID + ":" + key);
         if (section == ConfigSection.EQUIPMENT && path.size() == 2 && "items".equals(path.get(0))) return itemLabel(key);
         if (section == ConfigSection.WEAPON_TYPES && path.size() == 2 && value.isJsonPrimitive()) return itemLabel(value.getAsString());
         if (!(value instanceof JsonObject object)) return null;
@@ -305,6 +307,26 @@ final class ConfigEditorPages {
             case "death_soul" -> local("死亡灵魂", "Death Soul");
             case "soul_multiplier" -> local("灵魂倍率", "Soul multiplier");
             case "skill_points" -> local("技能点", "Skill points");
+            case "bracelet" -> local("手镯", "Bracelets");
+            case "ring" -> local("戒指", "Rings");
+            case "talisman" -> local("护符", "Talismans");
+            case "max_health", "movement_speed", "attack_damage", "luck" ->
+                    Component.translatable("attribute.name.generic." + key);
+            case "burden", "critical_hit_rate", "critical_hit_damage", "magic_damage_addition",
+                    "damage_reduction", "soul_increase", "healing", "jump", "ranged_damage", "abnormal_damage", "abnormal_buildup" ->
+                    Component.translatable("attribute.name.lhmiracleroad." + key);
+            case "level" -> local("属性等级加成", "Bonus attribute levels");
+            case "buff_level" -> local("效果增幅（从 0 起）", "Effect amplifier (starts at 0)");
+            case "hunter_mark_max_addition" -> local("狩猎印记上限", "Maximum hunter marks");
+            case "damage" -> local("伤害加成", "Damage bonus");
+            case "air_damage" -> local("滞空伤害", "Airborne damage");
+            case "distance" -> local("距离系数", "Distance divisor");
+            case "distance_damage_addition" -> local("距离伤害系数", "Damage per distance step");
+            case "distance_max_damage_addition" -> local("距离伤害步数上限", "Maximum distance steps");
+            case "automatic_restore" -> local("自动恢复基础值", "Base passive healing");
+            case "kill_restore" -> local("击杀恢复基础值", "Base healing on kill");
+            case "percentage_recovery" -> local("最大生命恢复比例", "Healing from maximum health");
+            case "absorption_upper_limit" -> local("伤害吸收上限比例", "Absorption cap ratio");
             case "items loot probability" -> local("宝箱掉落概率", "Chest loot probabilities");
             case "mob loot" -> local("生物掉落", "Mob loot");
             case "init_burden" -> local("初始负重上限", "Initial carrying capacity");

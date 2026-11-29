@@ -9,6 +9,7 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import dev.lhkongyu.lhmiracleroad.config.ShowGuiAttributeConfig;
 import dev.lhkongyu.lhmiracleroad.config.SoulItemConfig;
+import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -132,6 +133,13 @@ final class ConfigEditorStorage {
             case TROPHY -> readArrays(document, files, TROPHIES, TROPHY_KEYS);
             case COMMON -> { return new Snapshot(revision(files), CommonConfigEditor.snapshot(files.get(COMMON))); }
             case SOUL -> { return new Snapshot(revision(files), SoulItemConfig.toJson(SoulItemConfig.fromJson(readSoul(files)))); }
+            case CURIO -> {
+                for (var profile : CurioConfig.profiles()) {
+                    if (!document.has(profile.category())) document.add(profile.category(), new JsonObject());
+                    document.getAsJsonObject(profile.category()).add(profile.item(),
+                            CurioConfig.normalize(profile, readObject(files, profile.file())));
+                }
+            }
         }
         return new Snapshot(revision(files), document);
     }
@@ -169,8 +177,26 @@ final class ConfigEditorStorage {
             case TROPHY -> writeArrays(current, desired, document, TROPHIES, TROPHY_KEYS);
             case COMMON -> desired.put(COMMON, CommonConfigEditor.write(current.get(COMMON), document));
             case SOUL -> writeSoul(current, desired, document);
+            case CURIO -> writeCurios(current, desired, document);
         }
         return desired;
+    }
+
+    private static void writeCurios(Map<Path, byte[]> current, Map<Path, byte[]> desired,
+                                    JsonObject document) throws IOException {
+        CurioConfig.validate(document);
+        for (var profile : CurioConfig.profiles()) {
+            Path file = profile.file();
+            JsonObject original = readObject(current, file);
+            JsonObject normalized = CurioConfig.normalize(profile, original);
+            JsonObject fields = document.getAsJsonObject(profile.category()).getAsJsonObject(profile.item());
+            if (normalized.equals(fields)) continue;
+            JsonObject updated = original.deepCopy();
+            for (var field : fields.entrySet()) {
+                if (!field.getValue().equals(normalized.get(field.getKey()))) updated.add(field.getKey(), field.getValue());
+            }
+            replaceJson(desired, file, original, updated);
+        }
     }
 
     private static JsonObject readSoul(Map<Path, byte[]> files) throws IOException {
@@ -362,6 +388,9 @@ final class ConfigEditorStorage {
             case TROPHY -> readKnownFiles(files, TROPHIES, TROPHY_KEYS);
             case COMMON -> readInto(files, COMMON);
             case SOUL -> readInto(files, SOUL);
+            case CURIO -> {
+                for (var profile : CurioConfig.profiles()) readInto(files, profile.file());
+            }
         }
         return files;
     }
@@ -401,6 +430,7 @@ final class ConfigEditorStorage {
             case EQUIPMENT -> file.equals(PRESETS) || isEquipmentFile(file);
             case TROPHY -> TROPHIES.equals(file.getParent()) && TROPHY_KEYS.contains(name.substring(0, name.length() - 5));
             case SOUL -> file.equals(SOUL);
+            case CURIO -> CurioConfig.profiles().stream().anyMatch(profile -> file.equals(profile.file()));
             case COMMON -> false;
         };
     }

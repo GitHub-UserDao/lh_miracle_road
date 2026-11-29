@@ -1,5 +1,6 @@
 package dev.lhkongyu.lhmiracleroad.items.curio.talisman;
 
+import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig.Stat;
 import com.google.common.collect.ImmutableMultimap;
 import dev.lhkongyu.lhmiracleroad.attributes.LHMiracleRoadAttributes;
 import dev.lhkongyu.lhmiracleroad.items.curio.TalismanItem;
@@ -12,10 +13,14 @@ import java.util.UUID;
 
 public class FrostTalisman {
 
+    public static final double ABNORMAL_BUILDUP = .6;
+
+    public static final double ABNORMAL_DAMAGE = .2;
+
     public static TalismanItem addAttributeModifier(){
         ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
-        builder.put(LHMiracleRoadAttributes.ABNORMAL_FROST_BUILDUP, new AttributeModifier(UUID.fromString("af6b60eb-c678-4c6c-91c2-9ce3b90959fa"), "", 0.6, AttributeModifier.Operation.MULTIPLY_BASE));
-        builder.put(LHMiracleRoadAttributes.ABNORMAL_FROST_DAMAGE, new AttributeModifier(UUID.fromString("96afa293-46b3-4022-af12-e0d0da7f2266"), "", 0.2, AttributeModifier.Operation.MULTIPLY_BASE));
+        builder.put(LHMiracleRoadAttributes.ABNORMAL_FROST_BUILDUP, Stat.FROST_TALISMAN_ABNORMAL_BUILDUP.modifier(UUID.fromString("af6b60eb-c678-4c6c-91c2-9ce3b90959fa"), AttributeModifier.Operation.MULTIPLY_BASE));
+        builder.put(LHMiracleRoadAttributes.ABNORMAL_FROST_DAMAGE, Stat.FROST_TALISMAN_ABNORMAL_DAMAGE.modifier(UUID.fromString("96afa293-46b3-4022-af12-e0d0da7f2266"), AttributeModifier.Operation.MULTIPLY_BASE));
         return new TalismanItem(new Item.Properties().rarity(Rarity.EPIC),builder.build());
     }
 }

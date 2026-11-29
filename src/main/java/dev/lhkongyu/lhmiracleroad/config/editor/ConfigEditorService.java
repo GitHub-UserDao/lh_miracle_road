@@ -9,12 +9,14 @@ import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttributeProvider;
 import dev.lhkongyu.lhmiracleroad.client.screen.weaponPodium.WeaponPodiumMenu;
 import dev.lhkongyu.lhmiracleroad.config.ShowGuiAttributeConfig;
 import dev.lhkongyu.lhmiracleroad.config.SoulItemConfig;
+import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig;
 import dev.lhkongyu.lhmiracleroad.config.occupation.OccupationConfig;
 import dev.lhkongyu.lhmiracleroad.config.punishment.PunishmentConfig;
 import dev.lhkongyu.lhmiracleroad.config.strengthen.StrengthenConfig;
 import dev.lhkongyu.lhmiracleroad.config.strengthen.WeaponTypeConfig;
 import dev.lhkongyu.lhmiracleroad.items.trophy.TrophyManager;
 import dev.lhkongyu.lhmiracleroad.packet.PlayerAttributeValuesSnapshot;
+import dev.lhkongyu.lhmiracleroad.tool.CurioEquipmentTool;
 import dev.lhkongyu.lhmiracleroad.tool.ItemPunishmentTool;
 import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
 import dev.lhkongyu.lhmiracleroad.tool.PlayerAttributeTool;
@@ -282,6 +284,7 @@ public final class ConfigEditorService {
             case TROPHY -> TrophyManager.reloadFromEditor();
             case COMMON -> CommonConfigEditor.reload();
             case SOUL -> SoulItemConfig.reloadFromEditor();
+            case CURIO -> CurioConfig.reloadFromEditor();
         }
     }
 
@@ -301,6 +304,18 @@ public final class ConfigEditorService {
                                       Map<ModifierKey, AttributeModifier> previousModifiers) {
         if (section == ConfigSection.SOUL) {
             SynchronizationData.syncSoulRewards(player);
+            return;
+        }
+        if (section == ConfigSection.CURIO) {
+            CurioEquipmentTool.refreshModifiers(player);
+            player.getCapability(PlayerOccupationAttributeProvider.PLAYER_OCCUPATION_ATTRIBUTE_PROVIDER)
+                    .ifPresent(data -> {
+                        if (CurioEquipmentTool.refreshLevels(player, data)) SyncTool.synchronizationClient(data, player);
+                        ItemPunishmentTool.refreshPenalties(player, data);
+                    });
+            ItemPunishmentTool.updateLoad(player);
+            SynchronizationData.syncCurios(player);
+            PlayerAttributeValuesSnapshot.send(player);
             return;
         }
         if (section == ConfigSection.SHOW_GUI_ATTRIBUTE) {

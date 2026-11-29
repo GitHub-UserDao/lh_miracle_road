@@ -56,8 +56,15 @@ public class PlayerAttributeTool {
             for (OccupationAttribute type : occupation.getOccupationAttributes()) {
                 String id = type.getType_id();
                 if (id == null || id.isBlank()) continue;
-                int level = levels.computeIfAbsent(id, key -> type.getInit_lv());
-                applyConfiguredRewards(player, attributes, type, level, recoverHealth);
+                levels.computeIfAbsent(id, key -> type.getInit_lv());
+            }
+        }
+        attributes.setCurioAttributeLevel(CurioEquipmentTool.equippedLevels(player, levels.keySet()));
+        if (occupation.getOccupationAttributes() != null) {
+            for (OccupationAttribute type : occupation.getOccupationAttributes()) {
+                String id = type.getType_id();
+                if (id == null || id.isBlank()) continue;
+                applyConfiguredRewards(player, attributes, type, levels.get(id), recoverHealth);
             }
         }
 

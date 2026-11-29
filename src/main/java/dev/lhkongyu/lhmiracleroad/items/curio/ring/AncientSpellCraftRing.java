@@ -1,5 +1,6 @@
 package dev.lhkongyu.lhmiracleroad.items.curio.ring;
 
+import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig.Stat;
 import com.google.common.collect.ImmutableMultimap;
 import dev.lhkongyu.lhmiracleroad.attributes.LHMiracleRoadAttributes;
 import dev.lhkongyu.lhmiracleroad.items.curio.RingItem;
@@ -20,9 +21,11 @@ import java.util.UUID;
  */
 public class AncientSpellCraftRing {
 
+    public static final double MAGIC_DAMAGE_ADDITION = .18;
+
     public static RingItem addAttributeModifier(){
         ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
-        builder.put(LHMiracleRoadAttributes.MAGIC_DAMAGE_ADDITION, new AttributeModifier(UUID.fromString("382fa8b3-8cbe-ae9b-4945-6bb58e894f2f"), "", .18, AttributeModifier.Operation.MULTIPLY_BASE));
+        builder.put(LHMiracleRoadAttributes.MAGIC_DAMAGE_ADDITION, Stat.ANCIENT_SPELLCRAFT_RING_MAGIC_DAMAGE_ADDITION.modifier(UUID.fromString("382fa8b3-8cbe-ae9b-4945-6bb58e894f2f"), AttributeModifier.Operation.MULTIPLY_BASE));
 
         if (LHMiracleRoadTool.isModExist("irons_spellbooks")) {
             Map<UUID,String> attributeNameMap = new LinkedHashMap<>();
@@ -37,7 +40,7 @@ public class AncientSpellCraftRing {
                         .orElse(null);
                 Attribute instanceAttribute = ForgeRegistries.ATTRIBUTES.getValue(resourceLocation);
                 if (instanceAttribute != null) {
-                    builder.put(instanceAttribute, new AttributeModifier(key, "", .18, AttributeModifier.Operation.MULTIPLY_BASE));
+                    builder.put(instanceAttribute, Stat.ANCIENT_SPELLCRAFT_RING_MAGIC_DAMAGE_ADDITION.modifier(key, AttributeModifier.Operation.MULTIPLY_BASE));
                 }
             }
         }

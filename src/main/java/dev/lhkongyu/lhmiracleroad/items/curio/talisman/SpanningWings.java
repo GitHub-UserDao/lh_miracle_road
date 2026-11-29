@@ -1,5 +1,6 @@
 package dev.lhkongyu.lhmiracleroad.items.curio.talisman;
 
+import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig.Stat;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerCurio;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerCurioProvider;
 import dev.lhkongyu.lhmiracleroad.items.curio.TalismanItem;
@@ -15,6 +16,8 @@ import java.util.Optional;
 
 public class SpanningWings {
 
+    public static final int BUFF_LEVEL = 1;
+
     public static TalismanItem addAttributeModifier(){
         return new TalismanItem(new Item.Properties().rarity(Rarity.EPIC),null);
     }
@@ -29,7 +32,7 @@ public class SpanningWings {
         if (entity.tickCount % 100 != 0) return;
         float healthPercentage = (1 - entity.getHealth() / entity.getMaxHealth()) * 100;
         if (healthPercentage >= 80){
-            entity.addEffect(new MobEffectInstance(EffectRegistry.SPANNING_WINGS.get(), 1200, 1, false, false, true));
+            entity.addEffect(new MobEffectInstance(EffectRegistry.SPANNING_WINGS.get(), 1200, Stat.SPANNING_WINGS_BUFF_LEVEL.integer(entity.level().isClientSide), false, false, true));
         }
     }
 

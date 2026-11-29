@@ -1,5 +1,6 @@
 package dev.lhkongyu.lhmiracleroad.items.curio.ring;
 
+import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig.Stat;
 import com.google.common.collect.ImmutableMultimap;
 import dev.lhkongyu.lhmiracleroad.attributes.LHMiracleRoadAttributes;
 import dev.lhkongyu.lhmiracleroad.items.curio.RingItem;
@@ -15,9 +16,11 @@ import java.util.UUID;
  */
 public class GreedySilverSerpentRing {
 
+    public static final double SOUL_INCREASE = .3;
+
     public static RingItem addAttributeModifier(){
         ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
-        builder.put(LHMiracleRoadAttributes.SOUL_INCREASE, new AttributeModifier(UUID.fromString("7bd3dcff-f220-1053-1047-bfbefbee7d7e"), "", .3, AttributeModifier.Operation.MULTIPLY_BASE));
+        builder.put(LHMiracleRoadAttributes.SOUL_INCREASE, Stat.GREEDY_SILVER_SERPENT_RING_SOUL_INCREASE.modifier(UUID.fromString("7bd3dcff-f220-1053-1047-bfbefbee7d7e"), AttributeModifier.Operation.MULTIPLY_BASE));
         return new RingItem(new Item.Properties().rarity(Rarity.EPIC),builder.build());
     }
 }

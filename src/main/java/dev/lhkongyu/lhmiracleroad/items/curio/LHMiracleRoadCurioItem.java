@@ -2,6 +2,7 @@ package dev.lhkongyu.lhmiracleroad.items.curio;
 
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
+import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -32,11 +33,13 @@ public abstract class LHMiracleRoadCurioItem extends Item implements ICurioItem 
     @Override
     public Multimap<Attribute, AttributeModifier> getAttributeModifiers(SlotContext slotContext, UUID uuid, ItemStack stack) {
         ImmutableMultimap.Builder<Attribute, AttributeModifier> attributeBuilder = new ImmutableMultimap.Builder<>();
+        boolean client = slotContext == null || slotContext.entity() == null || slotContext.entity().level().isClientSide;
         if (defaultModifiers != null) {
             for (Attribute attribute : defaultModifiers.keySet()) {
                 var modifiers = defaultModifiers.get(attribute);
                 for (AttributeModifier attributeModifier : modifiers) {
-                    attributeBuilder.put(attribute, new AttributeModifier(uuid, attributeModifier.getName(), attributeModifier.getAmount(), attributeModifier.getOperation()));
+                    attributeBuilder.put(attribute, new AttributeModifier(uuid, attributeModifier.getName(),
+                            CurioConfig.amount(attributeModifier, client), attributeModifier.getOperation()));
                 }
             }
         }

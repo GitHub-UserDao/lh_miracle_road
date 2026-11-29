@@ -2,6 +2,7 @@ package dev.lhkongyu.lhmiracleroad.items.curio;
 
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
+import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig.Stat;
 import dev.lhkongyu.lhmiracleroad.items.curio.bracelet.AbyssbindBracelet;
 import dev.lhkongyu.lhmiracleroad.items.curio.bracelet.HunterMark;
 import dev.lhkongyu.lhmiracleroad.items.curio.ring.*;
@@ -77,7 +78,8 @@ public class BraceletItem extends LHMiracleRoadCurioItem {
         int baseMaxWidth = font.width("K");
 
         if (item.getDescriptionId().equals("item.lhmiracleroad.hunter_mark")){
-            MutableComponent detailsA = Component.translatable(item.getDescriptionId() + ".tooltip.details.1");
+            MutableComponent detailsA = Component.translatable(item.getDescriptionId() + ".tooltip.details.1",
+                    Stat.HUNTER_MARK_MAX_ADDITION.integer(true));
             List<String> strings = LHMiracleRoadTool.baseTextWidthSplitText(font,detailsA,baseMaxWidth * 32,0,0);
             for (String string : strings){
                 lines.add(Component.literal(string));

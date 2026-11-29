@@ -31,8 +31,8 @@ import static dev.lhkongyu.lhmiracleroad.client.screen.config.ConfigEditorPicker
 
 final class GuiAttributeEditorScreen extends Screen {
     private static final ConfigSection SECTION = ConfigSection.SHOW_GUI_ATTRIBUTE;
-    private static final int PAGE_SIZE = 8;
     private static final int LIST_TOP = 51;
+    private static final int ROW_HEIGHT = 22;
     private static final List<ConfigEditorPickerScreen.Choice> DISPLAY_TYPES = Arrays.stream(ValueType.values())
             .map(ValueType::configName)
             .map(name -> new ConfigEditorPickerScreen.Choice(name, Component.literal(name)))
@@ -41,23 +41,21 @@ final class GuiAttributeEditorScreen extends Screen {
     private final Screen parent;
     private final ConfigEditorDraft draft = new ConfigEditorDraft();
     private final List<Button> rowButtons = new ArrayList<>();
+    private final List<Row> matchingRows = new ArrayList<>();
     private Operation pending = Operation.NONE;
     private Component message = Component.empty();
     private boolean error;
     private String query = "";
-    private int page;
-    private int pageCount = 1;
-    private int shown;
+    private int offset;
+    private boolean draggingScrollbar;
+    private double dragGrab;
     private int left;
     private int right;
-    private int rowHeight;
-    private int footerY;
+    private int listBottom;
     private EditBox search;
     private Button add;
     private Button save;
     private Button back;
-    private Button previous;
-    private Button next;
 
     GuiAttributeEditorScreen(Screen parent) {
         super(words("GUI attributes", "界面属性"));
@@ -111,8 +109,9 @@ final class GuiAttributeEditorScreen extends Screen {
         int panelWidth = Math.min(width - 16, 620);
         left = (width - panelWidth) / 2;
         right = left + panelWidth;
-        footerY = height - 25;
-        rowHeight = Math.max(3, Math.min(25, (footerY - LIST_TOP - 3) / PAGE_SIZE));
+        int footerY = height - 25;
+        listBottom = footerY - 4;
+        draggingScrollbar = false;
         rowButtons.clear();
 
         int y = 30;
@@ -123,7 +122,7 @@ final class GuiAttributeEditorScreen extends Screen {
         search.setHint(words("Attribute name or ID", "属性名称或 ID"));
         search.setResponder(text -> {
             query = text;
-            page = 0;
+            offset = 0;
             refreshRows();
         });
         add = button(words("Add", "新增"), words("Choose a game attribute to add", "选择要新增的游戏属性"),
@@ -133,26 +132,13 @@ final class GuiAttributeEditorScreen extends Screen {
 
         back = button(words("Back", "返回"), words("Back to the occupation editor", "返回职业编辑页"),
                 left + 9, footerY, 62, 19, this::onClose);
-        previous = button(Component.literal("◀"), words("Previous page", "上一页"),
-                right - 120, footerY, 30, 19, () -> {
-                    page--;
-                    refreshRows();
-                });
-        next = button(Component.literal("▶"), words("Next page", "下一页"),
-                right - 39, footerY, 30, 19, () -> {
-                    page++;
-                    refreshRows();
-                });
         refreshRows();
         setInitialFocus(search);
     }
 
     private void refreshRows() {
-        if (rowButtons.contains(getFocused())) setFocused(null);
-        rowButtons.forEach(this::removeWidget);
-        rowButtons.clear();
         JsonArray entries = entries();
-        List<Row> matches = new ArrayList<>();
+        matchingRows.clear();
         if (entries != null) {
             String[] filter = ConfigEditorScreen.searchTerms(query);
             for (int index = 0; index < entries.size(); index++) {
@@ -162,31 +148,54 @@ final class GuiAttributeEditorScreen extends Screen {
                 Component name = entry == null ? words("Invalid entry", "无效条目") : attributeName(id);
                 String type = text(entry, "show_value_type").trim();
                 String terms = name.getString() + " " + id + " " + configuredId + " " + type;
-                if (ConfigEditorScreen.matches(filter, terms)) matches.add(new Row(index, entry, id, name, type));
+                if (ConfigEditorScreen.matches(filter, terms)) matchingRows.add(new Row(index, entry, id, name, type));
             }
         }
-        pageCount = Math.max(1, (matches.size() + PAGE_SIZE - 1) / PAGE_SIZE);
-        page = Math.max(0, Math.min(page, pageCount - 1));
-        int start = page * PAGE_SIZE;
-        shown = Math.min(PAGE_SIZE, matches.size() - start);
-        for (int index = 0; index < shown; index++) {
-            addRow(entries, matches.get(start + index), LIST_TOP + index * rowHeight);
-        }
+        showRows();
         boolean loaded = entries != null;
         search.setEditable(loaded);
         add.active = loaded && !isBusy();
         save.active = loaded && !isBusy() && hasDraft() && !draft.conflicted();
         back.active = !isSaving();
-        previous.active = page > 0;
-        next.active = page + 1 < pageCount;
+    }
+
+    private int visibleRowCount() {
+        return Math.max(0, (listBottom - LIST_TOP) / ROW_HEIGHT);
+    }
+
+    private int maxOffset() {
+        int visible = visibleRowCount();
+        return visible == 0 ? 0 : Math.max(0, matchingRows.size() - visible);
+    }
+
+    private void showRows() {
+        if (rowButtons.contains(getFocused())) setFocused(null);
+        rowButtons.forEach(this::removeWidget);
+        rowButtons.clear();
+        offset = Math.max(0, Math.min(offset, maxOffset()));
+
+        JsonArray entries = entries();
+        int end = Math.min(matchingRows.size(), offset + visibleRowCount());
+        for (int index = offset; index < end; index++) {
+            int y = LIST_TOP + (index - offset) * ROW_HEIGHT;
+            addRow(entries, matchingRows.get(index), y);
+        }
+    }
+
+    private void scrollTo(int target) {
+        int clamped = Math.max(0, Math.min(target, maxOffset()));
+        if (clamped != offset) {
+            offset = clamped;
+            showRows();
+        }
     }
 
     private void addRow(JsonArray entries, Row row, int y) {
         int x = left + 9;
-        int rowWidth = right - left - 18;
+        int rowWidth = right - left - 29;
         int typeWidth = Math.min(148, rowWidth / 3);
         int editWidth = rowWidth - typeWidth - 28;
-        int h = rowHeight - 2;
+        int h = ROW_HEIGHT - 2;
 
         Component attribute = row.id().isEmpty() && row.entry() != null ? words("Choose attribute", "选择属性") : row.name();
         if (!row.id().isEmpty() && !row.id().equals(attribute.getString())) {
@@ -206,7 +215,7 @@ final class GuiAttributeEditorScreen extends Screen {
             rowButtons.add(changeType);
         }
         Button remove = button(Component.literal("×"), words("Remove this entry", "删除此条"),
-                right - 29, y, 20, h, () -> {
+                x + rowWidth - 20, y, 20, h, () -> {
                     entries.remove(row.index());
                     refreshRows();
                 });
@@ -234,7 +243,7 @@ final class GuiAttributeEditorScreen extends Screen {
                 added.addProperty("show_value_type", ValueType.BASE.configName());
                 entries.add(added);
                 query = "";
-                page = (entries.size() - 1) / PAGE_SIZE;
+                offset = entries.size() - 1;
             }
         });
     }
@@ -295,6 +304,63 @@ final class GuiAttributeEditorScreen extends Screen {
         search.tick();
     }
 
+    private boolean inList(double mouseX, double mouseY) {
+        return mouseX >= left + 8 && mouseX < right - 8 && mouseY >= LIST_TOP && mouseY < listBottom;
+    }
+
+    private int scrollbarThumbHeight() {
+        return Math.max(12, (listBottom - LIST_TOP) * visibleRowCount() / matchingRows.size());
+    }
+
+    private int scrollbarThumbTop(int thumbHeight) {
+        return LIST_TOP + (int) Math.round((listBottom - LIST_TOP - thumbHeight) * (double) offset / maxOffset());
+    }
+
+    private void dragScrollbar(double mouseY) {
+        int travel = Math.max(1, listBottom - LIST_TOP - scrollbarThumbHeight());
+        scrollTo((int) Math.round((mouseY - LIST_TOP - dragGrab) * maxOffset() / travel));
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+        if (delta != 0 && inList(mouseX, mouseY)) {
+            scrollTo(offset + (delta > 0 ? -1 : 1));
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, delta);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0 && maxOffset() > 0 && inList(mouseX, mouseY) && mouseX >= right - 17) {
+            int thumbHeight = scrollbarThumbHeight();
+            int thumbTop = scrollbarThumbTop(thumbHeight);
+            dragGrab = mouseY >= thumbTop && mouseY < thumbTop + thumbHeight ? mouseY - thumbTop : thumbHeight / 2.0;
+            draggingScrollbar = true;
+            dragScrollbar(mouseY);
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+        if (button == 0 && draggingScrollbar && maxOffset() > 0) {
+            dragScrollbar(mouseY);
+            return true;
+        }
+        return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (button == 0 && draggingScrollbar) {
+            draggingScrollbar = false;
+            return true;
+        }
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
     @Override
     public void onClose() {
         if (!isSaving()) minecraft.setScreen(parent);
@@ -316,15 +382,18 @@ final class GuiAttributeEditorScreen extends Screen {
         int statusColor = error || draft.conflicted() ? 0xFAC476 : ConfigEditorScreen.MUTED;
         graphics.drawString(font, fit(status, statusWidth), statusX, 15, statusColor, false);
 
-        if (shown == 0 && entries() != null) {
+        if (matchingRows.isEmpty() && entries() != null) {
             Component empty = entries().isEmpty() ? words("No GUI attributes", "暂无界面属性")
                     : words("No matching attributes", "没有匹配的属性");
             graphics.drawString(font, empty, left + 9, LIST_TOP + 6, ConfigEditorScreen.MUTED, false);
         }
 
-        String pages = (page + 1) + " / " + pageCount;
-        int pageCenter = (previous.getX() + previous.getWidth() + next.getX()) / 2;
-        graphics.drawString(font, pages, pageCenter - font.width(pages) / 2, footerY + 6, ConfigEditorScreen.MUTED, false);
+        if (maxOffset() > 0) {
+            int thumbHeight = scrollbarThumbHeight();
+            int thumbTop = scrollbarThumbTop(thumbHeight);
+            graphics.fill(right - 17, LIST_TOP, right - 9, listBottom, 0xFF101114);
+            graphics.fill(right - 16, thumbTop, right - 10, thumbTop + thumbHeight, 0xFFC4A46E);
+        }
         super.render(graphics, mouseX, mouseY, partialTick);
         if (font.width(status) > statusWidth && mouseX >= statusX && mouseX < right - 8
                 && mouseY >= 11 && mouseY < 26) {
