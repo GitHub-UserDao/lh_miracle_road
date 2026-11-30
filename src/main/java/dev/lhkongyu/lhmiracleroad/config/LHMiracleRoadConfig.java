@@ -90,6 +90,10 @@ public class LHMiracleRoadConfig {
 
         public final ForgeConfigSpec.DoubleValue EXP_SHARING_PERCENTAGE;
 
+        public final ForgeConfigSpec.DoubleValue IRONS_FIRE_BUILDUP_MULTIPLIER;
+        public final ForgeConfigSpec.DoubleValue IRONS_ICE_BUILDUP_MULTIPLIER;
+        public final ForgeConfigSpec.DoubleValue IRONS_NATURE_BUILDUP_MULTIPLIER;
+        public final ForgeConfigSpec.DoubleValue IRONS_BLOOD_BUILDUP_MULTIPLIER;
 
         public Common(ForgeConfigSpec.Builder builder) {
             builder.push("base");
@@ -144,6 +148,18 @@ public class LHMiracleRoadConfig {
             LIEGE_LOOT_SOUL_ODDS = builder.comment("The drop rate of 'Liege Soul' from Liege Level Mob").defineInRange("liege_loot_soul_odds",1.0,0,1.0);
 
             ENDER_DRAGON_FORGET_WATER_ODDS = builder.comment("The drop rate of 'Forget Water' from Ender Dragon").defineInRange("ender_dragon_forget_water_odds",0.5,0,1.0);
+            builder.pop();
+
+            builder.comment("Iron's Spells 'n Spellbooks damage-to-buildup multipliers. Set a multiplier to 0 to disable that buildup.")
+                    .push("irons_spellbooks");
+            IRONS_FIRE_BUILDUP_MULTIPLIER = builder.comment("Fire spell damage to burn buildup.")
+                    .defineInRange("fire_buildup_multiplier", 1.5, 0.0, 100.0);
+            IRONS_ICE_BUILDUP_MULTIPLIER = builder.comment("Ice spell damage to frost buildup.")
+                    .defineInRange("ice_buildup_multiplier", 2.5, 0.0, 100.0);
+            IRONS_NATURE_BUILDUP_MULTIPLIER = builder.comment("Nature spell damage to poison buildup.")
+                    .defineInRange("nature_buildup_multiplier", 2.5, 0.0, 100.0);
+            IRONS_BLOOD_BUILDUP_MULTIPLIER = builder.comment("Blood spell damage to bleed buildup.")
+                    .defineInRange("blood_buildup_multiplier", 2.5, 0.0, 100.0);
             builder.pop();
         }
 

@@ -329,6 +329,9 @@ final class ConfigEditorPages {
             case "absorption_upper_limit" -> local("伤害吸收上限比例", "Absorption cap ratio");
             case "items loot probability" -> local("宝箱掉落概率", "Chest loot probabilities");
             case "mob loot" -> local("生物掉落", "Mob loot");
+            case "irons_spellbooks", "fire_buildup_multiplier", "ice_buildup_multiplier",
+                    "nature_buildup_multiplier", "blood_buildup_multiplier" ->
+                    Component.translatable("lhmiracleroad.config_editor.label." + key);
             case "init_burden" -> local("初始负重上限", "Initial carrying capacity");
             case "level_base" -> local("职业成长等级基准", "Occupation growth baseline");
             case "enable_equipment_weight" -> local("装备重量", "Equipment weight");

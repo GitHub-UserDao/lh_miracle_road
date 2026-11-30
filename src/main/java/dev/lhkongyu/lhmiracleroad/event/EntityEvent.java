@@ -8,6 +8,7 @@ import dev.lhkongyu.lhmiracleroad.abnormal.AbnormalTool;
 import dev.lhkongyu.lhmiracleroad.abnormal.capability.AbnormalProvider;
 import dev.lhkongyu.lhmiracleroad.attributes.LHMiracleRoadAttributes;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerCurioProvider;
+import dev.lhkongyu.lhmiracleroad.compat.IronsSpellbooksCompat;
 import dev.lhkongyu.lhmiracleroad.config.LHMiracleRoadConfig;
 import dev.lhkongyu.lhmiracleroad.entity.player.PlayerSoulEntity;
 import dev.lhkongyu.lhmiracleroad.generator.SpellDamageTypes;
@@ -154,7 +155,8 @@ public class EntityEvent {
             if (frost.active) {
                 if (event.getSource().is(SpellDamageTypes.FLAME_MAGIC) ||
                         event.getSource().is(DamageTypes.IN_FIRE) ||
-                        event.getSource().is(DamageTypes.ON_FIRE)){
+                        event.getSource().is(DamageTypes.ON_FIRE) ||
+                        IronsSpellbooksCompat.isFireDamage(event.getSource())){
 
                     event.setAmount(event.getAmount() * 1.5f);
                     frost.active = false;

@@ -2,6 +2,7 @@ package dev.lhkongyu.lhmiracleroad.event;
 
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
 import dev.lhkongyu.lhmiracleroad.abnormal.capability.AbnormalProvider;
+import dev.lhkongyu.lhmiracleroad.compat.IronsSpellbooksCompat;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerCurioProvider;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttributeProvider;
 import dev.lhkongyu.lhmiracleroad.command.GetPlayerOccupationLevelCommand;
@@ -95,6 +96,7 @@ public class RegisterEvent {
             OccupationConfig.load();
             InitItemConfig.load();
             PunishmentConfig.load();
+            IronsSpellbooksCompat.register();
         }
     }
 

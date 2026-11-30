@@ -1,0 +1,95 @@
+package dev.lhkongyu.lhmiracleroad.compat;
+
+import dev.lhkongyu.lhmiracleroad.abnormal.AbnormalTool;
+import dev.lhkongyu.lhmiracleroad.abnormal.AbnormalType;
+import dev.lhkongyu.lhmiracleroad.attributes.AttributeInstanceAccess;
+import dev.lhkongyu.lhmiracleroad.attributes.LHMiracleRoadAttributes;
+import dev.lhkongyu.lhmiracleroad.config.LHMiracleRoadConfig;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeMap;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.fml.ModList;
+
+public final class IronsSpellbooksCompat {
+    private static final String MOD_ID = "irons_spellbooks";
+
+    private IronsSpellbooksCompat() {}
+
+    public static void register() {
+        if (ModList.get().isLoaded(MOD_ID)) {
+            MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, LivingDamageEvent.class,
+                    IronsSpellbooksCompat::onLivingDamage);
+        }
+    }
+
+    private static void onLivingDamage(LivingDamageEvent event) {
+        LivingEntity target = event.getEntity();
+        float damage = event.getAmount();
+        if (target.level().isClientSide() || damage <= 0.0F || !Float.isFinite(damage)
+                || !(event.getSource().getEntity() instanceof LivingEntity caster)) {
+            return;
+        }
+
+        AbnormalType type = abnormalFor(damageId(event.getSource()));
+        if (type == null) return;
+
+        float buildup = buildupFor(type, damage, caster.getAttributes());
+        if (buildup > 0.0F && Float.isFinite(buildup)) {
+            int maxBuildup = type == AbnormalType.BURN
+                    ? AbnormalTool.getBurnMaxBuildup(target.getMaxHealth())
+                    : AbnormalTool.getMaxBuildup(target.getMaxHealth(), target.getArmorValue());
+            AbnormalTool.setAbnormalBuildup(type, buildup, maxBuildup, target, caster);
+        }
+    }
+
+    public static boolean isFireDamage(DamageSource source) {
+        return ModList.get().isLoaded(MOD_ID) && abnormalFor(damageId(source)) == AbnormalType.BURN;
+    }
+
+    private static ResourceLocation damageId(DamageSource source) {
+        return source.typeHolder().unwrapKey().map(ResourceKey::location).orElse(null);
+    }
+
+    static float buildupFor(AbnormalType type, float damage, AttributeMap attributes) {
+        var config = LHMiracleRoadConfig.COMMON;
+        double multiplier = switch (type) {
+            case BURN -> config.IRONS_FIRE_BUILDUP_MULTIPLIER.get();
+            case FROST -> config.IRONS_ICE_BUILDUP_MULTIPLIER.get();
+            case POISON -> config.IRONS_NATURE_BUILDUP_MULTIPLIER.get();
+            case BLEED -> config.IRONS_BLOOD_BUILDUP_MULTIPLIER.get();
+        };
+        double buildup = damage * multiplier;
+        if (buildup <= 0.0 || !Double.isFinite(buildup)) return 0.0F;
+
+        Attribute specific = switch (type) {
+            case BURN -> LHMiracleRoadAttributes.ABNORMAL_BURN_BUILDUP;
+            case FROST -> LHMiracleRoadAttributes.ABNORMAL_FROST_BUILDUP;
+            case POISON -> LHMiracleRoadAttributes.ABNORMAL_POISON_BUILDUP;
+            case BLEED -> LHMiracleRoadAttributes.ABNORMAL_BLEED_BUILDUP;
+        };
+        // School attributes have a base of zero; apply their modifiers to the spell's buildup instead.
+        if (attributes.getInstance(specific) instanceof AttributeInstanceAccess access) {
+            buildup = access.lh_miracle_road$computeIncreasedValueForInitial(buildup);
+        }
+        var total = attributes.getInstance(LHMiracleRoadAttributes.ABNORMAL_BUILDUP);
+        if (total != null) buildup *= total.getValue();
+        return (float) buildup;
+    }
+
+    static AbnormalType abnormalFor(ResourceLocation damageId) {
+        if (damageId == null || !MOD_ID.equals(damageId.getNamespace())) return null;
+        return switch (damageId.getPath()) {
+            case "fire_magic", "fire_field" -> AbnormalType.BURN;
+            case "ice_magic" -> AbnormalType.FROST;
+            case "nature_magic", "poison_cloud" -> AbnormalType.POISON;
+            case "blood_magic" -> AbnormalType.BLEED;
+            default -> null;
+        };
+    }
+}
