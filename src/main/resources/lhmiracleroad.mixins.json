@@ -7,15 +7,19 @@
   "refmap": "lhmiracleroad.refmap.json",
   "mixins": [
     "AttributeInstanceMixin",
-    "ItemOutlineRendererMixin",
-    "ItemRendererMixin",
+    "BowTrailMixin",
+    "CrossbowTrailMixin",
     "ItemStackMixin",
     "LivingEntityMixin",
     "PlayerMixin",
-    "RenderBuffersMixin"
+    "TridentTrailMixin"
   ],
   "client": [
-    "ItemDurabilityBarMixin"
+    "AbstractArrowTrailAccessor",
+    "ItemDurabilityBarMixin",
+    "ItemOutlineRendererMixin",
+    "ItemTintBuffersMixin",
+    "TridentOutlineRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

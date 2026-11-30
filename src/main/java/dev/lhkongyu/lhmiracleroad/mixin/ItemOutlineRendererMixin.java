@@ -2,6 +2,7 @@ package dev.lhkongyu.lhmiracleroad.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.lhkongyu.lhmiracleroad.client.shaders.LHInternalShaders;
 import dev.lhkongyu.lhmiracleroad.renderType.ItemOutlineColor;
 import dev.lhkongyu.lhmiracleroad.renderType.ItemOutlineRenderType;
 import dev.lhkongyu.lhmiracleroad.renderType.ItemOutlineVertexConsumer;
@@ -28,7 +29,7 @@ public abstract class ItemOutlineRendererMixin {
     private static final float LH_MIRACLE_ROAD_OUTLINE_SCALE = 1F;
 
     @Unique
-    private static final float LH_MIRACLE_ROAD_OUTLINE_PIXEL = 0.4F / 16.0F;
+    private static final float LH_MIRACLE_ROAD_OUTLINE_PIXEL = 0.2F / 16.0F;
 
     @Unique
     private static final float[][] LH_MIRACLE_ROAD_OUTLINE_OFFSETS = new float[][]{
@@ -52,6 +53,7 @@ public abstract class ItemOutlineRendererMixin {
     private void lh_miracle_road$renderOutline(ItemStack stack, ItemDisplayContext context, boolean leftHand,
                                                PoseStack poseStack, MultiBufferSource buffers, int packedLight,
                                                int packedOverlay, BakedModel model, CallbackInfo ci) {
+        if (LHInternalShaders.getRenderTypeItemOutline() == null) return;
         int[] outlineColors = ItemOutlineColor.getColors(stack);
         if (!ItemOutlineColor.hasOutline(outlineColors)) return;
 
@@ -77,6 +79,9 @@ public abstract class ItemOutlineRendererMixin {
                     poseStack.popPose();
                 }
             }
+            VertexConsumer tint = buffers.getBuffer(ItemOutlineRenderType.getTintRenderType());
+            this.renderModelLists(pass, stack, LightTexture.FULL_BRIGHT, packedOverlay, poseStack,
+                    new ItemOutlineVertexConsumer(tint, outlineColors[0]));
         }
     }
 }
