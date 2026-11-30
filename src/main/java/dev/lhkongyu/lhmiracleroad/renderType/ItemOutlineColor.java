@@ -1,7 +1,7 @@
 package dev.lhkongyu.lhmiracleroad.renderType;
 
+import dev.lhkongyu.lhmiracleroad.tool.GemTool;
 import dev.lhkongyu.lhmiracleroad.tool.NameTool;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 
 public final class ItemOutlineColor {
@@ -10,16 +10,7 @@ public final class ItemOutlineColor {
     }
 
     public static int[] getColors(ItemStack stack) {
-        if (stack.isEmpty() || stack.getTag() == null) {
-            return new int[0];
-        }
-
-        CompoundTag gemTag = stack.getTag().getCompound("lh_gem");
-        if (!gemTag.contains("type")) {
-            return new int[0];
-        }
-
-        int color = getColor(gemTag.getString("type"));
+        int color = getColor(GemTool.getInfusion(stack));
         return color == 0 ? new int[0] : new int[]{color};
     }
 

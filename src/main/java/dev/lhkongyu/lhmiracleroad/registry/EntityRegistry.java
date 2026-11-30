@@ -1,6 +1,7 @@
 package dev.lhkongyu.lhmiracleroad.registry;
 
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
+import dev.lhkongyu.lhmiracleroad.entity.hammer.HammerSlamEntity;
 import dev.lhkongyu.lhmiracleroad.entity.magic.LightningBoltEntity;
 import dev.lhkongyu.lhmiracleroad.entity.player.PlayerSoulEntity;
 import net.minecraft.resources.ResourceLocation;
@@ -27,6 +28,15 @@ public class EntityRegistry {
                     .clientTrackingRange(128)
                     .build(new ResourceLocation(LHMiracleRoad.MODID, "lightning_bolt").toString()));
 
+    public static final RegistryObject<EntityType<HammerSlamEntity>> HAMMER_SLAM =
+            ENTITIES.register("hammer_slam", () -> EntityType.Builder.<HammerSlamEntity>of(HammerSlamEntity::new, MobCategory.MISC)
+                    .sized(0.1F, 0.1F)
+                    .noSave()
+                    .noSummon()
+                    .clientTrackingRange(6)
+                    .updateInterval(20)
+                    .setShouldReceiveVelocityUpdates(false)
+                    .build(new ResourceLocation(LHMiracleRoad.MODID, "hammer_slam").toString()));
 
     public static void register(IEventBus eventBus) {
         ENTITIES.register(eventBus);

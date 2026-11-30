@@ -2,6 +2,7 @@ package dev.lhkongyu.lhmiracleroad.tool;
 
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttribute;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttributeProvider;
+import dev.lhkongyu.lhmiracleroad.items.sword.HeavyHammerItem;
 import dev.lhkongyu.lhmiracleroad.registry.ItemsRegistry;
 import dev.lhkongyu.lhmiracleroad.registry.TagsRegistry;
 import net.minecraft.nbt.CompoundTag;
@@ -13,6 +14,16 @@ import net.minecraft.world.item.ItemStack;
 import java.util.Optional;
 
 public class GemTool {
+
+    public static boolean hasFixedInfusion(ItemStack stack) {
+        return stack.getItem() instanceof HeavyHammerItem hammer && hammer.hasFixedFrostInfusion();
+    }
+
+    public static String getInfusion(ItemStack stack) {
+        if (hasFixedInfusion(stack)) return NameTool.ICE;
+        CompoundTag tag = stack.getTagElement("lh_gem");
+        return tag == null ? "" : tag.getString("type");
+    }
 
     public static String getGemType(ItemStack itemStack){
         if (itemStack.is(ItemsRegistry.FLAME_GEM.get())){

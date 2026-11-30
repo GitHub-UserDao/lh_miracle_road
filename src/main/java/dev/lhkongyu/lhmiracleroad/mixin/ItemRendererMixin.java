@@ -3,12 +3,12 @@ package dev.lhkongyu.lhmiracleroad.mixin;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexMultiConsumer;
 import dev.lhkongyu.lhmiracleroad.renderType.ItemRenderType;
+import dev.lhkongyu.lhmiracleroad.tool.GemTool;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -25,9 +25,9 @@ public abstract class ItemRendererMixin implements ResourceManagerReloadListener
     public VertexConsumer lh_miracle_road$foilBufferDirect(MultiBufferSource multiBuffer, RenderType p_115224_, boolean p_115225_, boolean p_115226_, ItemStack item, ItemDisplayContext context , boolean bool) {
         LocalPlayer localplayer = Minecraft.getInstance().player;
 
-        if (localplayer != null && item.getTag() != null) {
-            CompoundTag compoundTag = item.getOrCreateTag().getCompound("lh_gem");
-            if (compoundTag.contains("type")) return lh_miracle_road$getFoilBufferDirect(multiBuffer, p_115224_, compoundTag.getString("type"));
+        if (localplayer != null) {
+            String infusion = GemTool.getInfusion(item);
+            if (!infusion.isEmpty()) return lh_miracle_road$getFoilBufferDirect(multiBuffer, p_115224_, infusion);
         }
         return ItemRenderer.getFoilBufferDirect(multiBuffer, p_115224_, true, item.hasFoil());
     }

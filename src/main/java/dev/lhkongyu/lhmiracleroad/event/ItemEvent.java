@@ -52,9 +52,8 @@ public class ItemEvent {
 
     private static void updateShowName(ItemTooltipEvent event,ItemStack stack){
         CompoundTag tag = stack.getTagElement("lh_gem");
-        if (tag == null) return;
-        int strengthenLV = tag.getInt("strengthen_lv");
-        String gemType = tag.getString("type");
+        int strengthenLV = tag == null ? 0 : tag.getInt("strengthen_lv");
+        String gemType = GemTool.getInfusion(stack);
         if (strengthenLV <= 0 && gemType.isEmpty()) return;
 
         List<Component> tooltip = event.getToolTip();

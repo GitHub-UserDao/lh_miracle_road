@@ -2,27 +2,42 @@ package dev.lhkongyu.lhmiracleroad.items.sword;
 
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
+import dev.lhkongyu.lhmiracleroad.attributes.LHMiracleRoadAttributes;
+import dev.lhkongyu.lhmiracleroad.entity.hammer.HammerSlamEntity;
+import dev.lhkongyu.lhmiracleroad.entity.hammer.HammerSlamPattern.Profile;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.TieredItem;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.common.ForgeMod;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
+import java.util.UUID;
 
 public class HeavyHammerItem extends TieredItem {
+    public static final UUID ANCIENT_FROST_MODIFIER_ID = UUID.fromString("796f45e6-9900-4c42-9068-48f2c6c60650");
 
     private final Multimap<Attribute, AttributeModifier> attributes;
+    private final Profile slamProfile;
 
-    public HeavyHammerItem(Tier tier, int damage,float speed,Properties props) {
+    public HeavyHammerItem(Tier tier, int damage, float speed, Profile slamProfile, Properties props) {
         super(tier, props);
+        this.slamProfile = slamProfile;
 
         ImmutableMultimap.Builder<Attribute, AttributeModifier> builder =
                 ImmutableMultimap.builder();
@@ -60,7 +75,32 @@ public class HeavyHammerItem extends TieredItem {
                 )
         );
 
+        if (hasFixedFrostInfusion()) {
+            builder.put(LHMiracleRoadAttributes.ABNORMAL_FROST_BUILDUP, new AttributeModifier(ANCIENT_FROST_MODIFIER_ID,
+                    "Ancient hammer frost buildup", 42.0, AttributeModifier.Operation.ADDITION));
+        }
         this.attributes = builder.build();
+    }
+
+    public final boolean hasFixedFrostInfusion() {
+        return slamProfile == Profile.ANCIENT;
+    }
+
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (hand != InteractionHand.MAIN_HAND || player.isSpectator()) return InteractionResultHolder.pass(stack);
+        if (!player.onGround() || player.getCooldowns().isOnCooldown(this)) return InteractionResultHolder.fail(stack);
+
+        if (level instanceof ServerLevel server && player instanceof ServerPlayer caster) {
+            if (!HammerSlamEntity.spawn(server, caster, slamProfile)) return InteractionResultHolder.fail(stack);
+            player.getCooldowns().addCooldown(this, slamProfile.cooldown());
+            stack.hurtAndBreak(1, player, entity -> entity.broadcastBreakEvent(hand));
+            server.playSound(null, player.getX(), player.getY(), player.getZ(),
+                    SoundEvents.WARDEN_ATTACK_IMPACT, SoundSource.PLAYERS, 1.0F, 0.8F);
+        }
+
+        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
     }
 
     @Override

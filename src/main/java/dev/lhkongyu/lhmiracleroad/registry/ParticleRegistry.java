@@ -19,6 +19,7 @@ public class ParticleRegistry {
 
     public static final RegistryObject<ParticleType<SoulParticleOption>> SOUL_PARTICLE;
     public static final RegistryObject<ParticleType<SimpleParticleType>> FIRE_PARTICLE;
+    public static final RegistryObject<ParticleType<SimpleParticleType>> COLD_FIRE_PARTICLE;
     public static final RegistryObject<ParticleType<SimpleParticleType>> FIRE_BOTTOM_PARTICLE;
     public static final RegistryObject<ParticleType<SimpleParticleType>> BLEED;
     public static final RegistryObject<ParticleType<SimpleParticleType>> BLEED_GROUND;
@@ -42,6 +43,7 @@ public class ParticleRegistry {
             }
         });
         FIRE_PARTICLE = PARTICLE_TYPES.register("fire", () -> new SimpleParticleType(false));
+        COLD_FIRE_PARTICLE = PARTICLE_TYPES.register("cold_fire", () -> new SimpleParticleType(false));
         FIRE_BOTTOM_PARTICLE = PARTICLE_TYPES.register("fire_bottom", () -> new SimpleParticleType(false));
         BLEED = PARTICLE_TYPES.register("bleed", () -> new SimpleParticleType(false));
         BLEED_GROUND = PARTICLE_TYPES.register("bleed_ground", () -> new SimpleParticleType(false));

@@ -40,6 +40,7 @@ import java.util.UUID;
 public class AttributeGem {
 
     public static ItemStack attributeStrengthen(ItemStack baseItemStack, ItemStack gemItemStack){
+        if (GemTool.hasFixedInfusion(baseItemStack)) return ItemStack.EMPTY;
         CompoundTag tag = baseItemStack.getOrCreateTag().getCompound("lh_gem");
         ItemStack out = baseItemStack.copy();
         //如果存在质变的tag，就可以使用砥石清除质变
@@ -126,6 +127,7 @@ public class AttributeGem {
     }
 
     public static void setAttributeStrengthen(CompoundTag gemTag,ItemAttributeModifierEvent event){
+        if (GemTool.hasFixedInfusion(event.getItemStack())) return;
         String type = gemTag.getString("type");
         if (type.isEmpty()) return;
         UUID attributeUUID = UUID.fromString("4f45d87b-87c7-a2e3-8a92-7647175709c8");
@@ -185,9 +187,8 @@ public class AttributeGem {
         }
     }
 
-    public static double setAttackType(CompoundTag gemTag){
-        String type = gemTag.getString("type");
-        return switch (type) {
+    public static double setAttackType(ItemStack stack){
+        return switch (GemTool.getInfusion(stack)) {
             case NameTool.SHARP -> 3;
             case NameTool.HEAVY -> 2;
             default -> 0;
@@ -231,10 +232,8 @@ public class AttributeGem {
 
     public static void attackParticleSpecialEffects(LivingEntity source, LivingEntity target){
         ItemStack baseItemStack = source.getItemInHand(InteractionHand.MAIN_HAND);
-        CompoundTag tag = baseItemStack.getOrCreateTag().getCompound("lh_gem");
-        if (tag.contains("type")) {
-            String type = tag.getString("type");
-
+        String type = GemTool.getInfusion(baseItemStack);
+        if (!type.isEmpty()) {
             float width = target.getBbWidth();
             float height = target.getBbHeight();
             Vec3 position = target.position().add(0.0F, (height / 2.0F), 0.0F);

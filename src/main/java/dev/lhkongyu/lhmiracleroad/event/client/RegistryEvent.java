@@ -7,11 +7,13 @@ import dev.lhkongyu.lhmiracleroad.client.particle.common.BlastWaveParticle;
 import dev.lhkongyu.lhmiracleroad.client.particle.common.ElementParticle;
 import dev.lhkongyu.lhmiracleroad.client.particle.common.PhotonParticle;
 import dev.lhkongyu.lhmiracleroad.client.particle.dark.DarkParticle;
+import dev.lhkongyu.lhmiracleroad.client.particle.fire.ColdFireParticle;
 import dev.lhkongyu.lhmiracleroad.client.particle.fire.FireBottomParticle;
 import dev.lhkongyu.lhmiracleroad.client.particle.fire.FireParticle;
 import dev.lhkongyu.lhmiracleroad.client.particle.ice.SnowFlakeParticle;
 import dev.lhkongyu.lhmiracleroad.client.particle.lightning.LightningParticle;
 import dev.lhkongyu.lhmiracleroad.client.particle.poison.PoisonParticle;
+import dev.lhkongyu.lhmiracleroad.entity.renderer.HammerSlamRenderer;
 import dev.lhkongyu.lhmiracleroad.entity.renderer.LightningBoltRenderer;
 import dev.lhkongyu.lhmiracleroad.entity.renderer.PlayerSoulRenderer;
 import dev.lhkongyu.lhmiracleroad.client.particle.soul.SoulParticle;
@@ -39,6 +41,7 @@ public class RegistryEvent {
     public static void registerParticles(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(ParticleRegistry.SOUL_PARTICLE.get(), SoulParticle.Provider::new);
         event.registerSpriteSet(ParticleRegistry.FIRE_PARTICLE.get(), FireParticle.Provider::new);
+        event.registerSpriteSet(ParticleRegistry.COLD_FIRE_PARTICLE.get(), ColdFireParticle.Provider::new);
         event.registerSpriteSet(ParticleRegistry.FIRE_BOTTOM_PARTICLE.get(), FireBottomParticle.Provider::new);
         event.registerSpriteSet(ParticleRegistry.BLEED.get(), BleedParticle.Provider::new);
         event.registerSpriteSet(ParticleRegistry.BLEED_GROUND.get(), BleedGroundParticle.Provider::new);
@@ -60,6 +63,7 @@ public class RegistryEvent {
         event.registerEntityRenderer(EntityRegistry.PLAYER_SOUL.get(), (context) -> new PlayerSoulRenderer(context, 1f));
 
         event.registerEntityRenderer(EntityRegistry.LIGHTNING_BOLT.get(), LightningBoltRenderer::new);
+        event.registerEntityRenderer(EntityRegistry.HAMMER_SLAM.get(), HammerSlamRenderer::new);
     }
 
     /**

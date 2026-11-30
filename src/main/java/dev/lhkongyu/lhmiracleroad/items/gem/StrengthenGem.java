@@ -110,7 +110,7 @@ public class StrengthenGem {
             if (strengthenLV > 0 || gemTag.contains("type")){
                 double bonusAttack = getAttack(strengthenLV);
                 if (gemTag.contains("type")) {
-                    bonusAttack += AttributeGem.setAttackType(gemTag);
+                    bonusAttack += AttributeGem.setAttackType(event.getItemStack());
                 }
 
                 double bonusSpeed = getAttackSpeed(strengthenLV);
@@ -135,7 +135,7 @@ public class StrengthenGem {
             if (strengthenLV > 0 || gemTag.contains("type")){
                 double ranged = getRanged(strengthenLV);
                 if (gemTag.contains("type")) {
-                    ranged += AttributeGem.setAttackType(gemTag) * 0.1;
+                    ranged += AttributeGem.setAttackType(event.getItemStack()) * 0.1;
                 }
 
                 if (ranged > 0) event.addModifier(LHMiracleRoadAttributes.RANGED_DAMAGE,

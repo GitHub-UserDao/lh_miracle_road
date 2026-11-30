@@ -111,6 +111,11 @@ public class WeaponPodiumMenu extends ItemCombinerMenu {
             resultSlots.setItem(0, ItemStack.EMPTY);
             return;
         }
+        if (gemItemStack.is(TagsRegistry.GEM) && GemTool.hasFixedInfusion(baseItemStack)) {
+            error = WeaponPodiumError.NOT_METAMORPHOSIS;
+            resultSlots.setItem(0, ItemStack.EMPTY);
+            return;
+        }
 
         //判断重锤等级是否符合要求
         if (gemItemStack.is(TagsRegistry.GEM) && hammerItemStack.is(ItemsRegistry.HAMMER_IRON.get())) {

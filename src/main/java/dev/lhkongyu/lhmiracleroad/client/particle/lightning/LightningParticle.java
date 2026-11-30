@@ -1,8 +1,6 @@
 package dev.lhkongyu.lhmiracleroad.client.particle.lightning;
 
 import dev.lhkongyu.lhmiracleroad.client.particle.AbstractSheetParticle;
-import dev.lhkongyu.lhmiracleroad.client.particle.fire.FireBottomParticle;
-import dev.lhkongyu.lhmiracleroad.client.particle.fire.FireParticle;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
