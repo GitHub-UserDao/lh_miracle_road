@@ -41,25 +41,19 @@ public class AttributeGem {
 
     public static ItemStack attributeStrengthen(ItemStack baseItemStack, ItemStack gemItemStack){
         if (GemTool.hasFixedInfusion(baseItemStack)) return ItemStack.EMPTY;
-        CompoundTag tag = baseItemStack.getOrCreateTag().getCompound("lh_gem");
+        CompoundTag tag = baseItemStack.getTagElement("lh_gem");
         ItemStack out = baseItemStack.copy();
         //如果存在质变的tag，就可以使用砥石清除质变
-        if (tag.contains("type")) {
+        if (tag != null && tag.contains("type")) {
             if (gemItemStack.is(ItemsRegistry.WHETSTONE.get())) {
-                CompoundTag compoundTag = tag.copy();
-                compoundTag.remove("type");
-                out.getOrCreateTag().put("lh_gem",compoundTag);
+                out.getOrCreateTagElement("lh_gem").remove("type");
             }
             return out;
         }
 
         String type = GemTool.getGemType(gemItemStack);
         if (type == null) return ItemStack.EMPTY;
-        if (tag.isEmpty()) tag = new CompoundTag();
-
-        CompoundTag compoundTag = tag.copy();
-        compoundTag.putString("type", type);
-        out.getOrCreateTag().put("lh_gem", compoundTag);
+        out.getOrCreateTagElement("lh_gem").putString("type", type);
         return out;
     }
 

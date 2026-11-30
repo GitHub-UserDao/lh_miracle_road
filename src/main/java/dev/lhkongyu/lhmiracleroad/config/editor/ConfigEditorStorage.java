@@ -50,7 +50,8 @@ final class ConfigEditorStorage {
     private static final Path PRESETS = EQUIPMENT.resolve("punishment.json");
     private static final Path EQUIPMENT_MARKER = EQUIPMENT.resolve(".editor-managed");
     private static final Path TROPHIES = Path.of("trophy");
-    private static final Path COMMON = Path.of(CommonConfigEditor.FILE_NAME);
+    private static final Path COMMON = Path.of(ForgeTomlConfigEditor.COMMON_FILE);
+    private static final Path CLIENT = Path.of(ForgeTomlConfigEditor.CLIENT_FILE);
     private static final List<String> STRENGTHEN_KEYS = List.of("weapon", "ranged_weapon", "magic_staffs", "tool", "armor");
     private static final List<String> WEAPON_TYPE_KEYS = List.of("melee", "ranged", "magic_staff");
     private static final List<String> TROPHY_KEYS = List.of("common", "exquisite", "rare", "epic", "legend");
@@ -131,7 +132,8 @@ final class ConfigEditorStorage {
                 document.add("presets", array(parse(files, PRESETS), PRESETS));
             }
             case TROPHY -> readArrays(document, files, TROPHIES, TROPHY_KEYS);
-            case COMMON -> { return new Snapshot(revision(files), CommonConfigEditor.snapshot(files.get(COMMON))); }
+            case COMMON -> { return new Snapshot(revision(files), ForgeTomlConfigEditor.COMMON.snapshot(files.get(COMMON))); }
+            case CLIENT -> { return new Snapshot(revision(files), ForgeTomlConfigEditor.CLIENT.snapshot(files.get(CLIENT))); }
             case SOUL -> { return new Snapshot(revision(files), SoulItemConfig.toJson(SoulItemConfig.fromJson(readSoul(files)))); }
             case CURIO -> {
                 for (var profile : CurioConfig.profiles()) {
@@ -175,7 +177,8 @@ final class ConfigEditorStorage {
                 desired.putIfAbsent(EQUIPMENT_MARKER, "true\n".getBytes(StandardCharsets.UTF_8));
             }
             case TROPHY -> writeArrays(current, desired, document, TROPHIES, TROPHY_KEYS);
-            case COMMON -> desired.put(COMMON, CommonConfigEditor.write(current.get(COMMON), document));
+            case COMMON -> desired.put(COMMON, ForgeTomlConfigEditor.COMMON.write(current.get(COMMON), document));
+            case CLIENT -> desired.put(CLIENT, ForgeTomlConfigEditor.CLIENT.write(current.get(CLIENT), document));
             case SOUL -> writeSoul(current, desired, document);
             case CURIO -> writeCurios(current, desired, document);
         }
@@ -387,6 +390,7 @@ final class ConfigEditorStorage {
             case EQUIPMENT -> readDirectory(section, EQUIPMENT, files);
             case TROPHY -> readKnownFiles(files, TROPHIES, TROPHY_KEYS);
             case COMMON -> readInto(files, COMMON);
+            case CLIENT -> readInto(files, CLIENT);
             case SOUL -> readInto(files, SOUL);
             case CURIO -> {
                 for (var profile : CurioConfig.profiles()) readInto(files, profile.file());
@@ -419,6 +423,7 @@ final class ConfigEditorStorage {
 
     private static boolean isSectionFile(ConfigSection section, Path file) {
         if (section == ConfigSection.COMMON) return file.equals(COMMON);
+        if (section == ConfigSection.CLIENT) return file.equals(CLIENT);
         if (section == ConfigSection.EQUIPMENT && file.equals(EQUIPMENT_MARKER)) return true;
         String name = file.getFileName().toString();
         if (!name.endsWith(".json")) return false;
@@ -431,7 +436,7 @@ final class ConfigEditorStorage {
             case TROPHY -> TROPHIES.equals(file.getParent()) && TROPHY_KEYS.contains(name.substring(0, name.length() - 5));
             case SOUL -> file.equals(SOUL);
             case CURIO -> CurioConfig.profiles().stream().anyMatch(profile -> file.equals(profile.file()));
-            case COMMON -> false;
+            case COMMON, CLIENT -> false;
         };
     }
 
@@ -526,7 +531,8 @@ final class ConfigEditorStorage {
 
     private static Path backupPath(ConfigSection section) {
         Path backup = Path.of(".config-editor", section.name().toLowerCase(Locale.ROOT) + ".json");
-        return section == ConfigSection.COMMON ? Path.of("lhmiracleroad").resolve(backup) : backup;
+        return section == ConfigSection.COMMON || section == ConfigSection.CLIENT
+                ? Path.of("lhmiracleroad").resolve(backup) : backup;
     }
 
     private static byte[] encodeBackup(Map<Path, byte[]> files, String replacesRevision) {

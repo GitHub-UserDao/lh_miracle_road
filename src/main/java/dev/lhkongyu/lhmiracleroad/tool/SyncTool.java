@@ -14,11 +14,15 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.network.PacketDistributor;
 
 import java.util.UUID;
+import javax.annotation.Nullable;
 
 public class SyncTool {
 
     public static void abnormalSync(LivingEntity entity) {
+        abnormalSync(entity, null);
+    }
 
+    public static void abnormalSync(LivingEntity entity, @Nullable AbnormalType triggeredType) {
         entity.getCapability(AbnormalProvider.CAPABILITY).ifPresent(cap -> {
 
             AbnormalNetwork.CHANNEL.send(
@@ -31,7 +35,8 @@ public class SyncTool {
                             cap.get(AbnormalType.BLEED).buildup,
                             cap.get(AbnormalType.FROST).buildup,
                             cap.get(AbnormalType.POISON).buildup,
-                            cap.get(AbnormalType.BURN).buildup
+                            cap.get(AbnormalType.BURN).buildup,
+                            triggeredType
                     )
             );
         });

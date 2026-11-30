@@ -10,6 +10,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import dev.lhkongyu.lhmiracleroad.config.LHMiracleRoadConfig;
 import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
+import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.common.ForgeConfigSpec.ValueSpec;
 import net.minecraftforge.fml.config.ConfigTracker;
 
@@ -23,55 +24,71 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-final class CommonConfigEditor {
-    static final String FILE_NAME = "lhmiracleroad-common.toml";
+final class ForgeTomlConfigEditor {
+    static final String COMMON_FILE = "lhmiracleroad-common.toml";
+    static final String CLIENT_FILE = "lhmiracleroad-client.toml";
+    static final ForgeTomlConfigEditor COMMON = new ForgeTomlConfigEditor(COMMON_FILE, LHMiracleRoadConfig.COMMON_SPEC);
+    static final ForgeTomlConfigEditor CLIENT = new ForgeTomlConfigEditor(CLIENT_FILE, LHMiracleRoadConfig.CLIENT_SPEC);
     private static final Gson GSON = new Gson();
-    private static final List<Option> OPTIONS = options();
 
-    private CommonConfigEditor() {}
+    private final String fileName;
+    private final ForgeConfigSpec spec;
+    private final List<Option> options;
 
-    static JsonObject snapshot(byte[] original) throws IOException {
+    private ForgeTomlConfigEditor(String fileName, ForgeConfigSpec spec) {
+        this.fileName = fileName;
+        this.spec = spec;
+        this.options = options(spec);
+    }
+
+    JsonObject snapshot(byte[] original) throws IOException {
         return snapshot(read(original));
     }
 
-    private static JsonObject snapshot(CommentedConfig data) {
+    private JsonObject snapshot(CommentedConfig data) {
         JsonObject document = new JsonObject();
-        for (Option option : OPTIONS) {
+        for (Option option : options) {
             Object stored = data.get(option.path());
             var spec = option.spec();
             Object value = stored != null && spec.test(stored) ? stored : spec.getDefault();
+            if (spec.getDefault() instanceof Enum<?> defaultValue) {
+                String name = enumName(defaultValue, value.toString());
+                value = name == null ? defaultValue.name() : name;
+            }
             if (!document.has(option.group())) document.add(option.group(), new JsonObject());
             document.getAsJsonObject(option.group()).add(option.key(), GSON.toJsonTree(value));
         }
         return document;
     }
 
-    static void validate(JsonObject document) {
+    void validate(JsonObject document) {
         Set<String> expectedGroups = new HashSet<>();
         Set<List<String>> expectedPaths = new HashSet<>();
-        for (Option option : OPTIONS) {
+        for (Option option : options) {
             expectedGroups.add(option.group());
             expectedPaths.add(option.path());
             value(document, option);
         }
-        if (!document.keySet().equals(expectedGroups)) throw new IllegalArgumentException("Unknown common configuration group");
+        if (!document.keySet().equals(expectedGroups)) throw new IllegalArgumentException("Unknown configuration group");
         document.entrySet().forEach(group -> {
             for (String key : group.getValue().getAsJsonObject().keySet()) {
                 if (!expectedPaths.contains(List.of(group.getKey(), key))) {
-                    throw new IllegalArgumentException("Unknown common configuration key: " + key);
+                    throw new IllegalArgumentException("Unknown configuration key: " + key);
                 }
             }
         });
     }
 
-    static byte[] write(byte[] original, JsonObject document) throws IOException {
+    byte[] write(byte[] original, JsonObject document) throws IOException {
         validate(document);
         CommentedConfig config = read(original);
         JsonObject previous = snapshot(config);
         if (original != null && previous.equals(document)) return original;
-        validateChangedFormulas(previous.getAsJsonObject("base"), document.getAsJsonObject("base"));
+        if (this == COMMON) {
+            validateChangedFormulas(previous.getAsJsonObject("base"), document.getAsJsonObject("base"));
+        }
 
-        for (Option option : OPTIONS) {
+        for (Option option : options) {
             config.set(option.path(), value(document, option));
             if (config.getComment(option.path()) == null && option.spec().getComment() != null) {
                 config.setComment(option.path(), option.spec().getComment());
@@ -95,14 +112,14 @@ final class CommonConfigEditor {
         }
     }
 
-    static void reload() throws IOException {
-        var registered = ConfigTracker.INSTANCE.fileMap().get(FILE_NAME);
+    void reload() throws IOException {
+        var registered = ConfigTracker.INSTANCE.fileMap().get(fileName);
         if (registered == null || !(registered.getConfigData() instanceof CommentedFileConfig live)) {
-            throw new IOException("Forge has not loaded " + FILE_NAME);
+            throw new IOException("Forge has not loaded " + fileName);
         }
         // NightConfig only watches file modifications, so an atomic replacement might not notify it.
         live.load();
-        LHMiracleRoadConfig.COMMON_SPEC.afterReload();
+        spec.afterReload();
     }
 
     private static Object value(JsonObject document, Option option) {
@@ -120,6 +137,9 @@ final class CommonConfigEditor {
                     if (Double.isFinite(number)) parsed = number;
                 }
                 if (defaultValue instanceof String && primitive.isString()) parsed = primitive.getAsString();
+                if (defaultValue instanceof Enum<?> choice && primitive.isString()) {
+                    parsed = enumName(choice, primitive.getAsString());
+                }
             } else if (defaultValue instanceof List<?> && element != null && element.isJsonArray()) {
                 List<String> list = new ArrayList<>();
                 for (JsonElement entry : element.getAsJsonArray()) {
@@ -135,24 +155,31 @@ final class CommonConfigEditor {
         return parsed;
     }
 
+    private static String enumName(Enum<?> defaultValue, String stored) {
+        for (Enum<?> choice : defaultValue.getDeclaringClass().getEnumConstants()) {
+            if (choice.name().equalsIgnoreCase(stored)) return choice.name();
+        }
+        return null;
+    }
+
     private static IllegalArgumentException invalid(Option option) {
         var range = option.spec().getRange();
         String details = range == null ? "" : " (" + range + ")";
         return new IllegalArgumentException("Invalid value for " + option.group() + "." + option.key() + details);
     }
 
-    private static CommentedConfig read(byte[] original) throws IOException {
+    private CommentedConfig read(byte[] original) throws IOException {
         try {
             String text = original == null ? "" : StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(original)).toString();
             return new TomlParser().parse(new StringReader(text));
         } catch (com.electronwill.nightconfig.core.io.ParsingException failure) {
-            throw new IOException("Invalid TOML in " + FILE_NAME, failure);
+            throw new IOException("Invalid TOML in " + fileName, failure);
         }
     }
 
-    private static List<Option> options() {
+    private static List<Option> options(ForgeConfigSpec spec) {
         List<Option> result = new ArrayList<>();
-        LHMiracleRoadConfig.COMMON_SPEC.getSpec().entrySet().forEach(group -> {
+        spec.getSpec().entrySet().forEach(group -> {
             UnmodifiableConfig fields = group.getValue();
             fields.entrySet().forEach(field ->
                     result.add(new Option(group.getKey(), field.getKey(), field.getValue())));

@@ -1,6 +1,7 @@
 package dev.lhkongyu.lhmiracleroad.event.client;
 
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
+import dev.lhkongyu.lhmiracleroad.abnormal.AbnormalBarRenderer;
 import dev.lhkongyu.lhmiracleroad.client.particle.bleed.BleedGroundParticle;
 import dev.lhkongyu.lhmiracleroad.client.particle.bleed.BleedParticle;
 import dev.lhkongyu.lhmiracleroad.client.particle.common.BlastWaveParticle;
@@ -79,6 +80,7 @@ public class RegistryEvent {
     public static void registerGuiOverlays(RegisterGuiOverlaysEvent event) {
         // 在这里注册到右下角（HUD 之上）
         event.registerAboveAll("soul_hud", new SoulHudOverlay());
+        event.registerAboveAll("abnormal_target", new AbnormalBarRenderer());
     }
 
     @SubscribeEvent

@@ -10,6 +10,7 @@ import dev.lhkongyu.lhmiracleroad.config.strengthen.WeaponTypeConfig;
 import dev.lhkongyu.lhmiracleroad.entity.player.PlayerSoulEntity;
 import dev.lhkongyu.lhmiracleroad.generator.SpellDamageTypes;
 import dev.lhkongyu.lhmiracleroad.items.gem.AttributeGem;
+import dev.lhkongyu.lhmiracleroad.mixin.LivingEntityHurtAccessor;
 import dev.lhkongyu.lhmiracleroad.tool.mathcalculator.MathCalculatorUtil;
 import net.minecraft.client.gui.Font;
 import net.minecraft.core.BlockPos;
@@ -396,6 +397,19 @@ public class LHMiracleRoadTool {
     public static void magicHurt(LivingEntity source,LivingEntity target,ResourceKey<DamageType> resourceKey,float damage){
         DamageSource src = LHMiracleRoadTool.getDamageSource(source, resourceKey);
         target.hurt(src, damage);
+    }
+
+    public static boolean hurtPreservingCooldown(LivingEntity target, DamageSource source, float damage) {
+        // BYPASSES_COOLDOWN bypasses the check but still overwrites the timer and comparison damage.
+        LivingEntityHurtAccessor cooldown = (LivingEntityHurtAccessor) target;
+        int previousTime = target.invulnerableTime;
+        float previousDamage = cooldown.lh_miracle_road$getLastHurt();
+        try {
+            return target.hurt(source, damage);
+        } finally {
+            target.invulnerableTime = previousTime;
+            cooldown.lh_miracle_road$setLastHurt(previousDamage);
+        }
     }
 
     public static boolean isBelongTeammate(Entity target,Entity owner) {

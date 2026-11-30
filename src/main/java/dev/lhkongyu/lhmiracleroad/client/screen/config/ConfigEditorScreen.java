@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
+import dev.lhkongyu.lhmiracleroad.config.editor.ClientConfigEditor;
 import dev.lhkongyu.lhmiracleroad.config.editor.ConfigEditorPackets;
 import dev.lhkongyu.lhmiracleroad.config.editor.ConfigSection;
 import net.minecraft.client.Minecraft;
@@ -23,6 +24,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+import java.io.IOException;
 import java.lang.ref.WeakReference;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -83,6 +85,7 @@ public final class ConfigEditorScreen extends Screen {
     }
 
     public static void receive(ConfigSection section, String revision, String json, String status, boolean open) {
+        if (section == ConfigSection.CLIENT) return;
         Minecraft minecraft = Minecraft.getInstance();
         ConfigEditorScreen editor = lastEditor.get();
         boolean opening = open && (editor == null || !editor.isEditorScreen(minecraft.screen));
@@ -103,7 +106,7 @@ public final class ConfigEditorScreen extends Screen {
             editor.switchTo(section);
             if (opening && !json.isBlank()) {
                 for (ConfigSection other : editor.pages.keySet()) {
-                    if (other != section) editor.request(other);
+                    if (other != section && other != ConfigSection.CLIENT) editor.request(other);
                 }
             }
         } else if (minecraft.screen == editor && editor.section == section) {
@@ -129,8 +132,10 @@ public final class ConfigEditorScreen extends Screen {
             page.draft.receive(revision, JsonParser.parseString(json).getAsJsonObject(), accept);
             if (accept) {
                 page.invalidNumbers.clear();
-                page.message = operation == Operation.SAVE ? words("Saved to server.", "已保存到服务器。")
-                        : words("Previous version restored.", "已恢复上一版。");
+                page.message = operation == Operation.RESTORE ? words("Previous version restored.", "已恢复上一版。")
+                        : responseSection == ConfigSection.CLIENT
+                        ? words("Saved to this client.", "已保存到本机。")
+                        : words("Saved to server.", "已保存到服务器。");
                 if (responseSection == section) {
                     mode = Mode.EDIT;
                 }
@@ -159,7 +164,7 @@ public final class ConfigEditorScreen extends Screen {
 
         addSectionTabs(width, font, section, this::addRenderableWidget);
         if (group == ConfigSection.STRENGTHEN) addSubsectionTabs(ConfigSection.STRENGTHEN, ConfigSection.WEAPON_TYPES);
-        if (group == ConfigSection.COMMON) addSubsectionTabs(ConfigSection.COMMON, ConfigSection.SOUL);
+        if (group == ConfigSection.COMMON) addSubsectionTabs(ConfigSection.COMMON, ConfigSection.SOUL, ConfigSection.CLIENT);
 
         Page page = page();
         copyHeldButton = button(words("Copy held ID", "复制主手 ID"), right - 96, 12, 86, this::copyHeldId);
@@ -220,17 +225,21 @@ public final class ConfigEditorScreen extends Screen {
     private static ConfigSection topLevelSection(ConfigSection section) {
         return switch (section) {
             case WEAPON_TYPES -> ConfigSection.STRENGTHEN;
-            case SOUL -> ConfigSection.COMMON;
+            case SOUL, CLIENT -> ConfigSection.COMMON;
             default -> section;
         };
     }
 
-    private void addSubsectionTabs(ConfigSection first, ConfigSection second) {
-        int stride = (right - left - 18) / 2;
-        Button firstTab = button(subsectionLabel(first), left + 9, 57, stride - 3, () -> switchTo(first));
-        Button secondTab = button(subsectionLabel(second), left + 9 + stride, 57, stride - 3, () -> switchTo(second));
-        firstTab.active = section != first;
-        secondTab.active = section != second;
+    private void addSubsectionTabs(ConfigSection... targets) {
+        int stride = (right - left - 18) / targets.length;
+        for (int index = 0; index < targets.length; index++) {
+            ConfigSection target = targets[index];
+            Component label = subsectionLabel(target);
+            Button tab = button(fit(label, stride - 9), left + 9 + index * stride, 57, stride - 3,
+                    () -> switchTo(target));
+            tab.setTooltip(Tooltip.create(label));
+            tab.active = section != target;
+        }
     }
 
     private static Component subsectionLabel(ConfigSection section) {
@@ -259,12 +268,47 @@ public final class ConfigEditorScreen extends Screen {
     private void request(ConfigSection target) {
         Page state = pages.get(target);
         if (state.pending == Operation.NONE) {
+            if (target == ConfigSection.CLIENT) {
+                updateClientConfig(Operation.LOAD);
+                return;
+            }
             state.pending = Operation.LOAD;
             ConfigEditorPackets.request(target);
             if (target == section && Minecraft.getInstance().screen == this) {
                 refreshRows();
             }
         }
+    }
+
+    private void updateClientConfig(Operation operation) {
+        Page state = pages.get(ConfigSection.CLIENT);
+        state.pending = operation;
+        try {
+            ClientConfigEditor.Snapshot snapshot = switch (operation) {
+                case LOAD -> ClientConfigEditor.read();
+                case SAVE -> ClientConfigEditor.save(state.draft.revision, state.draft.document);
+                case RESTORE -> ClientConfigEditor.restore(state.draft.revision);
+                default -> throw new IllegalArgumentException("No client configuration operation");
+            };
+            receiveClientSnapshot(snapshot, "");
+        } catch (IOException | RuntimeException failure) {
+            String status = failure.getMessage() == null ? failure.getClass().getSimpleName() : failure.getMessage();
+            if (operation != Operation.LOAD) {
+                try {
+                    receiveClientSnapshot(ClientConfigEditor.read(), status);
+                } catch (IOException | RuntimeException ignored) {
+                    receiveSnapshot(ConfigSection.CLIENT, "", "", status);
+                }
+            } else {
+                receiveSnapshot(ConfigSection.CLIENT, "", "", status);
+            }
+        }
+        if (section == ConfigSection.CLIENT && Minecraft.getInstance().screen == this) rebuildWidgets();
+    }
+
+    private void receiveClientSnapshot(ClientConfigEditor.Snapshot snapshot, String status) {
+        pages.get(ConfigSection.CLIENT).localCanRestore = snapshot.canRestore();
+        receiveSnapshot(ConfigSection.CLIENT, snapshot.revision(), snapshot.document().toString(), status);
     }
 
     private void goUp() {
@@ -302,7 +346,10 @@ public final class ConfigEditorScreen extends Screen {
         JsonElement node = nodeAt(page.draft.document, page.path);
         if (node == null) {
             rowCount = 0;
-            lines.add(new Line(words("Waiting for a server snapshot.", "等待服务器配置快照。"), left + 12,
+            Component missing = section == ConfigSection.CLIENT
+                    ? words("No local configuration loaded.", "尚未读取本机配置。")
+                    : words("Waiting for a server snapshot.", "等待服务器配置快照。");
+            lines.add(new Line(missing, left + 12,
                     contentTop + 8, MUTED, 0, null));
         } else if (mode == Mode.CHANGES) {
             renderChangeRows(page);
@@ -458,6 +505,15 @@ public final class ConfigEditorScreen extends Screen {
                         replace.accept(new JsonPrimitive(!value.getAsBoolean()));
                         refreshRows();
                     });
+            return;
+        }
+        if (section == ConfigSection.CLIENT && row.field.kind() == ConfigEditorPages.Kind.ENUM) {
+            Component label = ConfigEditorPages.hudAnchorLabel(value.getAsString());
+            bodyButton(fit(label, controls - editX - 8), row.label, editX, y, controls - editX - 2, mutable,
+                    () -> choose(row.field.label(), row.field.choices().stream()
+                                    .map(key -> new ConfigEditorPickerScreen.Choice(key, ConfigEditorPages.hudAnchorLabel(key)))
+                                    .toList(),
+                            answer -> replace.accept(new JsonPrimitive(answer))));
             return;
         }
         if (row.field.kind() == ConfigEditorPages.Kind.ITEM) {
@@ -640,7 +696,9 @@ public final class ConfigEditorScreen extends Screen {
     private void discard() {
         Page page = page();
         confirm(words("Discard this draft?", "丢弃此页草稿？"),
-                words("The page will load the latest server version.", "此页将载入服务器的最新版本。"), () -> {
+                section == ConfigSection.CLIENT
+                        ? words("The page will return to the last loaded local version.", "此页将恢复到最近读取的本机版本。")
+                        : words("The page will load the latest server version.", "此页将载入服务器的最新版本。"), () -> {
                     page.draft.reset();
                     page.invalidNumbers.clear();
                     page.message = Component.empty();
@@ -656,8 +714,14 @@ public final class ConfigEditorScreen extends Screen {
         ConfigSection selected = section;
         Page page = page();
         confirm(words("Restore the previous version?", "恢复上一版配置？"),
-                words("The server will replace the current version for this tab. Any draft on this tab will be discarded.",
+                selected == ConfigSection.CLIENT
+                        ? words("Restore the last local version and discard this draft.", "恢复上一版本机配置并丢弃此页草稿。")
+                        : words("The server will replace the current version for this tab. Any draft on this tab will be discarded.",
                         "服务器将用上一版替换当前页的配置。此页草稿也将丢弃。"), () -> {
+                    if (selected == ConfigSection.CLIENT) {
+                        updateClientConfig(Operation.RESTORE);
+                        return;
+                    }
                     page.pending = Operation.RESTORE;
                     ConfigEditorPackets.restore(selected, page.draft.revision);
                     refreshRows();
@@ -672,7 +736,13 @@ public final class ConfigEditorScreen extends Screen {
         ConfigSection selected = section;
         Page page = page();
         confirm(words("Save these changes?", "保存这些变更？"),
-                words("The server will validate and apply changes on this tab.", "服务器将校验并应用此页变更。"), () -> {
+                selected == ConfigSection.CLIENT
+                        ? words("Apply changes on this client only.", "变更仅在本机生效。")
+                        : words("The server will validate and apply changes on this tab.", "服务器将校验并应用此页变更。"), () -> {
+                    if (selected == ConfigSection.CLIENT) {
+                        updateClientConfig(Operation.SAVE);
+                        return;
+                    }
                     page.pending = Operation.SAVE;
                     ConfigEditorPackets.save(selected, page.draft.revision, page.draft.document.deepCopy());
                     refreshRows();
@@ -702,7 +772,7 @@ public final class ConfigEditorScreen extends Screen {
         reloadButton.active = mode == Mode.EDIT && page.pending == Operation.NONE;
         changesButton.active = loaded && mode != Mode.CHANGES;
         discardButton.active = ready && page.dirty;
-        restoreButton.active = ready && !page.conflicted;
+        restoreButton.active = ready && !page.conflicted && (section != ConfigSection.CLIENT || page.localCanRestore);
         saveButton.active = ready && page.dirty && !page.invalid && !page.conflicted;
         copyHeldButton.active = heldItemId() != null;
     }
@@ -849,6 +919,9 @@ public final class ConfigEditorScreen extends Screen {
             return words("Waiting for the server…", "等待服务器响应…");
         }
         if (page.conflicted) {
+            if (section == ConfigSection.CLIENT) {
+                return words("Local file changed. Discard this draft to load it.", "本机配置文件已修改。丢弃此草稿后可载入新版。");
+            }
             return words("Server version changed. Discard this draft to load it.", "服务器版本已更新。丢弃此草稿后可载入新版。");
         }
         if (page.invalid) {
@@ -1034,6 +1107,7 @@ public final class ConfigEditorScreen extends Screen {
         boolean dirty;
         boolean conflicted;
         boolean invalid;
+        boolean localCanRestore;
     }
 
     private record Row(String key, List<String> path, JsonElement value, Component label,

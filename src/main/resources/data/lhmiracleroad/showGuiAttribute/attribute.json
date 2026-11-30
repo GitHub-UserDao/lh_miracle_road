@@ -129,19 +129,19 @@
   },
   {
     "attribute":  "lhmiracleroad:abnormal_bleed_buildup",
-    "show_value_type":  "extra_base "
+    "show_value_type":  "base "
   },
   {
     "attribute":  "lhmiracleroad:abnormal_frost_buildup",
-    "show_value_type":  "extra_base "
+    "show_value_type":  "base "
   },
   {
     "attribute":  "lhmiracleroad:abnormal_poison_buildup",
-    "show_value_type":  "extra_base "
+    "show_value_type":  "base "
   },
   {
     "attribute":  "lhmiracleroad:abnormal_burn_buildup",
-    "show_value_type":  "extra_percentage "
+    "show_value_type":  "base "
   },
   {
     "attribute":  "lhmiracleroad:abnormal_damage",

@@ -6,6 +6,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
+import dev.lhkongyu.lhmiracleroad.config.LHMiracleRoadConfig;
 import dev.lhkongyu.lhmiracleroad.config.editor.ConfigSection;
 import dev.lhkongyu.lhmiracleroad.data.ClientData;
 import net.minecraft.client.Minecraft;
@@ -15,7 +16,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.registries.ForgeRegistries;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
@@ -40,6 +43,15 @@ final class ConfigEditorPages {
 
     static Field field(ConfigSection section, List<String> path, JsonElement value) {
         String key = last(path);
+        if (section == ConfigSection.CLIENT) {
+            Component label = Component.translatable("lhmiracleroad.config_editor.client." + key);
+            if (path.size() == 2 && "anchor".equals(key)) {
+                Enum<?>[] anchors = "abnormal_hud".equals(path.get(0))
+                        ? LHMiracleRoadConfig.AbnormalHudAnchor.values() : LHMiracleRoadConfig.SoulHudAnchor.values();
+                return new Field(label, Kind.ENUM, Arrays.stream(anchors).map(Enum::name).toList());
+            }
+            return new Field(label, Kind.DEFAULT, List.of());
+        }
         if (section == ConfigSection.SOUL && path.size() == 2 && "soul_items".equals(path.get(0))) {
             return new Field(itemLabel(key), Kind.DEFAULT, List.of());
         }
@@ -68,6 +80,16 @@ final class ConfigEditorPages {
         return new Field(label(key), Kind.DEFAULT, List.of());
     }
 
+    static Component hudAnchorLabel(String anchor) {
+        String position = switch (anchor) {
+            case "TOP" -> "top_center";
+            case "LEFT" -> "center_left";
+            case "RIGHT" -> "center_right";
+            default -> anchor.toLowerCase(Locale.ROOT);
+        };
+        return Component.translatableWithFallback("lhmiracleroad.config_editor.client.anchor." + position, anchor);
+    }
+
     private static List<String> occupationTypes() {
         Set<String> available = new TreeSet<>(OCCUPATION_TYPES);
         ClientData.OCCUPATION_CATALOG.values().forEach(occupation -> {
@@ -83,7 +105,7 @@ final class ConfigEditorPages {
     static boolean canAddEntry(ConfigSection section, List<String> path) {
         String key = last(path);
         return switch (section) {
-            case OCCUPATION, STRENGTHEN, SHOW_GUI_ATTRIBUTE, SOUL, CURIO -> false;
+            case OCCUPATION, STRENGTHEN, SHOW_GUI_ATTRIBUTE, SOUL, CURIO, CLIENT -> false;
             case WEAPON_TYPES -> path.size() == 1 && WEAPON_LISTS.contains(key);
             case EQUIPMENT -> Set.of("items", "presets", "attribute_need", "punishments").contains(key);
             case TROPHY -> path.size() == 1 || "entries".equals(key);
@@ -99,7 +121,7 @@ final class ConfigEditorPages {
 
     static Map<String, JsonElement> optionalFields(ConfigSection section, List<String> objectPath) {
         return switch (section) {
-            case OCCUPATION, STRENGTHEN, WEAPON_TYPES, COMMON, SHOW_GUI_ATTRIBUTE, SOUL, CURIO -> Map.of();
+            case OCCUPATION, STRENGTHEN, WEAPON_TYPES, COMMON, SHOW_GUI_ATTRIBUTE, SOUL, CURIO, CLIENT -> Map.of();
             case EQUIPMENT -> {
                 if (objectPath.size() == 2 && "items".equals(objectPath.get(0))) {
                     yield Map.of("attribute_need", new JsonArray());
@@ -140,7 +162,7 @@ final class ConfigEditorPages {
                     ? object("item", "minecraft:iron_ingot", "weight", 1, "min", 1, "max", 1, "nbt", "", "luckWeight", 0.0)
                     : object("name", nextName(array, "name", "group_"), "weight", 1, "luckWeight", 0.0,
                     "roll_count_min", 1, "roll_count_max", 1, "allowRepeat", true, "entries", new JsonArray());
-            case OCCUPATION, STRENGTHEN, SHOW_GUI_ATTRIBUTE, SOUL, CURIO -> null;
+            case OCCUPATION, STRENGTHEN, SHOW_GUI_ATTRIBUTE, SOUL, CURIO, CLIENT -> null;
             case COMMON -> newMobEntry(key, array);
         };
     }
@@ -330,7 +352,7 @@ final class ConfigEditorPages {
             case "items loot probability" -> local("宝箱掉落概率", "Chest loot probabilities");
             case "mob loot" -> local("生物掉落", "Mob loot");
             case "irons_spellbooks", "fire_buildup_multiplier", "ice_buildup_multiplier",
-                    "nature_buildup_multiplier", "blood_buildup_multiplier" ->
+                    "nature_buildup_multiplier", "blood_buildup_multiplier", "enable_loot_equipment_upgrades" ->
                     Component.translatable("lhmiracleroad.config_editor.label." + key);
             case "init_burden" -> local("初始负重上限", "Initial carrying capacity");
             case "level_base" -> local("职业成长等级基准", "Occupation growth baseline");

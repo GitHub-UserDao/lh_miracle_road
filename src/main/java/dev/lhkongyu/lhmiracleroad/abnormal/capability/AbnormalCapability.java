@@ -42,13 +42,13 @@ public class AbnormalCapability implements IAbnormalCapability {
     }
 
     @Override
-    public void addBuildUp(LivingEntity source,LivingEntity target, AbnormalType type, float value,int maxBuildup) {
+    public boolean addBuildUp(LivingEntity source,LivingEntity target, AbnormalType type, float value,int maxBuildup) {
         AbnormalData data = get(type);
         data.maxBuildup = maxBuildup;
 
         // 激活期间不再累计
         if (data.active)
-            return;
+            return false;
 
         data.buildup += value;
 
@@ -58,7 +58,9 @@ public class AbnormalCapability implements IAbnormalCapability {
         if (data.buildup >= data.maxBuildup) {
             data.buildup = data.maxBuildup;
             trigger(type, source, target, data);
+            return true;
         }
+        return false;
     }
 
     private void trigger(AbnormalType type, LivingEntity source,LivingEntity target, AbnormalData data) {
@@ -146,7 +148,8 @@ public class AbnormalCapability implements IAbnormalCapability {
             Entity source = ((ServerLevel)target.level()).getEntity(data.lastAttacker);
             if (source == null) return;
             if (source instanceof LivingEntity sourceLivingEntity) {
-                LHMiracleRoadTool.magicHurt(sourceLivingEntity,target,SpellDamageTypes.ABNORMAL_POISON,damage);
+                DamageSource damageSource = LHMiracleRoadTool.getDamageSource(sourceLivingEntity, SpellDamageTypes.ABNORMAL_POISON);
+                LHMiracleRoadTool.hurtPreservingCooldown(target, damageSource, damage);
             }
         }
     }
@@ -165,7 +168,8 @@ public class AbnormalCapability implements IAbnormalCapability {
             Entity source = ((ServerLevel)target.level()).getEntity(data.lastAttacker);
             if (source == null) return;
             if (source instanceof LivingEntity sourceLivingEntity) {
-                LHMiracleRoadTool.magicHurt(sourceLivingEntity,target,SpellDamageTypes.ABNORMAL_BURN,2f);
+                DamageSource damageSource = LHMiracleRoadTool.getDamageSource(sourceLivingEntity, SpellDamageTypes.ABNORMAL_BURN);
+                LHMiracleRoadTool.hurtPreservingCooldown(target, damageSource, 2f);
                 AbnormalTool.abnormalSustainParticle(target,4,NameTool.FLAME);
             }
         }

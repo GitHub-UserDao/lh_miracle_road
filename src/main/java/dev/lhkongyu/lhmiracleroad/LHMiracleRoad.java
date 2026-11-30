@@ -44,6 +44,7 @@ public class LHMiracleRoad
     public LHMiracleRoad()
     {
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, LHMiracleRoadConfig.COMMON_SPEC);
+        ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, LHMiracleRoadConfig.CLIENT_SPEC);
         PlayerChannel.register();
         AbnormalNetwork.register();
         LHMiracleRoadAttributes.register();
@@ -58,6 +59,7 @@ public class LHMiracleRoad
         EffectRegistry.register(bus);
         EntityRegistry.register(bus);
         ParticleRegistry.register(bus);
+        LootRegistry.registerModifiers(bus);
 
         bus.addListener(this::registerShaders);
         bus.addListener(this::clientSetup);

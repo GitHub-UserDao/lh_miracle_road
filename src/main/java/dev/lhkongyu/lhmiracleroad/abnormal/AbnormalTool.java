@@ -69,8 +69,8 @@ public class AbnormalTool {
 
     public static void setAbnormalBuildup(AbnormalType abnormalType,float abnormalValue,int maxBuildup,LivingEntity target,LivingEntity source){
         target.getCapability(AbnormalProvider.CAPABILITY).ifPresent(cap -> {
-            cap.addBuildUp(source, target, abnormalType, abnormalValue, maxBuildup);
-            SyncTool.abnormalSync(target);
+            boolean triggered = cap.addBuildUp(source, target, abnormalType, abnormalValue, maxBuildup);
+            SyncTool.abnormalSync(target, triggered ? abnormalType : null);
         });
     }
 

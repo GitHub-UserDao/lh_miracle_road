@@ -1,12 +1,13 @@
 package dev.lhkongyu.lhmiracleroad.client.screen.overlay;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
-import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
+import dev.lhkongyu.lhmiracleroad.config.LHMiracleRoadConfig;
+import dev.lhkongyu.lhmiracleroad.config.LHMiracleRoadConfig.SoulHudAnchor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
 import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 
@@ -14,6 +15,10 @@ import java.util.LinkedList;
 import java.util.Queue;
 
 public class SoulHudOverlay implements IGuiOverlay {
+    private static final int PANEL_WIDTH = 72;
+    private static final int PANEL_HEIGHT = 17;
+    private static final int GROUP_HEIGHT = PANEL_HEIGHT * 2;
+
     public static long lastSoulGainTime = 0;
     public static int lastSoulEndAmount = 0;
     public static int lastSoulStartAmount = 0;
@@ -52,10 +57,11 @@ public class SoulHudOverlay implements IGuiOverlay {
             soul = integerSequence.poll();
         }
 
-        int iconX = screenWidth - 80;
-        int iconY = screenHeight - 20;
-        int pngWidth = 72;
-        int pngHeight = 17;
+        var config = LHMiracleRoadConfig.CLIENT;
+        HudPosition position = layout(config.SOUL_HUD_ANCHOR.get(), screenWidth, screenHeight,
+                config.SOUL_HUD_OFFSET_X.get(), config.SOUL_HUD_OFFSET_Y.get());
+        int iconX = position.x;
+        int iconY = position.y + PANEL_HEIGHT;
 
         Font font = Minecraft.getInstance().font;
 
@@ -67,15 +73,15 @@ public class SoulHudOverlay implements IGuiOverlay {
                 new ResourceLocation(LHMiracleRoad.MODID, "textures/gui/soul.png"),
                 iconX, iconY,
                 0, 0,
-                pngWidth, pngHeight,
-                pngWidth, pngHeight
+                PANEL_WIDTH, PANEL_HEIGHT,
+                PANEL_WIDTH, PANEL_HEIGHT
         );
 
         // 计算居中坐标
         String soulStr = String.valueOf(soul);
         int textWidth = font.width(soulStr);
-        int textX = iconX + (pngWidth - textWidth) / 2;
-        int textY = iconY + (pngHeight - font.lineHeight) / 2 + 1;
+        int textX = iconX + (PANEL_WIDTH - textWidth) / 2;
+        int textY = iconY + (PANEL_HEIGHT - font.lineHeight) / 2 + 1;
 
         guiGraphics.drawString(
                 font,
@@ -95,7 +101,7 @@ public class SoulHudOverlay implements IGuiOverlay {
         if (remain < fadeDuration) {
             alpha = remain / (float) fadeDuration;
         }
-        iconY = screenHeight - 20 - pngHeight;
+        iconY = position.y;
 
         guiGraphics.pose().pushPose();
         guiGraphics.setColor(1.0f, 1.0f, 1.0f, alpha);
@@ -105,15 +111,15 @@ public class SoulHudOverlay implements IGuiOverlay {
 //                new ResourceLocation(LHMiracleRoad.MODID, "textures/gui/soul_add.png"),
 //                iconX, iconY,
 //                0, 0,
-//                pngWidth, pngHeight,
-//                pngWidth, pngHeight
+//                PANEL_WIDTH, PANEL_HEIGHT,
+//                PANEL_WIDTH, PANEL_HEIGHT
 //        );
 
         // 计算居中坐标
         soulStr = lastSoulStartAmount <= lastSoulEndAmount ? "+ " + (lastSoulEndAmount - lastSoulStartAmount) : "- " + (lastSoulStartAmount - lastSoulEndAmount);
         textWidth = font.width(soulStr);
-        textX = iconX + (pngWidth - textWidth) / 2;
-        textY = iconY + (pngHeight - font.lineHeight) / 2 + 1;
+        textX = iconX + (PANEL_WIDTH - textWidth) / 2;
+        textY = iconY + (PANEL_HEIGHT - font.lineHeight) / 2 + 1;
 
         guiGraphics.drawString(
                 font,
@@ -126,6 +132,23 @@ public class SoulHudOverlay implements IGuiOverlay {
         guiGraphics.setColor(1.0f, 1.0f, 1.0f, 1.0f);
         guiGraphics.pose().popPose();
     }
+
+    static HudPosition layout(SoulHudAnchor anchor, int screenWidth, int screenHeight, int offsetX, int offsetY) {
+        int x = switch (anchor) {
+            case TOP_LEFT, CENTER_LEFT, BOTTOM_LEFT -> 8;
+            case TOP_CENTER, CENTER, BOTTOM_CENTER -> (screenWidth - PANEL_WIDTH) / 2;
+            case TOP_RIGHT, CENTER_RIGHT, BOTTOM_RIGHT -> screenWidth - PANEL_WIDTH - 8;
+        };
+        int y = switch (anchor) {
+            case TOP_LEFT, TOP_CENTER, TOP_RIGHT -> 3;
+            case CENTER_LEFT, CENTER, CENTER_RIGHT -> (screenHeight - GROUP_HEIGHT) / 2;
+            case BOTTOM_LEFT, BOTTOM_CENTER, BOTTOM_RIGHT -> screenHeight - GROUP_HEIGHT - 3;
+        };
+        return new HudPosition(Mth.clamp(x + offsetX, 0, Math.max(0, screenWidth - PANEL_WIDTH)),
+                Mth.clamp(y + offsetY, 0, Math.max(0, screenHeight - GROUP_HEIGHT)));
+    }
+
+    record HudPosition(int x, int y) {}
 
     public static Queue<Integer> getIntegerSequence(int start,int end){
         Queue<Integer> queue = new LinkedList<>();

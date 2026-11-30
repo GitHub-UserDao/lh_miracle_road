@@ -10,6 +10,7 @@
     "BowTrailMixin",
     "CrossbowTrailMixin",
     "ItemStackMixin",
+    "LivingEntityHurtAccessor",
     "LivingEntityMixin",
     "PlayerMixin",
     "TridentTrailMixin"

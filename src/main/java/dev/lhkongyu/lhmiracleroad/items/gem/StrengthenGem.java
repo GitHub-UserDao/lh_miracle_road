@@ -22,21 +22,25 @@ import java.util.UUID;
 public class StrengthenGem {
 
     public static ItemStack strengthen(ItemStack baseItemStack){
-        CompoundTag tag = baseItemStack.getOrCreateTag().getCompound("lh_gem");
-        int strengthenLV = tag.getInt("strengthen_lv");
+        CompoundTag tag = baseItemStack.getTagElement("lh_gem");
+        return strengthenTo(baseItemStack, tag == null ? 1 : tag.getInt("strengthen_lv") + 1);
+    }
+
+    public static ItemStack strengthenTo(ItemStack baseItemStack, int targetLevel) {
+        CompoundTag tag = baseItemStack.getTagElement("lh_gem");
+        int currentLevel = tag == null ? 0 : Math.max(0, tag.getInt("strengthen_lv"));
+        if (targetLevel <= currentLevel || targetLevel > 10) return baseItemStack;
+
+        int maxDurability = tag != null && tag.contains("max_durability")
+                ? tag.getInt("max_durability") : baseItemStack.getMaxDamage();
+        for (int level = currentLevel + 1; level <= targetLevel; level++) {
+            maxDurability = (int) (maxDurability * getStrengthenGemDurabilityRatio(level, baseItemStack));
+        }
 
         ItemStack out = baseItemStack.copy();
-        CompoundTag compoundTag = tag.copy();
-
-        int vanillaMaxDurability = baseItemStack.getMaxDamage();
-        int customMaxDurability = compoundTag.contains("max_durability")
-                ? compoundTag.getInt("max_durability")
-                : vanillaMaxDurability;
-
-        int maxDurability = (int) (customMaxDurability * StrengthenGem.getStrengthenGemDurabilityRatio(strengthenLV + 1,baseItemStack));
-        compoundTag.putDouble("max_durability", maxDurability);
-        compoundTag.putInt("strengthen_lv", strengthenLV + 1);
-        out.getOrCreateTag().put("lh_gem", compoundTag);
+        CompoundTag upgraded = out.getOrCreateTagElement("lh_gem");
+        upgraded.putDouble("max_durability", maxDurability);
+        upgraded.putInt("strengthen_lv", targetLevel);
         return out;
     }
 

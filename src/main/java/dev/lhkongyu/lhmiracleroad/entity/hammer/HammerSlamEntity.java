@@ -129,7 +129,8 @@ public final class HammerSlamEntity extends Entity implements IEntityAdditionalS
                 if (target.hurt(source, impactDamage)) addFrostBuildup(target, caster, impactFrostBuildup);
                 continue;
             }
-            if (pulse && overlapsTiles(target, true) && target.hurt(source, fireDamage) && target.isAlive()) {
+            if (pulse && overlapsTiles(target, true)
+                    && LHMiracleRoadTool.hurtPreservingCooldown(target, source, fireDamage) && target.isAlive()) {
                 addFrostBuildup(target, caster, fireFrostBuildup(caster));
             }
         }

@@ -15,12 +15,52 @@ import java.util.Queue;
 
 public class LHMiracleRoadConfig {
 
+    public enum AbnormalHudAnchor { TOP_RIGHT, TOP, CROSSHAIR, LEFT, RIGHT }
+    public enum SoulHudAnchor {
+        TOP_LEFT, TOP_CENTER, TOP_RIGHT,
+        CENTER_LEFT, CENTER, CENTER_RIGHT,
+        BOTTOM_LEFT, BOTTOM_CENTER, BOTTOM_RIGHT
+    }
+
+    public static class Client {
+        public final ForgeConfigSpec.BooleanValue ABNORMAL_HUD_ENABLED;
+        public final ForgeConfigSpec.EnumValue<AbnormalHudAnchor> ABNORMAL_HUD_ANCHOR;
+        public final ForgeConfigSpec.IntValue ABNORMAL_HUD_OFFSET_X;
+        public final ForgeConfigSpec.IntValue ABNORMAL_HUD_OFFSET_Y;
+        public final ForgeConfigSpec.EnumValue<SoulHudAnchor> SOUL_HUD_ANCHOR;
+        public final ForgeConfigSpec.IntValue SOUL_HUD_OFFSET_X;
+        public final ForgeConfigSpec.IntValue SOUL_HUD_OFFSET_Y;
+
+        private Client(ForgeConfigSpec.Builder builder) {
+            builder.push("abnormal_hud");
+            ABNORMAL_HUD_ENABLED = builder.comment("Show the aimed target's abnormal buildup HUD.")
+                    .define("enabled", true);
+            ABNORMAL_HUD_ANCHOR = builder.comment("Place the HUD at the top right, top center, near the crosshair, or on either edge.")
+                    .defineEnum("anchor", AbnormalHudAnchor.TOP_RIGHT);
+            ABNORMAL_HUD_OFFSET_X = builder.comment("Horizontal offset in GUI pixels; positive moves right.")
+                    .defineInRange("offset_x", 0, -2048, 2048);
+            ABNORMAL_HUD_OFFSET_Y = builder.comment("Vertical offset in GUI pixels; positive moves down.")
+                    .defineInRange("offset_y", 0, -2048, 2048);
+            builder.pop();
+
+            builder.push("soul_hud");
+            SOUL_HUD_ANCHOR = builder.comment("Position of the soul total and soul gain or loss notification.")
+                    .defineEnum("anchor", SoulHudAnchor.BOTTOM_RIGHT);
+            SOUL_HUD_OFFSET_X = builder.comment("Horizontal offset in GUI pixels; positive moves right.")
+                    .defineInRange("offset_x", 0, -2048, 2048);
+            SOUL_HUD_OFFSET_Y = builder.comment("Vertical offset in GUI pixels; positive moves down.")
+                    .defineInRange("offset_y", 0, -2048, 2048);
+            builder.pop();
+        }
+    }
+
     public static class Common {
         public final ForgeConfigSpec.IntValue INIT_BURDEN;
 
         public final ForgeConfigSpec.IntValue LEVEL_BASE;
 
         public final ForgeConfigSpec.BooleanValue ENABLE_EQUIPMENT_WEIGHT;
+        public final ForgeConfigSpec.BooleanValue ENABLE_LOOT_EQUIPMENT_UPGRADES;
 
         public final ForgeConfigSpec.BooleanValue IS_OFFHAND_CALCULATE_HEAVY;
 
@@ -101,6 +141,8 @@ public class LHMiracleRoadConfig {
             LEVEL_BASE =  builder.comment("level base").defineInRange("level_base",10,1,100);
             ENABLE_EQUIPMENT_WEIGHT = builder.comment("Enable equipment weight and load-based movement bonuses and penalties.")
                     .worldRestart().define("enable_equipment_weight", true);
+            ENABLE_LOOT_EQUIPMENT_UPGRADES = builder.comment("Allow generated loot equipment to receive +1 to +9 upgrades and weapons to receive gem infusions.")
+                    .define("enable_loot_equipment_upgrades", true);
             IS_OFFHAND_CALCULATE_HEAVY = builder.comment("is open offhand heavy").define("is_offhand_calculate_heavy",true);
             PUNISHMENT_LIGHT = builder.comment("light").defineInRange("punishment_light",0.1,-0.99,1);
             PUNISHMENT_NORMAL = builder.comment("normal").defineInRange("punishment_normal",0.0,-0.99,1);
@@ -217,10 +259,15 @@ public class LHMiracleRoadConfig {
 
     public static final ForgeConfigSpec COMMON_SPEC;
     public static final Common COMMON;
+    public static final ForgeConfigSpec CLIENT_SPEC;
+    public static final Client CLIENT;
 
     static {
         final Pair<Common, ForgeConfigSpec> common = new ForgeConfigSpec.Builder().configure(Common::new);
         COMMON_SPEC = common.getRight();
         COMMON = common.getLeft();
+        final Pair<Client, ForgeConfigSpec> client = new ForgeConfigSpec.Builder().configure(Client::new);
+        CLIENT_SPEC = client.getRight();
+        CLIENT = client.getLeft();
     }
 }

@@ -13,7 +13,8 @@ public enum ConfigSection {
     COMMON,
     SHOW_GUI_ATTRIBUTE,
     SOUL,
-    CURIO;
+    CURIO,
+    CLIENT;
 
     public Component label() {
         return Component.translatable("lhmiracleroad.config_editor.section." + name().toLowerCase(Locale.ROOT));

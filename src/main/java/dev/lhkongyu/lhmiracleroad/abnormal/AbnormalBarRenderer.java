@@ -1,112 +1,232 @@
 package dev.lhkongyu.lhmiracleroad.abnormal;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
 import dev.lhkongyu.lhmiracleroad.abnormal.capability.AbnormalProvider;
+import dev.lhkongyu.lhmiracleroad.config.LHMiracleRoadConfig;
+import dev.lhkongyu.lhmiracleroad.config.LHMiracleRoadConfig.AbnormalHudAnchor;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RenderLivingEvent;
+import net.minecraftforge.client.event.CustomizeGuiOverlayEvent;
+import net.minecraftforge.client.event.RenderGuiEvent;
+import net.minecraftforge.client.gui.overlay.ForgeGui;
+import net.minecraftforge.client.gui.overlay.IGuiOverlay;
+import net.minecraftforge.client.extensions.common.IClientMobEffectExtensions;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-import java.util.ArrayList;
-import java.util.List;
-
-@Mod.EventBusSubscriber(modid = LHMiracleRoad.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
-public class AbnormalBarRenderer {
-
+@Mod.EventBusSubscriber(modid = LHMiracleRoad.MODID, value = Dist.CLIENT)
+public final class AbnormalBarRenderer implements IGuiOverlay {
     private static final ResourceLocation TEXTURE = new ResourceLocation(LHMiracleRoad.MODID, "textures/gui/abnormal.png");
+    private static final ResourceLocation BLOOD_ICON = gemIcon("blood");
+    private static final ResourceLocation ICE_ICON = gemIcon("ice");
+    private static final ResourceLocation POISON_ICON = gemIcon("poison");
+    private static final ResourceLocation FIRE_ICON = gemIcon("flame");
+    private static final AbnormalType[] STATUS_ORDER = AbnormalType.values();
+    private static final double TARGET_RANGE = 24.0;
+    private static final long TARGET_HOLD_MILLIS = 600;
+    private static final long TRIGGER_FLASH_MILLIS = 260;
+    private static final int TEXTURE_WIDTH = 117;
+    private static final int FRAME_HEIGHT = 13;
+    private static final int FILL_INSET = 3;
+    private static final int FILL_HEIGHT = 7;
+    private static final int FILL_WIDTH = TEXTURE_WIDTH - 2 * FILL_INSET;
+    private static final int TEXTURE_HEIGHT = FRAME_HEIGHT + STATUS_ORDER.length * FILL_HEIGHT;
+    private static final int BAR_OFFSET_X = 14;
+    private static final int WIDTH = BAR_OFFSET_X + TEXTURE_WIDTH;
+    private static final int HEADER_HEIGHT = 11;
+    private static final int ROW_HEIGHT = 14;
+    private static final int MAX_HEIGHT = HEADER_HEIGHT + STATUS_ORDER.length * ROW_HEIGHT;
+    private static int bossBarBottom;
+
+    private LivingEntity focused;
+    private long lastAimMillis;
+    private int lastPickTick = -1;
 
     @SubscribeEvent
-    public static void onRenderLiving(RenderLivingEvent.Post<?, ?> event) {
-        LivingEntity entity = event.getEntity();
-        if (!entity.isAlive()) return;
+    public static void onGuiFrame(RenderGuiEvent.Pre event) {
+        bossBarBottom = 0;
+    }
 
-        entity.getCapability(AbnormalProvider.CAPABILITY).ifPresent(cap -> {
-            List<BarData> bars = new ArrayList<>();
-            int bleedMaxBuildup = cap.get(AbnormalType.BLEED).maxBuildup;
-            float bleed = cap.get(AbnormalType.BLEED).buildup;
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onBossBar(CustomizeGuiOverlayEvent.BossEventProgress event) {
+        bossBarBottom = Math.max(bossBarBottom, event.getY() + 5);
+    }
 
-            int frostMaxBuildup = cap.get(AbnormalType.FROST).maxBuildup;
-            float frost = cap.get(AbnormalType.FROST).buildup;
+    @Override
+    public void render(ForgeGui gui, GuiGraphics graphics, float partialTick, int screenWidth, int screenHeight) {
+        var config = LHMiracleRoadConfig.CLIENT;
+        Minecraft minecraft = Minecraft.getInstance();
+        LocalPlayer player = minecraft.player;
+        if (player == null || minecraft.level == null || minecraft.screen != null || minecraft.options.hideGui
+                || player.isSpectator() || !config.ABNORMAL_HUD_ENABLED.get()) {
+            focused = null;
+            lastPickTick = -1;
+            return;
+        }
 
-            int poisonMaxBuildup = cap.get(AbnormalType.POISON).maxBuildup;
-            float poison = cap.get(AbnormalType.POISON).buildup;
+        long now = Util.getMillis();
+        LivingEntity target = updateFocus(minecraft, player, now);
+        if (target == null) return;
 
-            int burnMaxBuildup = cap.get(AbnormalType.BURN).maxBuildup;
-            float burn = cap.get(AbnormalType.BURN).buildup;
-
-            if (bleed > 0) bars.add(new BarData(AbnormalType.BLEED,bleedMaxBuildup, bleed));
-            if (frost > 0) bars.add(new BarData(AbnormalType.FROST,frostMaxBuildup, frost));
-            if (poison > 0) bars.add(new BarData(AbnormalType.POISON,poisonMaxBuildup, poison));
-            if (burn > 0) bars.add(new BarData(AbnormalType.BURN,burnMaxBuildup, burn));
-
+        target.getCapability(AbnormalProvider.CAPABILITY).ifPresent(cap -> {
+            List<BarData> bars = new ArrayList<>(STATUS_ORDER.length);
+            for (AbnormalType type : STATUS_ORDER) {
+                AbnormalData data = cap.get(type);
+                boolean flash = data.triggeredWithin(now, TRIGGER_FLASH_MILLIS);
+                float progress = data.maxBuildup > 0 && Float.isFinite(data.buildup)
+                        ? Mth.clamp(data.buildup / data.maxBuildup, 0.0F, 1.0F) : 0.0F;
+                if (progress > 0.0F || flash) bars.add(new BarData(type, progress, flash));
+            }
             if (bars.isEmpty()) return;
-            renderBars(event, entity, bars);
+
+            AbnormalHudAnchor anchor = config.ABNORMAL_HUD_ANCHOR.get();
+            int effectsBottom = anchor == AbnormalHudAnchor.TOP_RIGHT ? effectsBottom(minecraft, player) : 0;
+            HudPosition position = layout(anchor, screenWidth, screenHeight, config.ABNORMAL_HUD_OFFSET_X.get(),
+                    config.ABNORMAL_HUD_OFFSET_Y.get(), bossBarBottom, effectsBottom);
+            drawTarget(graphics, minecraft.font, target, position, bars);
         });
     }
 
-    private static void renderBars(RenderLivingEvent.Post<?, ?> event, LivingEntity entity, List<BarData> bars) {
-        PoseStack poseStack = event.getPoseStack();
-        Minecraft mc = Minecraft.getInstance();
-        poseStack.pushPose();
-        float height = entity.getBbHeight() + 0.45f + (entity.isShiftKeyDown() ? 0.2f : 0);
-
-        poseStack.translate(0, height, 0);
-
-        poseStack.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
-
-        poseStack.scale(-0.025f, -0.025f, 0.025f);
-
-        RenderSystem.enableBlend();
-
-        int totalHeight = bars.size() * 14;
-
-        int startY = -totalHeight;
-
-        for (int i = 0; i < bars.size(); i++) {
-
-            BarData data = bars.get(i);
-
-            int y = startY + i * 14;
-
-            renderBar(poseStack, data, y);
+    private LivingEntity updateFocus(Minecraft minecraft, LocalPlayer player, long now) {
+        if (focused != null && !canShow(player, focused)) {
+            focused = null;
+            lastPickTick = -1;
         }
-
-        poseStack.popPose();
+        if (player.tickCount != lastPickTick) {
+            lastPickTick = player.tickCount;
+            LivingEntity aimed = pickTarget(minecraft, player);
+            if (aimed != null) {
+                focused = aimed;
+                lastAimMillis = now;
+            } else if (focused != null && !player.hasLineOfSight(focused)) {
+                focused = null;
+            }
+        }
+        if (focused != null && now - lastAimMillis >= TARGET_HOLD_MILLIS) focused = null;
+        return focused;
     }
 
-    private static void renderBar(PoseStack poseStack, BarData data, int y) {
-        RenderSystem.setShaderTexture(0, TEXTURE);
-        int x = -31;
+    private static LivingEntity pickTarget(Minecraft minecraft, LocalPlayer player) {
+        if (minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity living
+                && canShow(player, living)) return living;
 
-        GuiGraphicsFake.blit(poseStack, x, y,
-                0, 0, 62, 13, 62, 41
-        );
+        // Vanilla's attack pick is too short for ranged combat. This extra pick never goes past a block.
+        Entity camera = minecraft.getCameraEntity();
+        if (camera == null) return null;
+        Vec3 start = camera.getEyePosition();
+        Vec3 end = camera.pick(TARGET_RANGE, 1.0F, false).getLocation();
+        EntityHitResult hit = ProjectileUtil.getEntityHitResult(camera, start, end,
+                camera.getBoundingBox().expandTowards(end.subtract(start)).inflate(1.0),
+                entity -> !entity.isSpectator() && entity.isPickable(), start.distanceToSqr(end));
+        return hit != null && hit.getEntity() instanceof LivingEntity living && canShow(player, living) ? living : null;
+    }
 
-        int width = Mth.clamp((int) (data.value / data.maxBuildup * 56f), 0, 56);
+    private static boolean canShow(LocalPlayer player, LivingEntity target) {
+        return target != player && target.level() == player.level() && target.isAlive() && !target.isRemoved()
+                && !target.isInvisibleTo(player) && player.distanceToSqr(target) <= TARGET_RANGE * TARGET_RANGE;
+    }
 
-        if (width <= 0) return;
+    private static int effectsBottom(Minecraft minecraft, LocalPlayer player) {
+        int demoOffset = minecraft.isDemo() ? 15 : 0;
+        int bottom = 0;
+        for (var effect : player.getActiveEffects()) {
+            if (!effect.showIcon() || !IClientMobEffectExtensions.of(effect).isVisibleInGui(effect)) continue;
+            if (!effect.getEffect().isBeneficial()) return 51 + demoOffset;
+            bottom = 25 + demoOffset;
+        }
+        return bottom;
+    }
 
-        int v = switch (data.type) {
-            case FROST -> 14;
-            case BLEED -> 21;
-            case POISON -> 28;
-            case BURN -> 35;
+    static HudPosition layout(AbnormalHudAnchor anchor, int screenWidth, int screenHeight, int offsetX, int offsetY,
+                              int bossBottom, int effectsBottom) {
+        int x = switch (anchor) {
+            case TOP, CROSSHAIR -> (screenWidth - WIDTH) / 2;
+            case TOP_RIGHT -> screenWidth - WIDTH - 4;
+            case LEFT -> 14;
+            case RIGHT -> screenWidth - WIDTH - 14;
         };
-
-        GuiGraphicsFake.blit(poseStack,
-                x + 4, y + 4, 4, v,
-                width, 6, 62, 41
-        );
+        x = Mth.clamp(x + offsetX, 4, Math.max(4, screenWidth - WIDTH - 4));
+        int y = (screenHeight - MAX_HEIGHT) / 2;
+        if (anchor == AbnormalHudAnchor.TOP_RIGHT) {
+            y = effectsBottom + 4;
+            int bossCenter = screenWidth / 2;
+            if (bossBottom > 0 && x < bossCenter + 91 && x + WIDTH > bossCenter - 91) {
+                y = Math.max(y, bossBottom + 6);
+            }
+        } else if (anchor == AbnormalHudAnchor.TOP) {
+            y = bossBottom > 0 ? bossBottom + 6 : 4;
+        } else if (anchor == AbnormalHudAnchor.CROSSHAIR) {
+            int below = screenHeight / 2 + 23;
+            int above = screenHeight / 2 - 16 - MAX_HEIGHT;
+            // Keep the default clear of the hotbar and status rows on short GUI scales.
+            y = below + MAX_HEIGHT > screenHeight - 42 && above >= 4 ? above : below;
+        }
+        return new HudPosition(x, Mth.clamp(y + offsetY, 4, Math.max(4, screenHeight - MAX_HEIGHT - 4)));
     }
 
-    private record BarData(AbnormalType type,int maxBuildup, float value) {
+    private static void drawTarget(GuiGraphics graphics, Font font, LivingEntity target, HudPosition position, List<BarData> bars) {
+        String name = font.plainSubstrByWidth(target.getDisplayName().getString(), WIDTH);
+        graphics.drawString(font, name, position.x + (WIDTH - font.width(name)) / 2, position.y, 0xFFF2F2F2, true);
+        for (int i = 0; i < bars.size(); i++) {
+            drawBar(graphics, position.x, position.y + HEADER_HEIGHT + i * ROW_HEIGHT, bars.get(i));
+        }
     }
+
+    private static void drawBar(GuiGraphics graphics, int x, int y, BarData bar) {
+        graphics.blit(icon(bar.type), x, y + 1, 11, 11, 0.0F, 0.0F, 16, 16, 16, 16);
+
+        int barX = x + BAR_OFFSET_X;
+        graphics.blit(TEXTURE, barX, y, 0.0F, 0.0F, TEXTURE_WIDTH, FRAME_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT);
+        int textureRow = switch (bar.type) {
+            case FROST -> 0;
+            case BLEED -> 1;
+            case POISON -> 2;
+            case BURN -> 3;
+        };
+        int fillX = barX + FILL_INSET;
+        int fillY = y + FILL_INSET;
+        int fill = bar.flash ? FILL_WIDTH : fillWidth(bar.progress);
+        graphics.blit(TEXTURE, fillX, fillY, (float) FILL_INSET, FRAME_HEIGHT + textureRow * FILL_HEIGHT,
+                fill, FILL_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT);
+        int insideLeft = fillX + 1;
+        int insideRight = fillX + FILL_WIDTH - 1;
+        if (bar.flash) graphics.fill(insideLeft, fillY, insideRight, fillY + FILL_HEIGHT, 0xAAFFFFFF);
+        else if (bar.progress >= 0.85F) graphics.fill(insideLeft, y + 2, insideRight, y + 3, 0xC8FFDEA0);
+    }
+
+    static int fillWidth(float progress) {
+        if (!(progress > 0.0F)) return 0;
+        if (progress >= 1.0F) return FILL_WIDTH;
+        return Mth.clamp(Math.round(progress * FILL_WIDTH), 1, FILL_WIDTH - 1);
+    }
+
+    private static ResourceLocation gemIcon(String name) {
+        return new ResourceLocation(LHMiracleRoad.MODID, "textures/item/gem/" + name + "_gem.png");
+    }
+
+    private static ResourceLocation icon(AbnormalType type) {
+        return switch (type) {
+            case BLEED -> BLOOD_ICON;
+            case FROST -> ICE_ICON;
+            case POISON -> POISON_ICON;
+            case BURN -> FIRE_ICON;
+        };
+    }
+
+    record HudPosition(int x, int y) {}
+    private record BarData(AbnormalType type, float progress, boolean flash) {}
 }

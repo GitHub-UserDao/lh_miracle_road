@@ -2,6 +2,8 @@ package dev.lhkongyu.lhmiracleroad.abnormal.sync;
 
 import dev.lhkongyu.lhmiracleroad.abnormal.AbnormalType;
 import dev.lhkongyu.lhmiracleroad.abnormal.capability.AbnormalProvider;
+import dev.lhkongyu.lhmiracleroad.abnormal.capability.IAbnormalCapability;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.Entity;
@@ -9,6 +11,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
+import javax.annotation.Nullable;
 
 public class SyncAbnormalPacket {
 
@@ -23,6 +26,8 @@ public class SyncAbnormalPacket {
     private final float frost;
     private final float poison;
     private final float burn;
+    @Nullable
+    private final AbnormalType triggeredType;
 
     public SyncAbnormalPacket(
             int entityId,
@@ -33,7 +38,8 @@ public class SyncAbnormalPacket {
             float bleed,
             float frost,
             float poison,
-            float burn
+            float burn,
+            @Nullable AbnormalType triggeredType
     ) {
         this.entityId = entityId;
         this.bleedMaxBuildup = bleedMaxBuildup;
@@ -44,6 +50,7 @@ public class SyncAbnormalPacket {
         this.frost = frost;
         this.poison = poison;
         this.burn = burn;
+        this.triggeredType = triggeredType;
     }
 
     public static void encode(
@@ -61,6 +68,8 @@ public class SyncAbnormalPacket {
         buf.writeFloat(packet.frost);
         buf.writeFloat(packet.poison);
         buf.writeFloat(packet.burn);
+        buf.writeBoolean(packet.triggeredType != null);
+        if (packet.triggeredType != null) buf.writeEnum(packet.triggeredType);
     }
 
     public static SyncAbnormalPacket decode(
@@ -75,7 +84,8 @@ public class SyncAbnormalPacket {
                 buf.readFloat(),
                 buf.readFloat(),
                 buf.readFloat(),
-                buf.readFloat()
+                buf.readFloat(),
+                buf.readBoolean() ? buf.readEnum(AbnormalType.class) : null
         );
     }
 
@@ -92,22 +102,21 @@ public class SyncAbnormalPacket {
 
             if (!(entity instanceof LivingEntity living)) return;
 
-            living.getCapability(AbnormalProvider.CAPABILITY).ifPresent(cap -> {
-
-                cap.get(AbnormalType.BLEED).maxBuildup = packet.bleedMaxBuildup;
-                cap.get(AbnormalType.BLEED).buildup = packet.bleed;
-
-                cap.get(AbnormalType.FROST).maxBuildup = packet.frostMaxBuildup;
-                cap.get(AbnormalType.FROST).buildup = packet.frost;
-
-                cap.get(AbnormalType.POISON).maxBuildup = packet.poisonMaxBuildup;
-                cap.get(AbnormalType.POISON).buildup = packet.poison;
-
-                cap.get(AbnormalType.BURN).maxBuildup = packet.burnMaxBuildup;
-                cap.get(AbnormalType.BURN).buildup = packet.burn;
-            });
+            living.getCapability(AbnormalProvider.CAPABILITY).ifPresent(cap -> packet.applyTo(cap, Util.getMillis()));
         });
 
         context.setPacketHandled(true);
+    }
+
+    private void applyTo(IAbnormalCapability cap, long now) {
+        cap.get(AbnormalType.BLEED).maxBuildup = bleedMaxBuildup;
+        cap.get(AbnormalType.BLEED).buildup = bleed;
+        cap.get(AbnormalType.FROST).maxBuildup = frostMaxBuildup;
+        cap.get(AbnormalType.FROST).buildup = frost;
+        cap.get(AbnormalType.POISON).maxBuildup = poisonMaxBuildup;
+        cap.get(AbnormalType.POISON).buildup = poison;
+        cap.get(AbnormalType.BURN).maxBuildup = burnMaxBuildup;
+        cap.get(AbnormalType.BURN).buildup = burn;
+        if (triggeredType != null) cap.get(triggeredType).lastTriggerMillis = now;
     }
 }

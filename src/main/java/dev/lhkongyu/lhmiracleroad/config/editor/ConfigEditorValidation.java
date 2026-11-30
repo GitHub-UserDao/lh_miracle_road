@@ -41,7 +41,8 @@ final class ConfigEditorValidation {
             case WEAPON_TYPES -> weaponTypes(original, edited, rules);
             case EQUIPMENT -> equipment(original, edited, rules);
             case TROPHY -> trophies(original, edited, rules);
-            case COMMON -> CommonConfigEditor.validate(edited);
+            case COMMON -> ForgeTomlConfigEditor.COMMON.validate(edited);
+            case CLIENT -> ForgeTomlConfigEditor.CLIENT.validate(edited);
             case SOUL -> soul(original, edited);
             case CURIO -> CurioConfig.validate(edited);
         }

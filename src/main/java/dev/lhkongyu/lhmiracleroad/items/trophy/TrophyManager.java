@@ -5,6 +5,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
+import dev.lhkongyu.lhmiracleroad.data.loot.LootEquipmentUpgrades;
 import dev.lhkongyu.lhmiracleroad.items.TrophyItem;
 import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
 import dev.lhkongyu.lhmiracleroad.tool.NameTool;
@@ -126,7 +127,7 @@ public class TrophyManager {
         for (int i = 0; i < rollCount; i++) {
             ItemStack stack = randomEntry(pool, type, luck);
             if (!stack.isEmpty()) {
-                result.add(stack);
+                result.add(LootEquipmentUpgrades.apply(stack, LHMiracleRoadTool.random, luck));
                 // 不允许重复
                 if (!stack.isEmpty() && !data.allowRepeat) {
                     ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(stack.getItem());

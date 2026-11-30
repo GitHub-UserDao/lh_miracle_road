@@ -8,7 +8,7 @@ public interface IAbnormalCapability {
 
     AbnormalData get(AbnormalType type);
 
-    void addBuildUp(LivingEntity source,LivingEntity target, AbnormalType type, float value,int maxBuildup);
+    boolean addBuildUp(LivingEntity source,LivingEntity target, AbnormalType type, float value,int maxBuildup);
 
     void tick(LivingEntity entity);
 }

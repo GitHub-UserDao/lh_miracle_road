@@ -108,6 +108,8 @@ public final class ConfigEditorPackets {
 
         void handle(Supplier<NetworkEvent.Context> supplier) {
             NetworkEvent.Context context = supplier.get();
+            context.setPacketHandled(true);
+            if (section == ConfigSection.CLIENT) return;
             ServerPlayer player = context.getSender();
             if (player != null && player.hasPermissions(2)) {
                 if (restore) ConfigEditorService.restore(player, section, revision);
@@ -115,7 +117,6 @@ public final class ConfigEditorPackets {
             } else if (player != null) {
                 respond(player, section, null, "需要管理员权限 / Operator permission required.", false);
             }
-            context.setPacketHandled(true);
         }
     }
 
@@ -132,6 +133,8 @@ public final class ConfigEditorPackets {
 
         void handle(Supplier<NetworkEvent.Context> supplier) {
             NetworkEvent.Context context = supplier.get();
+            context.setPacketHandled(true);
+            if (section == ConfigSection.CLIENT) return;
             ServerPlayer player = context.getSender();
             if (player != null && player.hasPermissions(2)) {
                 accept(player);
@@ -139,7 +142,6 @@ public final class ConfigEditorPackets {
                 UPLOADS.remove(player);
                 respond(player, section, null, "需要管理员权限 / Operator permission required.", false);
             }
-            context.setPacketHandled(true);
         }
 
         private void accept(ServerPlayer player) {

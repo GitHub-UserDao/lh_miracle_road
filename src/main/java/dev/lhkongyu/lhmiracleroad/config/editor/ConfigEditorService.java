@@ -62,7 +62,7 @@ public final class ConfigEditorService {
     }
 
     static void read(ServerPlayer player, ConfigSection section, boolean open) {
-        if (!player.hasPermissions(2)) return;
+        if (section == ConfigSection.CLIENT || !player.hasPermissions(2)) return;
         try {
             ConfigEditorPackets.respond(player, section, storage(section).read(section), "", open);
         } catch (IOException | RuntimeException failure) {
@@ -79,7 +79,7 @@ public final class ConfigEditorService {
     }
 
     private static void edit(ServerPlayer player, ConfigSection section, String revision, String json) {
-        if (!player.hasPermissions(2)) return;
+        if (section == ConfigSection.CLIENT || !player.hasPermissions(2)) return;
         try {
             var current = storage(section).read(section);
             if (!revision.equals(current.revision())) {
@@ -282,7 +282,8 @@ public final class ConfigEditorService {
             case WEAPON_TYPES -> WeaponTypeConfig.reloadFromEditor();
             case EQUIPMENT -> PunishmentConfig.reloadFromEditor();
             case TROPHY -> TrophyManager.reloadFromEditor();
-            case COMMON -> CommonConfigEditor.reload();
+            case COMMON -> ForgeTomlConfigEditor.COMMON.reload();
+            case CLIENT -> throw new IllegalArgumentException("Client configuration is local only");
             case SOUL -> SoulItemConfig.reloadFromEditor();
             case CURIO -> CurioConfig.reloadFromEditor();
         }
