@@ -6,7 +6,6 @@ import dev.lhkongyu.lhmiracleroad.config.occupation.Occupation;
 import dev.lhkongyu.lhmiracleroad.config.occupation.OccupationAttribute;
 import dev.lhkongyu.lhmiracleroad.config.occupation.PointsReward;
 import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
-import dev.lhkongyu.lhmiracleroad.tool.ResourceLocationTool;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -356,11 +355,7 @@ public abstract class OccupationTextureScreen extends Screen {
 
     private Component occupationTitle() {
         Occupation occupation = displayedOccupation();
-        if (occupation == null) return Component.empty();
-        String name = occupation.getName();
-        return name == null || name.isBlank() || name.equals(occupation.getId())
-                ? Component.translatableWithFallback(ResourceLocationTool.OCCUPATION_NAME_PREFIX + occupation.getId(), occupation.getId())
-                : Component.literal(name);
+        return occupation == null ? Component.empty() : OccupationText.name(occupation);
     }
 
     private void drawOccupationDescription(GuiGraphics graphics) {

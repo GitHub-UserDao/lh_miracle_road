@@ -1,5 +1,6 @@
 package dev.lhkongyu.lhmiracleroad.client.screen.occupation;
 
+import dev.lhkongyu.lhmiracleroad.config.occupation.Occupation;
 import dev.lhkongyu.lhmiracleroad.tool.ResourceLocationTool;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
@@ -9,6 +10,14 @@ import org.jetbrains.annotations.Nullable;
 
 public final class OccupationText {
     private OccupationText() {}
+
+    public static Component name(Occupation occupation) {
+        String id = occupation.getId();
+        String name = occupation.getName();
+        return name == null || name.isBlank() || name.equals(id)
+                ? Component.translatableWithFallback(ResourceLocationTool.OCCUPATION_NAME_PREFIX + id, id)
+                : Component.literal(name);
+    }
 
     public static Component description(String occupationId) {
         return Component.translatableWithFallback(ResourceLocationTool.OCCUPATION_DESCRIBE_PREFIX + occupationId, "");

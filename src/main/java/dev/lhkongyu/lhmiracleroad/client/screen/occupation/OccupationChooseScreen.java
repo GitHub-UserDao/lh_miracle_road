@@ -6,8 +6,10 @@ import dev.lhkongyu.lhmiracleroad.config.occupation.Occupation;
 import dev.lhkongyu.lhmiracleroad.config.occupation.OccupationAttribute;
 import dev.lhkongyu.lhmiracleroad.data.ClientData;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.player.RemotePlayer;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -72,11 +74,24 @@ public class OccupationChooseScreen extends OccupationTextureScreen {
     @Override
     public void onClose() {
         var catalog = ClientData.OCCUPATION_CATALOG;
-        if (catalog.containsKey(DEFAULT_OCCUPATION_ID)) {
-            onSelect.accept(DEFAULT_OCCUPATION_ID);
-        } else if (!catalog.isEmpty()) {
-            onSelect.accept(catalog.firstKey());
-        }
+        if (catalog.isEmpty()) return;
+
+        String defaultId = catalog.containsKey(DEFAULT_OCCUPATION_ID) ? DEFAULT_OCCUPATION_ID : catalog.firstKey();
+        Component defaultName = OccupationText.name(catalog.get(defaultId));
+        minecraft.setScreen(new ConfirmScreen(confirmed -> {
+            if (confirmed && catalog.containsKey(defaultId)) {
+                onSelect.accept(defaultId);
+            } else {
+                minecraft.setScreen(this);
+            }
+        }, Component.translatable("lhmiracleroad.gui.selection.confirm_default"),
+                Component.translatable("lhmiracleroad.gui.selection.confirm_default_description", defaultName),
+                CommonComponents.GUI_CONTINUE, CommonComponents.GUI_CANCEL) {
+            @Override
+            public boolean isPauseScreen() {
+                return false;
+            }
+        });
     }
 
     @Override
