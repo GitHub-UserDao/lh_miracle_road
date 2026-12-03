@@ -6,6 +6,7 @@ import dev.lhkongyu.lhmiracleroad.config.occupation.Occupation;
 import dev.lhkongyu.lhmiracleroad.config.occupation.OccupationAttribute;
 import dev.lhkongyu.lhmiracleroad.data.ClientData;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.player.RemotePlayer;
@@ -30,6 +31,7 @@ public class OccupationChooseScreen extends OccupationTextureScreen {
             new ResourceLocation(LHMiracleRoad.MODID, "textures/gui/new/occupation_background.png");
 
     private final Consumer<String> onSelect;
+    private final Runnable onDefer;
     private String selectedOccupationId;
     private LocalPlayer modelOwner;
     private RemotePlayer mannequin;
@@ -37,7 +39,7 @@ public class OccupationChooseScreen extends OccupationTextureScreen {
 
     private OccupationImageButton confirmButton;
 
-    public OccupationChooseScreen(Consumer<String> onSelect) {
+    public OccupationChooseScreen(Consumer<String> onSelect, Runnable onDefer) {
         super(BACKGROUND, List.of(
                 pageLeftButton(14, 110),
                 pageRightButton(60, 110)
@@ -47,6 +49,7 @@ public class OccupationChooseScreen extends OccupationTextureScreen {
         ), Component.translatable("lhmiracleroad.gui.titles.init_item"),
                 Component.translatable("lhmiracleroad.gui.titles.init_attribute"));
         this.onSelect = onSelect;
+        this.onDefer = onDefer;
     }
 
     @Override
@@ -67,8 +70,23 @@ public class OccupationChooseScreen extends OccupationTextureScreen {
 
     private void confirmOccupation() {
         Occupation occupation = displayedOccupation();
-        if (occupation == null || !canConfirmOccupation()) return;
-        onSelect.accept(occupation.getId());
+        if (occupation == null) return;
+
+        String occupationId = occupation.getId();
+        minecraft.setScreen(new ConfirmScreen(confirmed -> {
+            if (confirmed && ClientData.OCCUPATION_CATALOG.containsKey(occupationId)) {
+                onSelect.accept(occupationId);
+            } else {
+                minecraft.setScreen(this);
+            }
+        }, Component.translatable("lhmiracleroad.gui.selection.confirm_choice"),
+                Component.translatable("lhmiracleroad.gui.selection.confirm_choice_description", OccupationText.name(occupation)),
+                Component.translatable("lhmiracleroad.gui.text.select"), CommonComponents.GUI_CANCEL) {
+            @Override
+            public boolean isPauseScreen() {
+                return false;
+            }
+        });
     }
 
     @Override
@@ -87,6 +105,20 @@ public class OccupationChooseScreen extends OccupationTextureScreen {
         }, Component.translatable("lhmiracleroad.gui.selection.confirm_default"),
                 Component.translatable("lhmiracleroad.gui.selection.confirm_default_description", defaultName),
                 CommonComponents.GUI_CONTINUE, CommonComponents.GUI_CANCEL) {
+            @Override
+            protected void addButtons(int y) {
+                int gap = 6;
+                int buttonWidth = Math.min(150, (width - 4 * gap) / 3);
+                int x = (width - 3 * buttonWidth - 2 * gap) / 2;
+                addExitButton(Button.builder(yesButton, button -> callback.accept(true))
+                        .bounds(x, y, buttonWidth, 20).build());
+                addExitButton(Button.builder(Component.translatable("lhmiracleroad.gui.selection.choose_later"),
+                                button -> onDefer.run())
+                        .bounds(x + buttonWidth + gap, y, buttonWidth, 20).build());
+                addExitButton(Button.builder(noButton, button -> callback.accept(false))
+                        .bounds(x + 2 * (buttonWidth + gap), y, buttonWidth, 20).build());
+            }
+
             @Override
             public boolean isPauseScreen() {
                 return false;

@@ -23,17 +23,23 @@ public class SoulParticleOption implements ParticleOptions {
             reader.expect(' ');
             int ownerId = reader.readInt();
             reader.expect(' ');
-            return new SoulParticleOption(ownerId);
+            return new SoulParticleOption(particleTypeIn, ownerId);
         }
 
         public SoulParticleOption fromNetwork(ParticleType<SoulParticleOption> particleTypeIn, FriendlyByteBuf buffer) {
-            return new SoulParticleOption(buffer.readInt());
+            return new SoulParticleOption(particleTypeIn, buffer.readInt());
         }
     };
 
+    private final ParticleType<SoulParticleOption> type;
     private final int ownerId;
 
     public SoulParticleOption(int ownerId) {
+        this(null, ownerId);
+    }
+
+    public SoulParticleOption(ParticleType<SoulParticleOption> type, int ownerId) {
+        this.type = type;
         this.ownerId = ownerId;
     }
 
@@ -43,7 +49,7 @@ public class SoulParticleOption implements ParticleOptions {
 
     @Override
     public ParticleType<?> getType() {
-        return ParticleRegistry.SOUL_PARTICLE.get();
+        return this.type != null ? this.type : ParticleRegistry.SOUL_PARTICLE.get();
     }
 
     @Override

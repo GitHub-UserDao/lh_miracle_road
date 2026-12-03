@@ -17,9 +17,16 @@ public final class ItemOutlineVertexConsumer extends VertexConsumerWrapper {
     private final Vector3f modelPosition;
     private final float offsetX;
     private final float offsetY;
+    private final int outlineOffsetX;
+    private final int outlineOffsetY;
 
     public ItemOutlineVertexConsumer(VertexConsumer delegate, int argb) {
         this(delegate, argb, null, 0.0F, 0.0F);
+    }
+
+    public static ItemOutlineVertexConsumer forOutline(VertexConsumer delegate, int argb,
+                                                      float offsetX, float offsetY) {
+        return new ItemOutlineVertexConsumer(delegate, argb, null, offsetX, offsetY);
     }
 
     public static ItemOutlineVertexConsumer forModel(VertexConsumer delegate, int argb,
@@ -38,6 +45,9 @@ public final class ItemOutlineVertexConsumer extends VertexConsumerWrapper {
         this.modelPosition = viewToModel == null ? null : new Vector3f();
         this.offsetX = offsetX;
         this.offsetY = offsetY;
+        // This render type does not use a lightmap. UV2 carries the outline's XY offset instead.
+        this.outlineOffsetX = pack(offsetX);
+        this.outlineOffsetY = pack(offsetY);
     }
 
     @Override
@@ -54,7 +64,7 @@ public final class ItemOutlineVertexConsumer extends VertexConsumerWrapper {
                 .uv(u, v)
                 .overlayCoords(pack(modelPosition.x + modelPosition.z * 0.17F),
                         pack(modelPosition.y + modelPosition.z * 0.10F))
-                .uv2(light).normal(normalX, normalY, normalZ).endVertex();
+                .uv2(outlineOffsetX, outlineOffsetY).normal(normalX, normalY, normalZ).endVertex();
     }
 
     @Override
@@ -73,7 +83,7 @@ public final class ItemOutlineVertexConsumer extends VertexConsumerWrapper {
                     .color(this.red, this.green, this.blue, this.alpha)
                     .uv(Float.intBitsToFloat(data[i + 4]), Float.intBitsToFloat(data[i + 5]))
                     .overlayCoords(pack(x + z * 0.17F), pack(y + z * 0.10F))
-                    .uv2(light)
+                    .uv2(outlineOffsetX, outlineOffsetY)
                     .normal(0.0F, 0.0F, 1.0F)
                     .endVertex();
         }

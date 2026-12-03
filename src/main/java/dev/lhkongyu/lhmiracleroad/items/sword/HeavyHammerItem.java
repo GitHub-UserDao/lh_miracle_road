@@ -5,12 +5,12 @@ import com.google.common.collect.Multimap;
 import dev.lhkongyu.lhmiracleroad.attributes.LHMiracleRoadAttributes;
 import dev.lhkongyu.lhmiracleroad.entity.hammer.HammerSlamEntity;
 import dev.lhkongyu.lhmiracleroad.entity.hammer.HammerSlamPattern.Profile;
+import dev.lhkongyu.lhmiracleroad.items.skill.WeaponSkillItem;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -22,14 +22,12 @@ import net.minecraft.world.item.TieredItem;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
-import net.minecraft.world.level.Level;
 import net.minecraftforge.common.ForgeMod;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.Map;
 import java.util.UUID;
 
-public class HeavyHammerItem extends TieredItem {
+public class HeavyHammerItem extends TieredItem implements WeaponSkillItem {
     public static final UUID ANCIENT_FROST_MODIFIER_ID = UUID.fromString("796f45e6-9900-4c42-9068-48f2c6c60650");
 
     private final Multimap<Attribute, AttributeModifier> attributes;
@@ -87,20 +85,20 @@ public class HeavyHammerItem extends TieredItem {
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        ItemStack stack = player.getItemInHand(hand);
-        if (hand != InteractionHand.MAIN_HAND || player.isSpectator()) return InteractionResultHolder.pass(stack);
-        if (!player.onGround() || player.getCooldowns().isOnCooldown(this)) return InteractionResultHolder.fail(stack);
+    public boolean canUseSkill(Player player, ItemStack stack) {
+        return player.onGround();
+    }
 
-        if (level instanceof ServerLevel server && player instanceof ServerPlayer caster) {
-            if (!HammerSlamEntity.spawn(server, caster, slamProfile)) return InteractionResultHolder.fail(stack);
-            player.getCooldowns().addCooldown(this, slamProfile.cooldown());
-            stack.hurtAndBreak(1, player, entity -> entity.broadcastBreakEvent(hand));
-            server.playSound(null, player.getX(), player.getY(), player.getZ(),
-                    SoundEvents.WARDEN_ATTACK_IMPACT, SoundSource.PLAYERS, 1.0F, 0.8F);
-        }
+    @Override
+    public void useSkill(ServerPlayer player, ItemStack stack) {
+        ServerLevel level = player.serverLevel();
+        if (!HammerSlamEntity.spawn(level, player, slamProfile)) return;
 
-        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
+        player.getCooldowns().addCooldown(this, slamProfile.cooldown());
+        stack.hurtAndBreak(1, player, entity -> entity.broadcastBreakEvent(InteractionHand.MAIN_HAND));
+        player.swing(InteractionHand.MAIN_HAND, true);
+        level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                SoundEvents.WARDEN_ATTACK_IMPACT, SoundSource.PLAYERS, 1.0F, 0.8F);
     }
 
     @Override

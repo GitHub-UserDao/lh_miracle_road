@@ -197,7 +197,7 @@ public class ItemsRegistry {
 //weapon
     public static final RegistryObject<Item> HAMMER_IRON = ITEMS.register("hammer_iron", () -> new HeavyHammerItem(ModTiers.HAMMER_IRON, 8, -3.4F, Profile.IRON, new Item.Properties()));
     public static final RegistryObject<Item> HAMMER_NETHERITE = ITEMS.register("hammer_netherite", () -> new HeavyHammerItem(ModTiers.HAMMER_NETHERITE, 9, -3.3F, Profile.NETHERITE, new Item.Properties()));
-    public static final RegistryObject<Item> HAMMER_ANCIENT = ITEMS.register("hammer_ancient", () -> new HeavyHammerItem(ModTiers.HAMMER_ANCIENT, 8, -3.2F, Profile.ANCIENT, new Item.Properties()));
+    public static final RegistryObject<Item> HAMMER_ANCIENT = ITEMS.register("hammer_ancient", () -> new HeavyHammerItem(ModTiers.HAMMER_ANCIENT, 9, -3.2F, Profile.ANCIENT, new Item.Properties()));
     public static final RegistryObject<Item> ANCIENT_CORE = ITEMS.register("ancient_core", () -> new CommonItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
 
     public static void register(IEventBus eventBus) {

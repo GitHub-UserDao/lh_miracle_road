@@ -59,6 +59,7 @@ public class LHMiracleRoad
         EffectRegistry.register(bus);
         EntityRegistry.register(bus);
         ParticleRegistry.register(bus);
+        SoundRegistry.register(bus);
         LootRegistry.registerModifiers(bus);
 
         bus.addListener(this::registerShaders);

@@ -6,6 +6,7 @@ import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
 import dev.lhkongyu.lhmiracleroad.client.particle.common.PhotonParticleOption;
 import dev.lhkongyu.lhmiracleroad.client.particle.soul.SoulParticleOption;
 import dev.lhkongyu.lhmiracleroad.mixin.AbstractArrowTrailAccessor;
+import dev.lhkongyu.lhmiracleroad.registry.GemVisualRegistry;
 import dev.lhkongyu.lhmiracleroad.registry.ParticleRegistry;
 import dev.lhkongyu.lhmiracleroad.renderType.ItemOutlineColor;
 import dev.lhkongyu.lhmiracleroad.renderType.ProjectileTrailRenderType;
@@ -170,13 +171,18 @@ public final class ProjectileTrailClient {
             case NameTool.LIGHTNING -> (SimpleParticleType) ParticleRegistry.LIGHTNING.get();
             case NameTool.DARK -> (SimpleParticleType) ParticleRegistry.DARK.get();
             case NameTool.BLOOD -> (SimpleParticleType) ParticleRegistry.BLEED.get();
-            case NameTool.HOLY -> new PhotonParticleOption(251 / 255.0F, 242 / 255.0F, 54 / 255.0F, 0.65F, 0);
+            case NameTool.HOLY -> photonTrail(0xFBF236);
             case NameTool.POISON -> (SimpleParticleType) ParticleRegistry.POISON.get();
             case NameTool.ICE -> (SimpleParticleType) ParticleRegistry.SNOW_FLAKE.get();
             case NameTool.SOUL -> new SoulParticleOption(-1);
-            case NameTool.SHARP -> ParticleTypes.CRIT;
-            default -> ParticleTypes.POOF;
+            case NameTool.SHARP, NameTool.HEAVY -> photonTrail(0x8A8A8A);
+            default -> GemVisualRegistry.getTrailParticle(gem, ParticleTypes.POOF);
         };
+    }
+
+    private static PhotonParticleOption photonTrail(int rgb) {
+        return new PhotonParticleOption((rgb >> 16 & 0xFF) / 255.0F, (rgb >> 8 & 0xFF) / 255.0F,
+                (rgb & 0xFF) / 255.0F, 0.65F, 0);
     }
 
     private static final class Trail {

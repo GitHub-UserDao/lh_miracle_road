@@ -125,7 +125,7 @@ public abstract class LivingEntityMixin {
 				}
 				int killerSoulStart = playerOccupationAttribute.getOccupationExperience();
 				playerOccupationAttribute.addOccupationExperience(expValue);
-				ParticleTool.getSoulParticle((ServerLevel) killer.level(), killer,expValue,200,2,1000,target);
+				ParticleTool.getRotatingSoulParticle((ServerLevel) killer.level(), killer,expValue,200,2,1000,target);
 				SyncTool.synchronizationSoul(playerOccupationAttribute.getOccupationExperience(),killer,killerSoulStart);
 
 				if(LHMiracleRoadConfig.COMMON.IS_EXP_SHARING.get()) {
@@ -146,7 +146,7 @@ public abstract class LivingEntityMixin {
 								attr.addOccupationExperience(sharedExp);
 								SyncTool.synchronizationSoul(attr.getOccupationExperience(),p,pSoulStart);
 							});
-							ParticleTool.getSoulParticle((ServerLevel) p.level(), p, expValue, (int) (30 * LHMiracleRoadConfig.COMMON.EXP_SHARING_PERCENTAGE.get()), 2, 1000, target);
+							ParticleTool.getRotatingSoulParticle((ServerLevel) p.level(), p, expValue, (int) (30 * LHMiracleRoadConfig.COMMON.EXP_SHARING_PERCENTAGE.get()), 2, 1000, target);
 						}
 					}
 				}

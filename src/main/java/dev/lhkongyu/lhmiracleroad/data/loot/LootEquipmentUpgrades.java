@@ -14,8 +14,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 public final class LootEquipmentUpgrades {
-    private static final double STRENGTHEN_CHANCE = 0.05;
-    private static final double INFUSION_CHANCE = 0.03;
+    private static final double WEAPON_STRENGTHEN_CHANCE = 0.12;
+    private static final double EQUIPMENT_STRENGTHEN_CHANCE = 0.08;
+    private static final double INFUSION_CHANCE = 0.05;
     private static final int MAX_LOOT_LEVEL = 9;
 
     private LootEquipmentUpgrades() {}
@@ -24,10 +25,11 @@ public final class LootEquipmentUpgrades {
         if (stack.isEmpty() || !LHMiracleRoadConfig.COMMON.ENABLE_LOOT_EQUIPMENT_UPGRADES.get()
                 || !LHMiracleRoadTool.itemIsWeaponsAndEquipmentAll(stack)) return stack;
 
+        boolean weapon = LHMiracleRoadTool.itemIsWeaponsAll(stack);
         var gemTag = stack.getTagElement("lh_gem");
         boolean strengthen = (gemTag == null || gemTag.getInt("strengthen_lv") <= 0)
-                && random.nextDouble() < chance(STRENGTHEN_CHANCE, luck);
-        boolean infuse = LHMiracleRoadTool.itemIsWeaponsAll(stack) && GemTool.getInfusion(stack).isEmpty()
+                && random.nextDouble() < chance(weapon ? WEAPON_STRENGTHEN_CHANCE : EQUIPMENT_STRENGTHEN_CHANCE, luck);
+        boolean infuse = weapon && GemTool.getInfusion(stack).isEmpty()
                 && random.nextDouble() < chance(INFUSION_CHANCE, luck);
 
         ItemStack result = strengthen ? StrengthenGem.strengthenTo(stack, rollLevel(random)) : stack;

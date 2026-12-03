@@ -2,6 +2,8 @@ package dev.lhkongyu.lhmiracleroad.items;
 
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttributeProvider;
 import dev.lhkongyu.lhmiracleroad.config.SoulItemConfig;
+import dev.lhkongyu.lhmiracleroad.registry.ParticleRegistry;
+import dev.lhkongyu.lhmiracleroad.registry.SoundRegistry;
 import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
 import dev.lhkongyu.lhmiracleroad.tool.SyncTool;
 import dev.lhkongyu.lhmiracleroad.tool.particle.ParticleTool;
@@ -9,11 +11,12 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -79,16 +82,7 @@ public class SoulItem extends Item {
             playerOccupationAttribute.setOccupationExperience(soulEnd);
             SyncTool.synchronizationSoul(soulEnd, player, soulStart);
             ServerLevel serverLevel = (ServerLevel) player.level();
-            if (amount >= 100000) {
-                serverLevel.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 0.6F);
-            }
-            else if (amount >= 10000) {
-                serverLevel.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.4F, 0.5F);
-            }
-            else if (amount >= 1000){
-                serverLevel.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.2F, 0.4F);
-            }
-
+            playSoulCrush(serverLevel, player, SoundRegistry.SOUL_CRUSH.get());
             ParticleTool.getSoulParticle(serverLevel,player,amount,100);
         });
         itemStack.shrink(1);
@@ -105,11 +99,11 @@ public class SoulItem extends Item {
                     soulEnd = reward.successTotal(soulStart);
                     ParticleTool.getSoulParticle(serverLevel, player, soulEnd, 150);
 
-                    serverLevel.sendParticles(player, ParticleTypes.FLASH, true, player.getX(), player.getY(), player.getZ(), 1, 0.1, 0.1, 0.1,0.1);
-                    serverLevel.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6F, 0.6F);
+                    playSoulCrush(serverLevel, player, SoundRegistry.SOUL_CRUSH.get());
                 }else {
-                    serverLevel.sendParticles(player, ParticleTypes.SOUL_FIRE_FLAME, true, player.getX(), player.getY() + player.getBbHeight() * 0.5, player.getZ(), 50, 0.1, 0.1, 0.1,0.1);
-                    serverLevel.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 1F, 1F);
+                    serverLevel.sendParticles(player, (SimpleParticleType) ParticleRegistry.COLD_FIRE_PARTICLE.get(), true,
+                            player.getX(), player.getY() + player.getBbHeight() * 0.5, player.getZ(), 50, 0.1, 0.1, 0.1, 0.1);
+                    playSoulCrush(serverLevel, player, SoundRegistry.SOUL_CRUSH_FAIL.get());
                     soulEnd = 0;
                 }
                 int points = addReward(playerOccupationAttribute.getPoints(), reward.skillPoints());
@@ -119,6 +113,11 @@ public class SoulItem extends Item {
                 itemStack.shrink(1);
             }else player.sendSystemMessage(Component.translatable("item.lhmiracleroad.death_soul.prompt").withStyle(ChatFormatting.RED));
         });
+    }
+
+    private static void playSoulCrush(ServerLevel level, ServerPlayer player, SoundEvent sound) {
+        level.playSound(null, player.getX(), player.getY(), player.getZ(),
+                sound, SoundSource.PLAYERS, 0.85F, 1.0F);
     }
 
     private static int addReward(int current, int reward) {

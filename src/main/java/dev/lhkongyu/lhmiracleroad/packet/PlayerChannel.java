@@ -11,7 +11,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 public class PlayerChannel {
 
-    private static final String PROTOCOL_VERSION = "16";
+    private static final String PROTOCOL_VERSION = "17";
 
     public static final SimpleChannel channel = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(LHMiracleRoad.MODID, "lh_miracle_road_player_attribute"),
@@ -99,6 +99,12 @@ public class PlayerChannel {
                 .decoder(ProjectileTrailMessage::new)
                 .encoder(ProjectileTrailMessage::encode)
                 .consumerMainThread(ProjectileTrailMessage::handle)
+                .add();
+
+        channel.messageBuilder(WeaponSkillRequest.class, 18, NetworkDirection.PLAY_TO_SERVER)
+                .decoder(WeaponSkillRequest::new)
+                .encoder(WeaponSkillRequest::encode)
+                .consumerMainThread(WeaponSkillRequest::handle)
                 .add();
     }
 

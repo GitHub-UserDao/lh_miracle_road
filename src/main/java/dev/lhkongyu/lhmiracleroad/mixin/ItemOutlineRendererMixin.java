@@ -15,6 +15,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.HalfTransparentBlock;
 import net.minecraft.world.level.block.StainedGlassPaneBlock;
+import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -63,13 +64,16 @@ public abstract class ItemOutlineRendererMixin {
             directBuffer = !(block instanceof HalfTransparentBlock || block instanceof StainedGlassPaneBlock);
         }
 
+        Vector3f viewOffset = new Vector3f();
         for (BakedModel pass : model.getRenderPasses(stack, directBuffer)) {
             if (pass.getRenderTypes(stack, directBuffer).isEmpty()) continue;
             VertexConsumer outlineVertices = buffers.getBuffer(ItemOutlineRenderType.getRenderType());
             for (int i = 0; i < LH_MIRACLE_ROAD_OUTLINE_OFFSETS.length; i++) {
                 float[] offset = LH_MIRACLE_ROAD_OUTLINE_OFFSETS[i];
                 int outlineColor = outlineColors[i % outlineColors.length];
-                VertexConsumer outlineBuffer = new ItemOutlineVertexConsumer(outlineVertices, outlineColor);
+                poseStack.last().pose().transformDirection(offset[0], offset[1], offset[2], viewOffset);
+                VertexConsumer outlineBuffer = ItemOutlineVertexConsumer.forOutline(outlineVertices, outlineColor,
+                        viewOffset.x, viewOffset.y);
                 poseStack.pushPose();
                 try {
                     poseStack.translate(offset[0], offset[1], offset[2]);

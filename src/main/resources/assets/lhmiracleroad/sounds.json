@@ -1,0 +1,10 @@
+{
+  "item.soul_crush": {
+    "subtitle": "subtitles.lhmiracleroad.item.soul_crush",
+    "sounds": ["lhmiracleroad:item/soul_crush"]
+  },
+  "item.soul_crush_fail": {
+    "subtitle": "subtitles.lhmiracleroad.item.soul_crush_fail",
+    "sounds": ["lhmiracleroad:item/soul_crush_fail"]
+  }
+}

@@ -17,6 +17,7 @@ import dev.lhkongyu.lhmiracleroad.client.particle.poison.PoisonParticle;
 import dev.lhkongyu.lhmiracleroad.entity.renderer.HammerSlamRenderer;
 import dev.lhkongyu.lhmiracleroad.entity.renderer.LightningBoltRenderer;
 import dev.lhkongyu.lhmiracleroad.entity.renderer.PlayerSoulRenderer;
+import dev.lhkongyu.lhmiracleroad.client.particle.soul.RotatingSoulParticle;
 import dev.lhkongyu.lhmiracleroad.client.particle.soul.SoulParticle;
 import dev.lhkongyu.lhmiracleroad.registry.EntityRegistry;
 import dev.lhkongyu.lhmiracleroad.registry.ItemsRegistry;
@@ -41,6 +42,7 @@ public class RegistryEvent {
     @SubscribeEvent
     public static void registerParticles(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(ParticleRegistry.SOUL_PARTICLE.get(), SoulParticle.Provider::new);
+        event.registerSpriteSet(ParticleRegistry.ROTATING_SOUL_PARTICLE.get(), RotatingSoulParticle.Provider::new);
         event.registerSpriteSet(ParticleRegistry.FIRE_PARTICLE.get(), FireParticle.Provider::new);
         event.registerSpriteSet(ParticleRegistry.COLD_FIRE_PARTICLE.get(), ColdFireParticle.Provider::new);
         event.registerSpriteSet(ParticleRegistry.FIRE_BOTTOM_PARTICLE.get(), FireBottomParticle.Provider::new);

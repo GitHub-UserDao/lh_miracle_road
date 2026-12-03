@@ -1,6 +1,7 @@
 package dev.lhkongyu.lhmiracleroad.tool.particle;
 
 import dev.lhkongyu.lhmiracleroad.client.particle.soul.SoulParticleOption;
+import dev.lhkongyu.lhmiracleroad.registry.ParticleRegistry;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -48,9 +49,22 @@ public class ParticleTool {
     }
 
     public static void getSoulParticle(ServerLevel serverLevel, ServerPlayer player, int soulCount, int max,int min,int soulCountDivisor, Entity target){
+        getSoulParticle(serverLevel, player, soulCount, max, min, soulCountDivisor, target, false);
+    }
+
+    public static void getRotatingSoulParticle(ServerLevel serverLevel, ServerPlayer player, int soulCount,
+                                               int max, int min, int soulCountDivisor, Entity target) {
+        getSoulParticle(serverLevel, player, soulCount, max, min, soulCountDivisor, target, true);
+    }
+
+    private static void getSoulParticle(ServerLevel serverLevel, ServerPlayer player, int soulCount,
+                                        int max, int min, int soulCountDivisor, Entity target, boolean rotating) {
         if (target == null) return;
         int particleCount = org.joml.Math.min(Math.max(soulCount / soulCountDivisor,min),max);
         float speed = .1f + ((float) particleCount / max * .025f);
-        serverLevel.sendParticles(player,new SoulParticleOption(player.getId()), true, target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(), particleCount, 0.1, 0.1, 0.1,speed);
+        SoulParticleOption option = rotating
+                ? new SoulParticleOption(ParticleRegistry.ROTATING_SOUL_PARTICLE.get(), player.getId())
+                : new SoulParticleOption(player.getId());
+        serverLevel.sendParticles(player, option, true, target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(), particleCount, 0.1, 0.1, 0.1,speed);
     }
 }

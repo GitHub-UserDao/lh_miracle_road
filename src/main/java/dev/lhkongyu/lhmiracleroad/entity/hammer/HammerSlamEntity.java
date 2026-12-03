@@ -42,7 +42,7 @@ public final class HammerSlamEntity extends Entity implements IEntityAdditionalS
     private static final int FIRE_PULSE_TICKS = 10;
     private static final double IMPACT_ATTACK_MULTIPLIER = 1.25;
     private static final double FIRE_BASE_DAMAGE = 2.0;
-    private static final double FIRE_ATTACK_MULTIPLIER = 0.05;
+    private static final double FIRE_ATTACK_MULTIPLIER = 0.1;
     private static final float FIRE_FROST_BUILDUP = 12.0F;
     private static final int MAX_TILES = 128;
 
@@ -145,7 +145,7 @@ public final class HammerSlamEntity extends Entity implements IEntityAdditionalS
             if (innate != null) buildup -= innate.getAmount();
             buildup = access.lh_miracle_road$computeIncreasedValueForInitial(buildup);
         }
-        return AbnormalTool.abnormalBuildupRaise((float) buildup, caster);
+        return 2.0F * AbnormalTool.abnormalBuildupRaise((float) buildup, caster);
     }
 
     private static void addFrostBuildup(LivingEntity target, ServerPlayer caster, float buildup) {

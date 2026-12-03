@@ -18,6 +18,7 @@ public class ParticleRegistry {
     public static final DeferredRegister<ParticleType<?>> PARTICLE_TYPES;
 
     public static final RegistryObject<ParticleType<SoulParticleOption>> SOUL_PARTICLE;
+    public static final RegistryObject<ParticleType<SoulParticleOption>> ROTATING_SOUL_PARTICLE;
     public static final RegistryObject<ParticleType<SimpleParticleType>> FIRE_PARTICLE;
     public static final RegistryObject<ParticleType<SimpleParticleType>> COLD_FIRE_PARTICLE;
     public static final RegistryObject<ParticleType<SimpleParticleType>> FIRE_BOTTOM_PARTICLE;
@@ -40,6 +41,15 @@ public class ParticleRegistry {
         SOUL_PARTICLE = PARTICLE_TYPES.register("soul", () -> new net.minecraft.core.particles.ParticleType<>(false, SoulParticleOption.DESERIALIZER) {
             public Codec codec() {
                 return SoulParticleOption.CODEC;
+            }
+        });
+        ROTATING_SOUL_PARTICLE = PARTICLE_TYPES.register("rotating_soul", () -> new ParticleType<SoulParticleOption>(false, SoulParticleOption.DESERIALIZER) {
+            private final Codec<SoulParticleOption> codec = SoulParticleOption.CODEC.xmap(
+                    option -> new SoulParticleOption(this, option.getOwnerId()), option -> option);
+
+            @Override
+            public Codec<SoulParticleOption> codec() {
+                return this.codec;
             }
         });
         FIRE_PARTICLE = PARTICLE_TYPES.register("fire", () -> new SimpleParticleType(false));

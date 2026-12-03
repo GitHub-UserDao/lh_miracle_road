@@ -5,11 +5,13 @@ import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttributeProvider;
 import dev.lhkongyu.lhmiracleroad.items.sword.HeavyHammerItem;
 import dev.lhkongyu.lhmiracleroad.registry.ItemsRegistry;
 import dev.lhkongyu.lhmiracleroad.registry.TagsRegistry;
+import dev.lhkongyu.lhmiracleroad.renderType.ItemOutlineColor;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.Optional;
 
@@ -46,7 +48,13 @@ public class GemTool {
             return NameTool.HOLY;
         }else if (itemStack.is(ItemsRegistry.HEAVY_GEM.get())){
             return NameTool.HEAVY;
-        }else return null;
+        }
+
+        if (!itemStack.is(TagsRegistry.GEM) || itemStack.is(ItemsRegistry.WHETSTONE.get())) return null;
+        var id = ForgeRegistries.ITEMS.getKey(itemStack.getItem());
+        if (id == null) return null;
+        String gem = id.toString();
+        return ItemOutlineColor.getColor(gem) != 0 ? gem : null;
     }
 
     public static String getGemName(String gemType,int lv){

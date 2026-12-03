@@ -2,8 +2,6 @@ package dev.lhkongyu.lhmiracleroad.client.screen.occupation;
 
 import dev.lhkongyu.lhmiracleroad.data.ClientData;
 import dev.lhkongyu.lhmiracleroad.event.client.ClientEvents;
-import dev.lhkongyu.lhmiracleroad.packet.PlayerChannel;
-import dev.lhkongyu.lhmiracleroad.packet.PlayerOccupationMessage;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.chat.Component;
@@ -40,7 +38,7 @@ public final class OccupationLoadingScreen extends ReceivingLevelScreen {
             return;
         }
         if (needsChoice) {
-            minecraft.setScreen(new OccupationChooseScreen(this::selectOccupation));
+            minecraft.setScreen(new OccupationChooseScreen(this::resumeLoading, () -> resumeLoading(null)));
             return;
         }
         if (!terrainReady || minecraft.player == null || minecraft.level == null) return;
@@ -49,8 +47,7 @@ public final class OccupationLoadingScreen extends ReceivingLevelScreen {
         pendingOccupation = null;
         super.onClose();
         if (selection != null && minecraft.getConnection() == connection && connection.getConnection().isConnected()) {
-            PlayerChannel.sendToServer(new PlayerOccupationMessage(selection));
-            ClientEvents.queueUpgradeHint();
+            ClientEvents.submitOccupation(selection);
         }
     }
 
@@ -60,9 +57,10 @@ public final class OccupationLoadingScreen extends ReceivingLevelScreen {
         terrainReady = true;
     }
 
-    private void selectOccupation(String id) {
+    private void resumeLoading(String id) {
         pendingOccupation = id;
         needsChoice = false;
+        if (id == null) ClientEvents.queueOccupationChoiceHint();
         minecraft.setScreen(this);
     }
 

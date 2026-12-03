@@ -1,13 +1,19 @@
 package dev.lhkongyu.lhmiracleroad.event.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttributeProvider;
+import dev.lhkongyu.lhmiracleroad.client.screen.occupation.OccupationChooseScreen;
 import dev.lhkongyu.lhmiracleroad.client.screen.occupation.OccupationLoadingScreen;
 import dev.lhkongyu.lhmiracleroad.client.screen.occupation.UpgradeInterfaceScreen;
 import dev.lhkongyu.lhmiracleroad.data.ClientData;
 import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig;
 import dev.lhkongyu.lhmiracleroad.config.strengthen.StrengthenConfig;
+import dev.lhkongyu.lhmiracleroad.items.skill.WeaponSkillItem;
 import dev.lhkongyu.lhmiracleroad.items.trophy.TrophyManager;
+import dev.lhkongyu.lhmiracleroad.packet.PlayerChannel;
+import dev.lhkongyu.lhmiracleroad.packet.PlayerOccupationMessage;
+import dev.lhkongyu.lhmiracleroad.packet.WeaponSkillRequest;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -20,6 +26,7 @@ import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.client.event.ScreenEvent;
+import net.minecraftforge.client.settings.KeyConflictContext;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -31,27 +38,40 @@ public class ClientEvents {
     public static final KeyMapping LH_MIRACLE_ROAD_TREE_KEY =
             new KeyMapping(
                     "key.display_miracle_road", GLFW.GLFW_KEY_H, "key.categories." + LHMiracleRoad.MODID);
+    // Keep the original key ID so existing remaps in options.txt still apply.
+    private static final KeyMapping WEAPON_SKILL_KEY =
+            new KeyMapping("key.lhmiracleroad.hammer_slam", KeyConflictContext.IN_GAME,
+                    InputConstants.Type.MOUSE, GLFW.GLFW_MOUSE_BUTTON_RIGHT, "key.categories." + LHMiracleRoad.MODID);
 
     @SubscribeEvent
     public static void registerKeyMappingsEvent(RegisterKeyMappingsEvent event) {
         event.register(LH_MIRACLE_ROAD_TREE_KEY);
+        event.register(WEAPON_SKILL_KEY);
     }
 
-    public static void queueUpgradeHint() {
-        InputEvents.upgradeHintPending = true;
+    public static void submitOccupation(String occupationId) {
+        PlayerChannel.sendToServer(new PlayerOccupationMessage(occupationId));
+        InputEvents.pendingHint = OccupationHint.UPGRADE;
     }
+
+    public static void queueOccupationChoiceHint() {
+        InputEvents.pendingHint = OccupationHint.CHOOSE;
+    }
+
+    private enum OccupationHint { CHOOSE, UPGRADE }
 
     @Mod.EventBusSubscriber(modid = LHMiracleRoad.MODID, value = Dist.CLIENT)
     private static class InputEvents {
-        private static final int UPGRADE_HINT_DURATION = 60;
-        private static final int UPGRADE_HINT_FADE_TICKS = 20;
-        private static final int UPGRADE_HINT_COLOR = 0xFFD45A;
-        private static final float UPGRADE_HINT_SCALE = 2.0F;
+        private static final int HINT_DURATION = 60;
+        private static final int HINT_FADE_TICKS = 20;
+        private static final int HINT_COLOR = 0xFFD45A;
+        private static final float HINT_SCALE = 2.0F;
 
-        private static Component upgradeHint;
-        private static int upgradeHintTicks;
-        private static boolean upgradeHintPending;
+        private static Component occupationHint;
+        private static int hintTicks;
+        private static OccupationHint pendingHint;
         private static boolean waitingForInitialTerrain;
+        private static boolean weaponSkillRequested;
 
         @SubscribeEvent
         public static void onLogin(ClientPlayerNetworkEvent.LoggingIn event) {
@@ -70,10 +90,11 @@ public class ClientEvents {
 
         @SubscribeEvent
         public static void onDisconnect(ClientPlayerNetworkEvent.LoggingOut event) {
-            upgradeHint = null;
-            upgradeHintTicks = 0;
-            upgradeHintPending = false;
+            occupationHint = null;
+            hintTicks = 0;
+            pendingHint = null;
             waitingForInitialTerrain = false;
+            weaponSkillRequested = false;
             ClientData.OCCUPATION_CATALOG.clear();
             ClientData.STARTER_ITEM_PREVIEWS.clear();
             ClientData.resetEquipment(null);
@@ -92,43 +113,98 @@ public class ClientEvents {
             if (player == null || minecraft.screen != null || event.getAction() != GLFW.GLFW_PRESS
                     || !LH_MIRACLE_ROAD_TREE_KEY.matches(event.getKey(), event.getScanCode())) return;
 
-            if (hasOccupation(player)) minecraft.setScreen(new UpgradeInterfaceScreen());
+            if (hasOccupation(player)) {
+                minecraft.setScreen(new UpgradeInterfaceScreen());
+            } else if (!ClientData.OCCUPATION_CATALOG.isEmpty()) {
+                minecraft.setScreen(new OccupationChooseScreen(id -> {
+                    submitOccupation(id);
+                    minecraft.setScreen(null);
+                }, () -> {
+                    queueOccupationChoiceHint();
+                    minecraft.setScreen(null);
+                }));
+            }
         }
 
         @SubscribeEvent
-        public static void showUpgradeHint(TickEvent.ClientTickEvent event) {
+        public static void onWeaponSkillKey(InputEvent.Key event) {
+            if (event.getAction() == GLFW.GLFW_PRESS) {
+                queueWeaponSkill(InputConstants.getKey(event.getKey(), event.getScanCode()));
+            }
+        }
+
+        @SubscribeEvent(priority = EventPriority.HIGHEST)
+        public static void onWeaponSkillMouse(InputEvent.MouseButton.Pre event) {
+            if (event.getAction() == GLFW.GLFW_PRESS
+                    && queueWeaponSkill(InputConstants.Type.MOUSE.getOrCreate(event.getButton()))) {
+                event.setCanceled(true);
+            }
+        }
+
+        private static boolean queueWeaponSkill(InputConstants.Key key) {
+            if (!WEAPON_SKILL_KEY.isActiveAndMatches(key) || !canRequestWeaponSkill(Minecraft.getInstance())) return false;
+            weaponSkillRequested = true;
+            return true;
+        }
+
+        private static boolean canRequestWeaponSkill(Minecraft minecraft) {
+            Player player = minecraft.player;
+            return minecraft.screen == null && minecraft.getOverlay() == null && minecraft.mouseHandler.isMouseGrabbed()
+                    && player != null && WeaponSkillItem.canActivate(player);
+        }
+
+        @SubscribeEvent
+        public static void sendWeaponSkillRequest(TickEvent.ClientTickEvent event) {
+            if (event.phase != TickEvent.Phase.END || !weaponSkillRequested) return;
+            weaponSkillRequested = false;
+            if (canRequestWeaponSkill(Minecraft.getInstance())) {
+                PlayerChannel.sendToServer(new WeaponSkillRequest());
+            }
+        }
+
+        @SubscribeEvent
+        public static void showOccupationHint(TickEvent.ClientTickEvent event) {
             if (event.phase != TickEvent.Phase.END) return;
-            if (upgradeHintTicks > 0) upgradeHintTicks--;
-            if (!upgradeHintPending) return;
+            if (hintTicks > 0) hintTicks--;
+            if (pendingHint == null) return;
             Minecraft minecraft = Minecraft.getInstance();
-            if (minecraft.screen != null || minecraft.options.hideGui || minecraft.player == null || !hasOccupation(minecraft.player)
+            if (minecraft.screen != null || minecraft.options.hideGui || minecraft.player == null
                     || LH_MIRACLE_ROAD_TREE_KEY.isUnbound()) return;
-            upgradeHintPending = false;
-            upgradeHint = Component.translatable("lhmiracleroad.gui.upgrade_hint",
-                    LH_MIRACLE_ROAD_TREE_KEY.getTranslatedKeyMessage()).withStyle(ChatFormatting.BOLD);
-            upgradeHintTicks = UPGRADE_HINT_DURATION;
+
+            boolean choose = pendingHint == OccupationHint.CHOOSE;
+            boolean hasOccupation = hasOccupation(minecraft.player);
+            if (choose && hasOccupation) {
+                pendingHint = null;
+                return;
+            }
+            if (!choose && !hasOccupation) return;
+            pendingHint = null;
+            occupationHint = Component.translatable(choose ? "lhmiracleroad.gui.selection.choose_hint"
+                    : "lhmiracleroad.gui.upgrade_hint", LH_MIRACLE_ROAD_TREE_KEY.getTranslatedKeyMessage())
+                    .withStyle(ChatFormatting.BOLD);
+            hintTicks = HINT_DURATION;
         }
 
         @SubscribeEvent
-        public static void renderUpgradeHint(RenderGuiEvent.Post event) {
-            if (upgradeHintTicks <= 0) return;
+        public static void renderOccupationHint(RenderGuiEvent.Post event) {
+            if (hintTicks <= 0) return;
             Minecraft minecraft = Minecraft.getInstance();
             if (minecraft.screen != null || minecraft.player == null || minecraft.options.hideGui) return;
 
             var graphics = event.getGuiGraphics();
             var font = minecraft.font;
-            int textWidth = font.width(upgradeHint);
-            float scale = Math.min(UPGRADE_HINT_SCALE,
+            int textWidth = font.width(occupationHint);
+            float scale = Math.min(HINT_SCALE,
                     Math.max(1, graphics.guiWidth() - 16) / (float) Math.max(1, textWidth));
-            int alpha = Math.min(255, upgradeHintTicks * 255 / UPGRADE_HINT_FADE_TICKS);
-            int color = (alpha << 24) | UPGRADE_HINT_COLOR;
+            int alpha = Math.min(255, hintTicks * 255 / HINT_FADE_TICKS);
+            int color = (alpha << 24) | HINT_COLOR;
 
             var pose = graphics.pose();
             pose.pushPose();
             pose.translate(graphics.guiWidth() / 2.0F, graphics.guiHeight() / 2.0F, 0);
             pose.scale(scale, scale, 1.0F);
             pose.translate(-textWidth / 2.0F, -font.lineHeight / 2.0F, 0);
-            graphics.drawString(font, upgradeHint, 0, 0, color, true);
+            graphics.drawString(font, occupationHint, 0, 0, color, true);
             pose.popPose();
         }
 
