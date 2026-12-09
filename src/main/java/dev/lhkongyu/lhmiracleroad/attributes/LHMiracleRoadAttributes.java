@@ -166,6 +166,11 @@ public class LHMiracleRoadAttributes {
 			Double.MAX_VALUE
 	);
 
+	public static final Attribute BLACK_FLAME_ATTRIBUTE_DAMAGE = create(
+			"attribute.name." + LHMiracleRoad.MODID + "." + NameTool.BLACK_FLAME_ATTRIBUTE_DAMAGE,
+			0.0, 0.0, Double.MAX_VALUE
+	);
+
 	public static final String LIGHTNING_ATTRIBUTE_DAMAGE_ID = "attribute.name."+LHMiracleRoad.MODID+"."+ NameTool.LIGHTNING_ATTRIBUTE_DAMAGE;
 
 	public static final Attribute LIGHTNING_ATTRIBUTE_DAMAGE = create(
@@ -285,6 +290,11 @@ public class LHMiracleRoadAttributes {
 			Double.MAX_VALUE
 	);
 
+	public static final Attribute ABNORMAL_SAKURA_SLASH_BUILDUP = create(
+			"attribute.name." + LHMiracleRoad.MODID + "." + NameTool.ABNORMAL_SAKURA_SLASH_BUILDUP,
+			0.0, 0.0, Double.MAX_VALUE
+	);
+
 	public static final String ABNORMAL_BUILDUP_ID = "attribute.name."+LHMiracleRoad.MODID+"."+ NameTool.ABNORMAL_BUILDUP;
 	public static final Attribute ABNORMAL_BUILDUP = create(
 			ABNORMAL_BUILDUP_ID,
@@ -326,6 +336,7 @@ public class LHMiracleRoadAttributes {
 		//属性伤害加成
 		ForgeRegistries.ATTRIBUTES.register(NameTool.MAGIC_ATTRIBUTE_DAMAGE, MAGIC_ATTRIBUTE_DAMAGE);
 		ForgeRegistries.ATTRIBUTES.register(NameTool.FLAME_ATTRIBUTE_DAMAGE, FLAME_ATTRIBUTE_DAMAGE);
+		ForgeRegistries.ATTRIBUTES.register(NameTool.BLACK_FLAME_ATTRIBUTE_DAMAGE, BLACK_FLAME_ATTRIBUTE_DAMAGE);
 		ForgeRegistries.ATTRIBUTES.register(NameTool.LIGHTNING_ATTRIBUTE_DAMAGE, LIGHTNING_ATTRIBUTE_DAMAGE);
 		ForgeRegistries.ATTRIBUTES.register(NameTool.DARK_ATTRIBUTE_DAMAGE, DARK_ATTRIBUTE_DAMAGE);
 		ForgeRegistries.ATTRIBUTES.register(NameTool.HOLY_ATTRIBUTE_DAMAGE, HOLY_ATTRIBUTE_DAMAGE);
@@ -343,6 +354,7 @@ public class LHMiracleRoadAttributes {
 		ForgeRegistries.ATTRIBUTES.register(NameTool.ABNORMAL_FROST_BUILDUP, ABNORMAL_FROST_BUILDUP);
 		ForgeRegistries.ATTRIBUTES.register(NameTool.ABNORMAL_POISON_BUILDUP, ABNORMAL_POISON_BUILDUP);
 		ForgeRegistries.ATTRIBUTES.register(NameTool.ABNORMAL_BURN_BUILDUP, ABNORMAL_BURN_BUILDUP);
+		ForgeRegistries.ATTRIBUTES.register(NameTool.ABNORMAL_SAKURA_SLASH_BUILDUP, ABNORMAL_SAKURA_SLASH_BUILDUP);
 		ForgeRegistries.ATTRIBUTES.register(NameTool.ABNORMAL_BUILDUP, ABNORMAL_BUILDUP);
 
 	}

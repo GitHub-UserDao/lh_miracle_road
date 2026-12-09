@@ -3,6 +3,7 @@ package dev.lhkongyu.lhmiracleroad.event;
 import com.google.common.collect.Maps;
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
 import dev.lhkongyu.lhmiracleroad.abnormal.AbnormalTool;
+import dev.lhkongyu.lhmiracleroad.abnormal.BlackFlameDamageSource;
 import dev.lhkongyu.lhmiracleroad.attributes.AttributeInstanceAccess;
 import dev.lhkongyu.lhmiracleroad.attributes.LHMiracleRoadAttributes;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerCurioProvider;
@@ -19,9 +20,8 @@ import dev.lhkongyu.lhmiracleroad.tool.ItemPunishmentTool;
 import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
 import dev.lhkongyu.lhmiracleroad.tool.PlayerAttributeTool;
 import dev.lhkongyu.lhmiracleroad.tool.SyncTool;
-import net.minecraft.core.particles.ParticleTypes;
+import dev.lhkongyu.lhmiracleroad.tool.particle.ParticleTool;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -243,13 +243,14 @@ public class PlayerForgeEvent {
             }else if (LHMiracleRoadTool.percentageProbability(criticalHitRate) && !AbnormalTool.isAbnormalDamageTypes(event.getSource())) {
                 float damage = (float) (event.getAmount() * criticalHitDamage);
                 event.setAmount(damage);
-                int particleCount = (int) (15 * target.getBbWidth() * target.getBbHeight()); // 基于实体体积调整粒子数量
-                ServerLevel serverLevel = (ServerLevel) player.level();
-                serverLevel.sendParticles((ServerPlayer) player, ParticleTypes.CRIT, true, target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(), particleCount, target.getBbWidth() / 2, target.getBbHeight() / 2, target.getBbWidth() / 2,0.2);
-                serverLevel.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.5F, 1.0F);
+                if (player instanceof ServerPlayer serverPlayer) {
+                    ParticleTool.spawnCriticalHit(serverPlayer, target, event.getSource());
+                    serverPlayer.serverLevel().playSound(null, target.getX(), target.getY(), target.getZ(),
+                            SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.5F, 1.0F);
+                }
             }
 
-            if (event.getSource().is(SpellDamageTypes.FLAME_MAGIC)){
+            if (event.getSource().is(SpellDamageTypes.FLAME_MAGIC) && !(event.getSource() instanceof BlackFlameDamageSource)) {
                 AbnormalTool.attackAbnormalBurnBuildup(target, player,event.getAmount());
             }
 

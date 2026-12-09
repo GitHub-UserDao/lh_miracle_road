@@ -49,6 +49,7 @@ public class NameTool {
     public static final String MAGIC_ATTRIBUTE_DAMAGE = "magic_attribute_damage";
 
     public static final String FLAME_ATTRIBUTE_DAMAGE = "flame_attribute_damage";
+    public static final String BLACK_FLAME_ATTRIBUTE_DAMAGE = "black_flame_attribute_damage";
 
     public static final String LIGHTNING_ATTRIBUTE_DAMAGE = "lightning_attribute_damage";
 
@@ -75,6 +76,7 @@ public class NameTool {
     public static final String ABNORMAL_POISON_BUILDUP = "abnormal_poison_buildup";
 
     public static final String ABNORMAL_BURN_BUILDUP = "abnormal_burn_buildup";
+    public static final String ABNORMAL_SAKURA_SLASH_BUILDUP = "abnormal_sakura_slash_buildup";
 
     public static final String ABNORMAL_BUILDUP = "abnormal_buildup";
 
@@ -83,6 +85,8 @@ public class NameTool {
 
     //宝石 type 名称
     public static final String FLAME = "flame";
+    public static final String BLACK_FLAME = "black_flame";
+    public static final String SAKURA = "sakura";
 
     public static final String LIGHTNING = "lightning";
 
@@ -99,6 +103,7 @@ public class NameTool {
     public static final String SOUL = "soul";
 
     public static final String HOLY = "holy";
+    public static final String REPAIR_LIGHT = "repair_light";
 
     //战利品袋稀有度
     public static final String COMMON = "common";

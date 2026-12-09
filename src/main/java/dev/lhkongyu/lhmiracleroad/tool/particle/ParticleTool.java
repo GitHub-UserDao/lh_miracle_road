@@ -1,18 +1,26 @@
 package dev.lhkongyu.lhmiracleroad.tool.particle;
 
+import dev.lhkongyu.lhmiracleroad.client.particle.common.GradientParticleOption;
 import dev.lhkongyu.lhmiracleroad.client.particle.soul.SoulParticleOption;
+import dev.lhkongyu.lhmiracleroad.registry.GemVisualRegistry;
 import dev.lhkongyu.lhmiracleroad.registry.ParticleRegistry;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.FastColor;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Math;
 import org.joml.Vector3f;
 
 import java.util.List;
 
 public class ParticleTool {
+    private static final float COMBAT_SLASH_SIZE = 0.75F;
 
     public static void spawnServerParticles(Level level, ParticleOptions particle, boolean distant, double x, double y, double z, int count, double diffuseX, double diffuseY, double diffuseZ, double speed) {
         ServerLevel serverLevel = (ServerLevel) level;
@@ -33,6 +41,46 @@ public class ParticleTool {
         float normalizedGreen = (float)green / 255.0f;
         float normalizedBlue = (float)blue / 255.0f;
         return new Vector3f(normalizedRed, normalizedGreen, normalizedBlue);
+    }
+
+    public static void spawnCriticalHit(ServerPlayer player, Entity target, DamageSource source) {
+        AABB bounds = target.getBoundingBox();
+        Vec3 center = bounds.getCenter();
+        double hitY = target.getEyeY() - Math.min(0.20, bounds.getYsize() * 0.12);
+        Vec3 anchor = new Vec3(center.x, hitY, center.z);
+        Vec3 position = inFrontOfTarget(bounds, anchor, player.getEyePosition());
+
+        int magicColor = GemVisualRegistry.getMagicDamageColor(source);
+        int startColor = magicColor == 0 ? 0xFFD656 : magicColor;
+        int red = FastColor.ARGB32.red(startColor);
+        int green = FastColor.ARGB32.green(startColor);
+        int blue = FastColor.ARGB32.blue(startColor);
+        int endColor = magicColor == 0 ? 0xFF8C24 : FastColor.ARGB32.color(0, red * 3 / 4, green * 3 / 4, blue * 3 / 4);
+        GradientParticleOption particle = new GradientParticleOption(ParticleRegistry.DIAGONAL_SLASH.get(),
+                red / 255.0F, green / 255.0F, blue / 255.0F, COMBAT_SLASH_SIZE, endColor);
+        player.serverLevel().sendParticles(player, particle, true, position.x, position.y, position.z,
+                1, 0.0, 0.0, 0.0, 0.0);
+    }
+
+    public static void spawnSakuraSlash(ServerLevel level, LivingEntity target) {
+        AABB bounds = target.getBoundingBox();
+        Vec3 center = bounds.getCenter();
+        GradientParticleOption slash = new GradientParticleOption(ParticleRegistry.SAKURA_SLASH.get(),
+                1.0F, 190.0F / 255.0F, 218.0F / 255.0F, COMBAT_SLASH_SIZE, 0xEB679B);
+        for (ServerPlayer viewer : level.players()) {
+            if (viewer.distanceToSqr(center) > 32.0 * 32.0) continue;
+            Vec3 position = inFrontOfTarget(bounds, center, viewer.getEyePosition());
+            level.sendParticles(viewer, slash, true, position.x, position.y, position.z, 1, 0.0, 0.0, 0.0, 0.0);
+        }
+    }
+
+    private static Vec3 inFrontOfTarget(AABB bounds, Vec3 anchor, Vec3 viewer) {
+        Vec3 toViewer = viewer.subtract(anchor);
+        Vec3 direction = toViewer.normalize();
+        double front = (Math.abs(direction.x) * bounds.getXsize() + Math.abs(direction.y) * bounds.getYsize()
+                + Math.abs(direction.z) * bounds.getZsize()) * 0.5 + bounds.getCenter().subtract(anchor).dot(direction);
+        double offset = Math.min(front + 0.26, Math.max(0.0, toViewer.length() - 0.25));
+        return anchor.add(direction.scale(offset));
     }
 
     public static void getSoulParticle(ServerLevel serverLevel, ServerPlayer player, int soulCount,int max){

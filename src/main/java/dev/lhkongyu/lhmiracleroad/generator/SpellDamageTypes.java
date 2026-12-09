@@ -20,6 +20,8 @@ public class SpellDamageTypes {
     public static final ResourceKey<DamageType> ABNORMAL_FROST =  register("abnormal_frost");
     public static final ResourceKey<DamageType> ABNORMAL_POISON =  register("abnormal_poison");
     public static final ResourceKey<DamageType> ABNORMAL_BURN =  register("abnormal_burn");
+    public static final ResourceKey<DamageType> ABNORMAL_BLACK_FLAME = register("abnormal_black_flame");
+    public static final ResourceKey<DamageType> ABNORMAL_SAKURA_SLASH = register("abnormal_sakura_slash");
 
 
     public static ResourceKey<DamageType> register(String name) {
@@ -41,5 +43,7 @@ public class SpellDamageTypes {
         context.register(ABNORMAL_FROST, new DamageType(ABNORMAL_FROST.location().getPath(), DamageScaling.WHEN_CAUSED_BY_LIVING_NON_PLAYER, 0f));
         context.register(ABNORMAL_POISON, new DamageType(ABNORMAL_POISON.location().getPath(), DamageScaling.WHEN_CAUSED_BY_LIVING_NON_PLAYER, 0f));
         context.register(ABNORMAL_BURN, new DamageType(ABNORMAL_BURN.location().getPath(), DamageScaling.WHEN_CAUSED_BY_LIVING_NON_PLAYER, 0f));
+        context.register(ABNORMAL_BLACK_FLAME, new DamageType("abnormal_black_flame", DamageScaling.NEVER, 0.0F));
+        context.register(ABNORMAL_SAKURA_SLASH, new DamageType("abnormal_sakura_slash", DamageScaling.NEVER, 0.0F));
     }
 }

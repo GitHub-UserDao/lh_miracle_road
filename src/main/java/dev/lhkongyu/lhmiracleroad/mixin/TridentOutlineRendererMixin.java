@@ -5,6 +5,7 @@ import dev.lhkongyu.lhmiracleroad.client.shaders.LHInternalShaders;
 import dev.lhkongyu.lhmiracleroad.renderType.ItemOutlineColor;
 import dev.lhkongyu.lhmiracleroad.renderType.ItemOutlineRenderType;
 import dev.lhkongyu.lhmiracleroad.renderType.ItemOutlineVertexConsumer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.TridentModel;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
@@ -32,7 +33,7 @@ public abstract class TridentOutlineRendererMixin {
     private void lh_miracle_road$renderTridentOutline(ItemStack stack, ItemDisplayContext context, PoseStack poses,
                                                      MultiBufferSource buffers, int light, int overlay, CallbackInfo ci) {
         if (!stack.is(Items.TRIDENT) || LHInternalShaders.getRenderTypeItemOutline() == null) return;
-        int[] colors = ItemOutlineColor.getColors(stack);
+        int[] colors = ItemOutlineColor.getColors(stack, Minecraft.getInstance().level);
         if (!ItemOutlineColor.hasOutline(colors)) return;
 
         Matrix4f modelToView = poses.last().pose();

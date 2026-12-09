@@ -31,10 +31,13 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = LHMiracleRoad.MODID, value = Dist.CLIENT)
 public final class AbnormalBarRenderer implements IGuiOverlay {
     private static final ResourceLocation TEXTURE = new ResourceLocation(LHMiracleRoad.MODID, "textures/gui/abnormal.png");
-    private static final ResourceLocation BLOOD_ICON = gemIcon("blood");
-    private static final ResourceLocation ICE_ICON = gemIcon("ice");
-    private static final ResourceLocation POISON_ICON = gemIcon("poison");
-    private static final ResourceLocation FIRE_ICON = gemIcon("flame");
+    private static final ResourceLocation ICON_FRAME = abnormalTexture("frame");
+    private static final ResourceLocation BLEED_ICON = abnormalTexture("bleed");
+    private static final ResourceLocation FROST_ICON = abnormalTexture("frost");
+    private static final ResourceLocation POISON_ICON = abnormalTexture("poison");
+    private static final ResourceLocation BURN_ICON = abnormalTexture("burn");
+    private static final ResourceLocation BLACK_FLAME_ICON = abnormalTexture("black_flame");
+    private static final ResourceLocation SAKURA_SLASH_ICON = abnormalTexture("sakura_slash");
     private static final AbnormalType[] STATUS_ORDER = AbnormalType.values();
     private static final double TARGET_RANGE = 24.0;
     private static final long TARGET_HOLD_MILLIS = 600;
@@ -44,12 +47,14 @@ public final class AbnormalBarRenderer implements IGuiOverlay {
     private static final int FILL_INSET = 3;
     private static final int FILL_HEIGHT = 7;
     private static final int FILL_WIDTH = TEXTURE_WIDTH - 2 * FILL_INSET;
-    private static final int TEXTURE_HEIGHT = FRAME_HEIGHT + STATUS_ORDER.length * FILL_HEIGHT;
-    private static final int BAR_OFFSET_X = 14;
+    private static final int TEXTURE_HEIGHT = FRAME_HEIGHT + 6 * FILL_HEIGHT;
+    private static final int ICON_SIZE = 16;
+    private static final int ICON_FRAME_SIZE = 18;
+    private static final int ICON_INSET = (ICON_FRAME_SIZE - ICON_SIZE) / 2;
+    private static final int BAR_OFFSET_X = ICON_FRAME_SIZE + 3;
     private static final int WIDTH = BAR_OFFSET_X + TEXTURE_WIDTH;
     private static final int HEADER_HEIGHT = 11;
-    private static final int ROW_HEIGHT = 14;
-    private static final int MAX_HEIGHT = HEADER_HEIGHT + STATUS_ORDER.length * ROW_HEIGHT;
+    private static final int ROW_HEIGHT = ICON_FRAME_SIZE + 2;
     private static int bossBarBottom;
 
     private LivingEntity focused;
@@ -89,14 +94,19 @@ public final class AbnormalBarRenderer implements IGuiOverlay {
                 boolean flash = data.triggeredWithin(now, TRIGGER_FLASH_MILLIS);
                 float progress = data.maxBuildup > 0 && Float.isFinite(data.buildup)
                         ? Mth.clamp(data.buildup / data.maxBuildup, 0.0F, 1.0F) : 0.0F;
-                if (progress > 0.0F || flash) bars.add(new BarData(type, progress, flash));
+                boolean countdown = type.hasTimedDamage() && data.activeUntilTick > 0;
+                if (countdown) {
+                    double remaining = data.activeUntilTick - target.level().getGameTime() - partialTick;
+                    progress = Mth.clamp((float) (remaining / AbnormalType.TIMED_DURATION_TICKS), 0.0F, 1.0F);
+                }
+                if (progress > 0.0F || flash) bars.add(new BarData(type, progress, flash, !countdown));
             }
             if (bars.isEmpty()) return;
 
             AbnormalHudAnchor anchor = config.ABNORMAL_HUD_ANCHOR.get();
             int effectsBottom = anchor == AbnormalHudAnchor.TOP_RIGHT ? effectsBottom(minecraft, player) : 0;
             HudPosition position = layout(anchor, screenWidth, screenHeight, config.ABNORMAL_HUD_OFFSET_X.get(),
-                    config.ABNORMAL_HUD_OFFSET_Y.get(), bossBarBottom, effectsBottom);
+                    config.ABNORMAL_HUD_OFFSET_Y.get(), bossBarBottom, effectsBottom, bars.size());
             drawTarget(graphics, minecraft.font, target, position, bars);
         });
     }
@@ -152,7 +162,8 @@ public final class AbnormalBarRenderer implements IGuiOverlay {
     }
 
     static HudPosition layout(AbnormalHudAnchor anchor, int screenWidth, int screenHeight, int offsetX, int offsetY,
-                              int bossBottom, int effectsBottom) {
+                              int bossBottom, int effectsBottom, int rows) {
+        int height = HEADER_HEIGHT + rows * ROW_HEIGHT;
         int x = switch (anchor) {
             case TOP, CROSSHAIR -> (screenWidth - WIDTH) / 2;
             case TOP_RIGHT -> screenWidth - WIDTH - 4;
@@ -160,7 +171,7 @@ public final class AbnormalBarRenderer implements IGuiOverlay {
             case RIGHT -> screenWidth - WIDTH - 14;
         };
         x = Mth.clamp(x + offsetX, 4, Math.max(4, screenWidth - WIDTH - 4));
-        int y = (screenHeight - MAX_HEIGHT) / 2;
+        int y = (screenHeight - height) / 2;
         if (anchor == AbnormalHudAnchor.TOP_RIGHT) {
             y = effectsBottom + 4;
             int bossCenter = screenWidth / 2;
@@ -171,11 +182,11 @@ public final class AbnormalBarRenderer implements IGuiOverlay {
             y = bossBottom > 0 ? bossBottom + 6 : 4;
         } else if (anchor == AbnormalHudAnchor.CROSSHAIR) {
             int below = screenHeight / 2 + 23;
-            int above = screenHeight / 2 - 16 - MAX_HEIGHT;
+            int above = screenHeight / 2 - 16 - height;
             // Keep the default clear of the hotbar and status rows on short GUI scales.
-            y = below + MAX_HEIGHT > screenHeight - 42 && above >= 4 ? above : below;
+            y = below + height > screenHeight - 42 && above >= 4 ? above : below;
         }
-        return new HudPosition(x, Mth.clamp(y + offsetY, 4, Math.max(4, screenHeight - MAX_HEIGHT - 4)));
+        return new HudPosition(x, Mth.clamp(y + offsetY, 4, Math.max(4, screenHeight - height - 4)));
     }
 
     private static void drawTarget(GuiGraphics graphics, Font font, LivingEntity target, HudPosition position, List<BarData> bars) {
@@ -187,25 +198,29 @@ public final class AbnormalBarRenderer implements IGuiOverlay {
     }
 
     private static void drawBar(GuiGraphics graphics, int x, int y, BarData bar) {
-        graphics.blit(icon(bar.type), x, y + 1, 11, 11, 0.0F, 0.0F, 16, 16, 16, 16);
+        graphics.blit(ICON_FRAME, x, y, 0.0F, 0.0F, ICON_FRAME_SIZE, ICON_FRAME_SIZE, ICON_FRAME_SIZE, ICON_FRAME_SIZE);
+        graphics.blit(icon(bar.type), x + ICON_INSET, y + ICON_INSET, 0.0F, 0.0F, ICON_SIZE, ICON_SIZE, ICON_SIZE, ICON_SIZE);
 
         int barX = x + BAR_OFFSET_X;
-        graphics.blit(TEXTURE, barX, y, 0.0F, 0.0F, TEXTURE_WIDTH, FRAME_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT);
+        int barY = y + (ICON_FRAME_SIZE - FRAME_HEIGHT) / 2;
+        graphics.blit(TEXTURE, barX, barY, 0.0F, 0.0F, TEXTURE_WIDTH, FRAME_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT);
         int textureRow = switch (bar.type) {
             case FROST -> 0;
             case BLEED -> 1;
             case POISON -> 2;
             case BURN -> 3;
+            case BLACK_FLAME -> 4;
+            case SAKURA_SLASH -> 5;
         };
         int fillX = barX + FILL_INSET;
-        int fillY = y + FILL_INSET;
+        int fillY = barY + FILL_INSET;
         int fill = bar.flash ? FILL_WIDTH : fillWidth(bar.progress);
         graphics.blit(TEXTURE, fillX, fillY, (float) FILL_INSET, FRAME_HEIGHT + textureRow * FILL_HEIGHT,
                 fill, FILL_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT);
         int insideLeft = fillX + 1;
         int insideRight = fillX + FILL_WIDTH - 1;
         if (bar.flash) graphics.fill(insideLeft, fillY, insideRight, fillY + FILL_HEIGHT, 0xAAFFFFFF);
-        else if (bar.progress >= 0.85F) graphics.fill(insideLeft, y + 2, insideRight, y + 3, 0xC8FFDEA0);
+        else if (bar.showThreshold && bar.progress >= 0.85F) graphics.fill(insideLeft, barY + 2, insideRight, barY + 3, 0xC8FFDEA0);
     }
 
     static int fillWidth(float progress) {
@@ -214,19 +229,21 @@ public final class AbnormalBarRenderer implements IGuiOverlay {
         return Mth.clamp(Math.round(progress * FILL_WIDTH), 1, FILL_WIDTH - 1);
     }
 
-    private static ResourceLocation gemIcon(String name) {
-        return new ResourceLocation(LHMiracleRoad.MODID, "textures/item/gem/" + name + "_gem.png");
+    private static ResourceLocation abnormalTexture(String name) {
+        return new ResourceLocation(LHMiracleRoad.MODID, "textures/gui/abnormal/" + name + ".png");
     }
 
     private static ResourceLocation icon(AbnormalType type) {
         return switch (type) {
-            case BLEED -> BLOOD_ICON;
-            case FROST -> ICE_ICON;
+            case BLEED -> BLEED_ICON;
+            case FROST -> FROST_ICON;
             case POISON -> POISON_ICON;
-            case BURN -> FIRE_ICON;
+            case BURN -> BURN_ICON;
+            case BLACK_FLAME -> BLACK_FLAME_ICON;
+            case SAKURA_SLASH -> SAKURA_SLASH_ICON;
         };
     }
 
     record HudPosition(int x, int y) {}
-    private record BarData(AbnormalType type, float progress, boolean flash) {}
+    private record BarData(AbnormalType type, float progress, boolean flash, boolean showThreshold) {}
 }

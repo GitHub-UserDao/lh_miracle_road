@@ -48,7 +48,8 @@ public class SpellDamageTypeTagGenerator extends TagsProvider<DamageType> {
                 .add(SpellDamageTypes.ABNORMAL_BLEED)
                 .add(SpellDamageTypes.ABNORMAL_FROST)
                 .add(SpellDamageTypes.ABNORMAL_POISON)
-                .add(SpellDamageTypes.ABNORMAL_BURN);
+                .add(SpellDamageTypes.ABNORMAL_BURN)
+                .add(SpellDamageTypes.ABNORMAL_BLACK_FLAME, SpellDamageTypes.ABNORMAL_SAKURA_SLASH);
 
         tag(DamageTypeTags.AVOIDS_GUARDIAN_THORNS)
                 .replace(false)
@@ -61,7 +62,8 @@ public class SpellDamageTypeTagGenerator extends TagsProvider<DamageType> {
                 .add(SpellDamageTypes.ABNORMAL_BLEED)
                 .add(SpellDamageTypes.ABNORMAL_FROST)
                 .add(SpellDamageTypes.ABNORMAL_POISON)
-                .add(SpellDamageTypes.ABNORMAL_BURN);
+                .add(SpellDamageTypes.ABNORMAL_BURN)
+                .add(SpellDamageTypes.ABNORMAL_BLACK_FLAME, SpellDamageTypes.ABNORMAL_SAKURA_SLASH);
 
         tag(DamageTypeTags.BYPASSES_COOLDOWN)
                 .replace(false)
@@ -74,7 +76,12 @@ public class SpellDamageTypeTagGenerator extends TagsProvider<DamageType> {
                 .add(SpellDamageTypes.ABNORMAL_BLEED)
                 .add(SpellDamageTypes.ABNORMAL_FROST)
                 .add(SpellDamageTypes.ABNORMAL_POISON)
-                .add(SpellDamageTypes.ABNORMAL_BURN);
+                .add(SpellDamageTypes.ABNORMAL_BURN)
+                .add(SpellDamageTypes.ABNORMAL_BLACK_FLAME, SpellDamageTypes.ABNORMAL_SAKURA_SLASH);
+
+        tag(DamageTypeTags.NO_IMPACT).replace(false)
+                .add(SpellDamageTypes.ABNORMAL_POISON, SpellDamageTypes.ABNORMAL_BURN,
+                        SpellDamageTypes.ABNORMAL_BLACK_FLAME, SpellDamageTypes.ABNORMAL_SAKURA_SLASH);
 
         //属性伤害类型
         tag(SpellDamageTypeTagGenerator.MAGIC).replace(false).add(SpellDamageTypes.MAGIC);

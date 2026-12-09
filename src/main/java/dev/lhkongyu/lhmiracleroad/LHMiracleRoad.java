@@ -70,6 +70,8 @@ public class LHMiracleRoad
         try {
             e.registerShader(new ShaderInstance(e.getResourceProvider(), new ResourceLocation(MODID, "rendertype_magic"), DefaultVertexFormat.NEW_ENTITY), LHInternalShaders::setRenderTypeMagic);
             e.registerShader(new ShaderInstance(e.getResourceProvider(), new ResourceLocation(MODID, "rendertype_item_outline"), DefaultVertexFormat.NEW_ENTITY), LHInternalShaders::setRenderTypeItemOutline);
+            e.registerShader(new ShaderInstance(e.getResourceProvider(), new ResourceLocation(MODID, "gui_dust_border"),
+                    DefaultVertexFormat.POSITION_COLOR_TEX), LHInternalShaders::setGuiDustBorder);
         } catch (IOException exception) {
             exception.printStackTrace();
         }

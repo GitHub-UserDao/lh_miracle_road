@@ -6,6 +6,7 @@ import dev.lhkongyu.lhmiracleroad.client.shaders.LHInternalShaders;
 import dev.lhkongyu.lhmiracleroad.renderType.ItemOutlineColor;
 import dev.lhkongyu.lhmiracleroad.renderType.ItemOutlineRenderType;
 import dev.lhkongyu.lhmiracleroad.renderType.ItemOutlineVertexConsumer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.ItemRenderer;
@@ -55,7 +56,7 @@ public abstract class ItemOutlineRendererMixin {
                                                PoseStack poseStack, MultiBufferSource buffers, int packedLight,
                                                int packedOverlay, BakedModel model, CallbackInfo ci) {
         if (LHInternalShaders.getRenderTypeItemOutline() == null) return;
-        int[] outlineColors = ItemOutlineColor.getColors(stack);
+        int[] outlineColors = ItemOutlineColor.getColors(stack, Minecraft.getInstance().level);
         if (!ItemOutlineColor.hasOutline(outlineColors)) return;
 
         boolean directBuffer = true;

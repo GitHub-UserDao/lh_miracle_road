@@ -4,6 +4,7 @@ import com.mojang.datafixers.kinds.IdF;
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
 import dev.lhkongyu.lhmiracleroad.abnormal.AbnormalData;
 import dev.lhkongyu.lhmiracleroad.abnormal.AbnormalType;
+import dev.lhkongyu.lhmiracleroad.abnormal.BlackFlameDamageSource;
 import dev.lhkongyu.lhmiracleroad.abnormal.AbnormalTool;
 import dev.lhkongyu.lhmiracleroad.abnormal.capability.AbnormalProvider;
 import dev.lhkongyu.lhmiracleroad.attributes.LHMiracleRoadAttributes;
@@ -14,6 +15,7 @@ import dev.lhkongyu.lhmiracleroad.entity.player.PlayerSoulEntity;
 import dev.lhkongyu.lhmiracleroad.generator.SpellDamageTypes;
 import dev.lhkongyu.lhmiracleroad.items.curio.bracelet.AbyssbindBracelet;
 import dev.lhkongyu.lhmiracleroad.items.curio.talisman.HeartOfBloodLust;
+import dev.lhkongyu.lhmiracleroad.items.dust.DustInfusion;
 import dev.lhkongyu.lhmiracleroad.items.gem.AttributeGem;
 import dev.lhkongyu.lhmiracleroad.packet.AbyssbindActivatePacket;
 import dev.lhkongyu.lhmiracleroad.packet.PlayerChannel;
@@ -138,14 +140,17 @@ public class EntityEvent {
         LivingEntity target = event.getEntity();
 //        entity.invulnerableTime = 0;
         if (event.getSource().getEntity() instanceof LivingEntity source){
-            if (event.getSource().is(DamageTypes.MOB_ATTACK) || event.getSource().is(DamageTypes.PLAYER_ATTACK) || event.getSource().is(DamageTypeTags.IS_PROJECTILE)) {
-                AttributeGem.getAttributeDamage(source, target);
-                AbnormalTool.attackAbnormalBuildup(target,source);
-
-                AttributeGem.attackParticleSpecialEffects(source,target);
+            if (!(event.getSource() instanceof BlackFlameDamageSource) && !AbnormalTool.isTimedDamage(event.getSource())
+                    && (event.getSource().is(DamageTypes.MOB_ATTACK) || event.getSource().is(DamageTypes.PLAYER_ATTACK)
+                    || event.getSource().is(DamageTypeTags.IS_PROJECTILE))) {
+                DustInfusion.Type dust = DustInfusion.getAttackType(source, event.getSource().getDirectEntity());
+                AttributeGem.getAttributeDamage(source, target, dust);
+                AbnormalTool.attackAbnormalBuildup(target, source, dust);
+                AttributeGem.attackParticleSpecialEffects(source, target, dust);
             }
 
-            if (event.getSource().is(SpellDamageTypes.FLAME_MAGIC) && !(event.getSource().getEntity() instanceof Player)){
+            if (event.getSource().is(SpellDamageTypes.FLAME_MAGIC)
+                    && !(event.getSource() instanceof BlackFlameDamageSource) && !(source instanceof Player)) {
                 AbnormalTool.attackAbnormalBurnBuildup(target,source,event.getAmount());
             }
         }
@@ -217,9 +222,13 @@ public class EntityEvent {
 
         LivingEntity target = event.getEntity();
 
+        if (AbnormalTool.isApplyingNonImpactDamage(target)) {
+            event.setCanceled(true);
+            return;
+        }
         DamageSource source = target.getLastDamageSource();
 
-        if (source == null) {
+        if (source == null || AbnormalTool.isTimedDamage(source)) {
             return;
         }
 

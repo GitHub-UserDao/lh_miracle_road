@@ -1,18 +1,21 @@
 package dev.lhkongyu.lhmiracleroad.abnormal;
 
 import dev.lhkongyu.lhmiracleroad.abnormal.capability.AbnormalProvider;
+import dev.lhkongyu.lhmiracleroad.items.dust.DustInfusion;
 import dev.lhkongyu.lhmiracleroad.attributes.AttributeInstanceAccess;
 import dev.lhkongyu.lhmiracleroad.attributes.LHMiracleRoadAttributes;
 import dev.lhkongyu.lhmiracleroad.client.particle.common.PhotonParticleOption;
 import dev.lhkongyu.lhmiracleroad.generator.SpellDamageTypes;
 import dev.lhkongyu.lhmiracleroad.registry.ParticleRegistry;
 import dev.lhkongyu.lhmiracleroad.tool.NameTool;
+import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
 import dev.lhkongyu.lhmiracleroad.tool.SyncTool;
 import dev.lhkongyu.lhmiracleroad.tool.particle.ParticleTool;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -22,6 +25,9 @@ import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import org.joml.Vector3f;
 
 public class AbnormalTool {
+    private static final ThreadLocal<NonImpactHit> NON_IMPACT_HIT = new ThreadLocal<>();
+
+    private record NonImpactHit(LivingEntity target, DamageSource source) {}
 
     public static int getMaxBuildup(float hp, float armor){
         int node = 20;
@@ -74,10 +80,51 @@ public class AbnormalTool {
         });
     }
 
-    public static void attackAbnormalBuildup(LivingEntity target,LivingEntity source) {
-        float bleed = (float) source.getAttributeValue(LHMiracleRoadAttributes.ABNORMAL_BLEED_BUILDUP);
-        float frost = (float) source.getAttributeValue(LHMiracleRoadAttributes.ABNORMAL_FROST_BUILDUP);
-        float poison = (float) source.getAttributeValue(LHMiracleRoadAttributes.ABNORMAL_POISON_BUILDUP);
+    public static void applyBlackFlame(LivingEntity target, LivingEntity source) {
+        target.getCapability(AbnormalProvider.CAPABILITY).ifPresent(cap -> {
+            boolean started = cap.applyBlackFlame(source, target);
+            SyncTool.abnormalSync(target, started ? AbnormalType.BLACK_FLAME : null);
+        });
+    }
+
+    public static boolean hurtWithoutImpact(LivingEntity target, DamageSource source, float damage) {
+        NonImpactHit previous = NON_IMPACT_HIT.get();
+        float health = target.getHealth();
+        float absorption = target.getAbsorptionAmount();
+        int hurtTime = target.hurtTime;
+        int hurtDuration = target.hurtDuration;
+        NON_IMPACT_HIT.set(new NonImpactHit(target, source));
+        boolean accepted;
+        try {
+            accepted = LHMiracleRoadTool.hurtPreservingCooldown(target, source, damage);
+        } finally {
+            target.hurtTime = hurtTime;
+            target.hurtDuration = hurtDuration;
+            if (previous == null) NON_IMPACT_HIT.remove();
+            else NON_IMPACT_HIT.set(previous);
+        }
+        // The in-hurt broadcast is deferred until we know the pulse actually removed health.
+        if (accepted && (target.getHealth() < health || target.getAbsorptionAmount() < absorption)) {
+            target.level().broadcastDamageEvent(target, source);
+        }
+        return accepted;
+    }
+
+    public static boolean isApplyingNonImpactDamage(LivingEntity target) {
+        NonImpactHit hit = NON_IMPACT_HIT.get();
+        return hit != null && hit.target() == target;
+    }
+
+    public static boolean isApplyingNonImpactDamage(Entity target, DamageSource source) {
+        NonImpactHit hit = NON_IMPACT_HIT.get();
+        return hit != null && hit.target() == target && hit.source() == source;
+    }
+
+    public static void attackAbnormalBuildup(LivingEntity target,LivingEntity source, DustInfusion.Type dust) {
+        float bleed = (float) DustInfusion.attackAttribute(source, LHMiracleRoadAttributes.ABNORMAL_BLEED_BUILDUP, dust);
+        float frost = (float) DustInfusion.attackAttribute(source, LHMiracleRoadAttributes.ABNORMAL_FROST_BUILDUP, dust);
+        float poison = (float) DustInfusion.attackAttribute(source, LHMiracleRoadAttributes.ABNORMAL_POISON_BUILDUP, dust);
+        float sakura = (float) DustInfusion.attackAttribute(source, LHMiracleRoadAttributes.ABNORMAL_SAKURA_SLASH_BUILDUP, dust);
 
         int maxBuildup;
         if (bleed > 0){
@@ -95,6 +142,10 @@ public class AbnormalTool {
             poison = abnormalBuildupRaise(poison,source);
             maxBuildup = AbnormalTool.getMaxBuildup(target.getMaxHealth(),target.getArmorValue());
             setAbnormalBuildup(AbnormalType.POISON,poison,maxBuildup,target,source);
+        }
+        if (sakura > 0 && Float.isFinite(sakura) && target.isAlive()) {
+            setAbnormalBuildup(AbnormalType.SAKURA_SLASH, abnormalBuildupRaise(sakura, source),
+                    getMaxBuildup(target.getMaxHealth(), target.getArmorValue()), target, source);
         }
     }
 
@@ -125,7 +176,11 @@ public class AbnormalTool {
             return true;
         }else if (damageSource.is(SpellDamageTypes.ABNORMAL_POISON)){
             return true;
-        }else return damageSource.is(SpellDamageTypes.ABNORMAL_BURN);
+        }else return damageSource.is(SpellDamageTypes.ABNORMAL_BURN) || isTimedDamage(damageSource);
+    }
+
+    public static boolean isTimedDamage(DamageSource source) {
+        return source.is(SpellDamageTypes.ABNORMAL_BLACK_FLAME) || source.is(SpellDamageTypes.ABNORMAL_SAKURA_SLASH);
     }
 
     private static void abnormalDamage(LivingDamageEvent event, Player player, Attribute attribute, DamageSource damageSource, ResourceKey<DamageType> abnormalType){
@@ -226,6 +281,12 @@ public class AbnormalTool {
                         particleCount,
                         width / 4.0F, height / 5.0F, width / 4.0F,
                         0.05);
+                break;
+            case NameTool.BLACK_FLAME:
+                ParticleTool.spawnServerParticles(target.level(), ParticleRegistry.BLOCK_FIRE.get(), true,
+                        position.x, position.y, position.z, particleCount,
+                        width / 4.0F, height / 5.0F, width / 4.0F, 0.05);
         }
     }
+
 }

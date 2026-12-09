@@ -258,13 +258,13 @@ public class OccupationConfig {
         return List.of(
                 createOccupation("assassin", "assassin",
                         attribute("hp", 9),
-                        attribute("focus", 8),
-                        attribute("power", 13),
+                        attribute("focus", 9),
+                        attribute("power", 15),
                         attribute("sturdy", 9),
-                        attribute("brain", 11),
-                        attribute("agile", 18),
-                        attribute("luck", 11),
-                        attribute("reaction", 14)
+                        attribute("brain", 12),
+                        attribute("agile", 19),
+                        attribute("luck", 12),
+                        attribute("reaction", 9)
                 ),
                 createOccupation("knight", "knight",
                         attribute("hp", 18),
@@ -293,9 +293,9 @@ public class OccupationConfig {
                         attribute("power", 14),
                         attribute("sturdy", 13),
                         attribute("brain", 9),
-                        attribute("agile", 14),
+                        attribute("agile", 16),
                         attribute("luck", 8),
-                        attribute("reaction", 13)
+                        attribute("reaction", 15)
                 ),
                 createOccupation("ranger", "ranger",
                         attribute("hp", 11),

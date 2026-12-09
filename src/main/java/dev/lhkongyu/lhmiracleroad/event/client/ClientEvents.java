@@ -9,6 +9,7 @@ import dev.lhkongyu.lhmiracleroad.client.screen.occupation.UpgradeInterfaceScree
 import dev.lhkongyu.lhmiracleroad.data.ClientData;
 import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig;
 import dev.lhkongyu.lhmiracleroad.config.strengthen.StrengthenConfig;
+import dev.lhkongyu.lhmiracleroad.items.dust.HandAppliedDustItem;
 import dev.lhkongyu.lhmiracleroad.items.skill.WeaponSkillItem;
 import dev.lhkongyu.lhmiracleroad.items.trophy.TrophyManager;
 import dev.lhkongyu.lhmiracleroad.packet.PlayerChannel;
@@ -142,7 +143,11 @@ public class ClientEvents {
         }
 
         private static boolean queueWeaponSkill(InputConstants.Key key) {
-            if (!WEAPON_SKILL_KEY.isActiveAndMatches(key) || !canRequestWeaponSkill(Minecraft.getInstance())) return false;
+            Minecraft minecraft = Minecraft.getInstance();
+            if (!WEAPON_SKILL_KEY.isActiveAndMatches(key) || !canRequestWeaponSkill(minecraft)) return false;
+            if (minecraft.options.keyUse.isActiveAndMatches(key) && HandAppliedDustItem.canCoatOtherHand(minecraft.player)) {
+                return false;
+            }
             weaponSkillRequested = true;
             return true;
         }

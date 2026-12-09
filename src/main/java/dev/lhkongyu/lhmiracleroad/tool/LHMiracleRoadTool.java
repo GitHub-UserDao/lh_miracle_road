@@ -251,6 +251,7 @@ public class LHMiracleRoadTool {
             case NameTool.MAGIC_DAMAGE_ADDITION -> LHMiracleRoadAttributes.MAGIC_DAMAGE_ADDITION;
             case NameTool.MAGIC_ATTRIBUTE_DAMAGE -> LHMiracleRoadAttributes.MAGIC_ATTRIBUTE_DAMAGE;
             case NameTool.FLAME_ATTRIBUTE_DAMAGE -> LHMiracleRoadAttributes.FLAME_ATTRIBUTE_DAMAGE;
+            case NameTool.BLACK_FLAME_ATTRIBUTE_DAMAGE -> LHMiracleRoadAttributes.BLACK_FLAME_ATTRIBUTE_DAMAGE;
             case NameTool.LIGHTNING_ATTRIBUTE_DAMAGE -> LHMiracleRoadAttributes.LIGHTNING_ATTRIBUTE_DAMAGE;
             case NameTool.DARK_ATTRIBUTE_DAMAGE -> LHMiracleRoadAttributes.DARK_ATTRIBUTE_DAMAGE;
             case NameTool.HOLY_ATTRIBUTE_DAMAGE -> LHMiracleRoadAttributes.HOLY_ATTRIBUTE_DAMAGE;
@@ -264,6 +265,7 @@ public class LHMiracleRoadTool {
             case NameTool.ABNORMAL_FROST_BUILDUP -> LHMiracleRoadAttributes.ABNORMAL_FROST_BUILDUP;
             case NameTool.ABNORMAL_POISON_BUILDUP -> LHMiracleRoadAttributes.ABNORMAL_POISON_BUILDUP;
             case NameTool.ABNORMAL_BURN_BUILDUP -> LHMiracleRoadAttributes.ABNORMAL_BURN_BUILDUP;
+            case NameTool.ABNORMAL_SAKURA_SLASH_BUILDUP -> LHMiracleRoadAttributes.ABNORMAL_SAKURA_SLASH_BUILDUP;
             case NameTool.ABNORMAL_BUILDUP -> LHMiracleRoadAttributes.ABNORMAL_BUILDUP;
             case NameTool.ARMOR_PENETRATION -> LHMiracleRoadAttributes.ARMOR_PENETRATION;
             default -> {

@@ -10,5 +10,7 @@ public interface IAbnormalCapability {
 
     boolean addBuildUp(LivingEntity source,LivingEntity target, AbnormalType type, float value,int maxBuildup);
 
+    boolean applyBlackFlame(LivingEntity source, LivingEntity target);
+
     void tick(LivingEntity entity);
 }

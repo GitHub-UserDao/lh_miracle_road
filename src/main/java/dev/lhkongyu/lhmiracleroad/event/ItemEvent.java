@@ -2,6 +2,7 @@ package dev.lhkongyu.lhmiracleroad.event;
 
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttributeProvider;
+import dev.lhkongyu.lhmiracleroad.items.dust.DustInfusion;
 import dev.lhkongyu.lhmiracleroad.items.gem.AttributeGem;
 import dev.lhkongyu.lhmiracleroad.items.gem.StrengthenGem;
 import dev.lhkongyu.lhmiracleroad.tool.*;
@@ -17,6 +18,7 @@ import net.minecraft.world.item.*;
 import net.minecraftforge.event.ItemAttributeModifierEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingEquipmentChangeEvent;
+import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -115,7 +117,23 @@ public class ItemEvent {
             if (gemTag != null) {
                 AttributeGem.setAttributeStrengthen(gemTag, event);
             }
+            DustInfusion.addModifier(event);
         }
+    }
+
+    @SubscribeEvent
+    public static void expireDust(LivingEvent.LivingTickEvent event) {
+        LivingEntity entity = event.getEntity();
+        if (entity.level().isClientSide()) return;
+        long gameTime = entity.level().getGameTime();
+        if (entity instanceof Player player) {
+            for (ItemStack stack : player.getInventory().items) {
+                DustInfusion.removeExpired(stack, gameTime);
+            }
+        } else {
+            DustInfusion.removeExpired(entity.getMainHandItem(), gameTime);
+        }
+        DustInfusion.removeExpired(entity.getOffhandItem(), gameTime);
     }
 
     @SubscribeEvent(priority = EventPriority.LOW)

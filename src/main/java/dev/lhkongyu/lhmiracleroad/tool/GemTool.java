@@ -2,6 +2,7 @@ package dev.lhkongyu.lhmiracleroad.tool;
 
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttribute;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttributeProvider;
+import dev.lhkongyu.lhmiracleroad.items.dust.DustInfusion;
 import dev.lhkongyu.lhmiracleroad.items.sword.HeavyHammerItem;
 import dev.lhkongyu.lhmiracleroad.registry.ItemsRegistry;
 import dev.lhkongyu.lhmiracleroad.registry.TagsRegistry;
@@ -25,6 +26,11 @@ public class GemTool {
         if (hasFixedInfusion(stack)) return NameTool.ICE;
         CompoundTag tag = stack.getTagElement("lh_gem");
         return tag == null ? "" : tag.getString("type");
+    }
+
+    public static String getVisualInfusion(ItemStack stack, long gameTime) {
+        DustInfusion.Coating dust = DustInfusion.getActive(stack, gameTime);
+        return dust == null ? getInfusion(stack) : dust.type().gem();
     }
 
     public static String getGemType(ItemStack itemStack){

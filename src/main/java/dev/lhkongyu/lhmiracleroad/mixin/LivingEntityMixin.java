@@ -2,6 +2,7 @@ package dev.lhkongyu.lhmiracleroad.mixin;
 
 
 import dev.lhkongyu.lhmiracleroad.attributes.AttributeInstanceAccess;
+import dev.lhkongyu.lhmiracleroad.abnormal.AbnormalTool;
 import dev.lhkongyu.lhmiracleroad.attributes.LHMiracleRoadAttributes;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttributeProvider;
 import dev.lhkongyu.lhmiracleroad.config.LHMiracleRoadConfig;
@@ -24,6 +25,7 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -42,11 +44,41 @@ public abstract class LivingEntityMixin {
 
 	@Shadow public abstract Collection<MobEffectInstance> getActiveEffects();
 
+	@Shadow public int hurtTime;
+	@Shadow public int hurtDuration;
+
 	@Unique
 	private static final ThreadLocal<DamageSource> CURRENT_SOURCE = new ThreadLocal<>();
 
 	@Unique
 	private int entityDroppedXp = 0;
+
+	@Inject(method = "handleDamageEvent", at = @At("HEAD"), cancellable = true)
+	private void lhmiracleroad$flashTimedDamage(DamageSource source, CallbackInfo callback) {
+		if (!AbnormalTool.isTimedDamage(source)) return;
+		if (this.hurtTime <= 0) {
+			this.hurtDuration = 2;
+			this.hurtTime = this.hurtDuration;
+		}
+		callback.cancel();
+	}
+
+	@Redirect(method = "hurt", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/world/level/Level;broadcastDamageEvent(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/damagesource/DamageSource;)V"))
+	private void lhmiracleroad$deferNonImpactFeedback(Level level, Entity target, DamageSource source) {
+		if (!AbnormalTool.isApplyingNonImpactDamage(target, source)) level.broadcastDamageEvent(target, source);
+	}
+
+	@Inject(method = "playHurtSound", at = @At("HEAD"), cancellable = true)
+	private void lhmiracleroad$skipTimedDamageSound(DamageSource source, CallbackInfo callback) {
+		if (AbnormalTool.isTimedDamage(source)) callback.cancel();
+	}
+
+	@Redirect(method = "hurt", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/world/entity/LivingEntity;indicateDamage(DD)V"))
+	private void lhmiracleroad$skipTimedDamageTilt(LivingEntity target, double x, double z) {
+		if (!AbnormalTool.isApplyingNonImpactDamage(target)) target.indicateDamage(x, z);
+	}
 
 	@ModifyVariable(method = "hurt", at = @At("HEAD"), ordinal = 0, argsOnly = true)
 	private float lh_miracle_road$modifyVariableAtDamage(float damage, DamageSource source) {

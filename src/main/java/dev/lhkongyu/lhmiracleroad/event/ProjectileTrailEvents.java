@@ -1,9 +1,11 @@
 package dev.lhkongyu.lhmiracleroad.event;
 
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
+import dev.lhkongyu.lhmiracleroad.items.dust.DustInfusion;
 import dev.lhkongyu.lhmiracleroad.packet.PlayerChannel;
 import dev.lhkongyu.lhmiracleroad.packet.ProjectileTrailMessage;
 import dev.lhkongyu.lhmiracleroad.renderType.ItemOutlineColor;
+import dev.lhkongyu.lhmiracleroad.tool.GemTool;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -19,11 +21,11 @@ public final class ProjectileTrailEvents {
     private ProjectileTrailEvents() {}
 
     public static void attachGem(Entity entity, ItemStack weapon) {
-        if (!(entity instanceof Projectile) || entity.level().isClientSide) return;
+        if (!(entity instanceof Projectile projectile) || entity.level().isClientSide) return;
         // The last shot can break the weapon before spawning the projectile; its tag is still valid.
-        var tag = weapon.getTagElement("lh_gem");
-        if (tag == null) return;
-        String gem = tag.getString("type");
+        long gameTime = entity.level().getGameTime();
+        DustInfusion.snapshotProjectile(projectile, DustInfusion.getActive(weapon, gameTime));
+        String gem = GemTool.getVisualInfusion(weapon, gameTime);
         if (ItemOutlineColor.getColor(gem) != 0) {
             entity.getPersistentData().putString(GEM_KEY, gem);
         }

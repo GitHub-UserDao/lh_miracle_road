@@ -25,6 +25,12 @@ public class PhotonParticle extends AbstractSheetParticle {
         this.setColor(color.x,color.y,color.z);
     }
 
+    public void makeFallingDust() {
+        this.gravity = 0.18F;
+        this.quadSize = (0.023F + this.random.nextFloat() * 0.012F) * 3.0F;
+        this.lifetime = 20 + this.random.nextInt(7);
+    }
+
     protected ParticleRenderType renderType() {
         return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
     }

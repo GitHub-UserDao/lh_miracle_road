@@ -14,6 +14,7 @@ import dev.lhkongyu.lhmiracleroad.tool.NameTool;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -45,11 +46,10 @@ public final class ProjectileTrailClient {
     public static void track(int id, UUID uuid, String gem) {
         ClientLevel level = Minecraft.getInstance().level;
         switchLevel(level);
-        int color = ItemOutlineColor.getColor(gem);
-        if (level == null || color == 0) return;
+        if (level == null || ItemOutlineColor.getColor(gem) == 0) return;
         Trail existing = TRAILS.get(id);
         if (existing != null && existing.uuid.equals(uuid)) return;
-        Trail trail = new Trail(uuid, color, particleFor(gem), ticks + 20);
+        Trail trail = new Trail(uuid, gem, particleFor(gem), ticks + 20);
         if (level.getEntity(id) instanceof Projectile projectile && uuid.equals(projectile.getUUID())) {
             trail.lastPosition = projectile.position();
         }
@@ -66,6 +66,7 @@ public final class ProjectileTrailClient {
         ticks++;
 
         int particleBudget = MAX_PARTICLES_PER_TICK;
+        long now = Util.getMillis();
         Vec3 camera = minecraft.gameRenderer.getMainCamera().getPosition();
         for (var iterator = TRAILS.entrySet().iterator(); iterator.hasNext();) {
             var entry = iterator.next();
@@ -95,7 +96,9 @@ public final class ProjectileTrailClient {
                 trail.history.record(position, ticks);
                 double particleStart = particleStartFraction(projectile.tickCount);
                 if (particleStart >= 0.0 && particleBudget > 0 && position.distanceToSqr(camera) <= RENDER_RANGE_SQUARED) {
-                    particleBudget -= emitParticles(level, trail.particle, previous, position, particleStart,
+                    ParticleOptions particle = NameTool.BLACK_FLAME.equals(trail.gem)
+                            ? photonTrail(GemVisualRegistry.getRenderColor(trail.gem, now)) : trail.particle;
+                    particleBudget -= emitParticles(level, particle, previous, position, particleStart,
                             Math.min(particleBudget, 3));
                 }
             }
@@ -109,6 +112,7 @@ public final class ProjectileTrailClient {
                 || trackedLevel == null || Minecraft.getInstance().level != trackedLevel) return;
         Vec3 camera = event.getCamera().getPosition();
         double renderTime = ticks - 1 + event.getPartialTick();
+        long now = Util.getMillis();
         VertexConsumer sink = null;
         for (var entry : TRAILS.entrySet()) {
             Trail trail = entry.getValue();
@@ -124,7 +128,8 @@ public final class ProjectileTrailClient {
                 if (buffers == null) buffers = MultiBufferSource.immediate(new BufferBuilder(4096));
                 sink = buffers.getBuffer(ProjectileTrailRenderType.getRenderType());
             }
-            ProjectileTrailRibbon.draw(sink, event.getPoseStack().last().pose(), path, camera, trail.color);
+            int color = GemVisualRegistry.getRenderColor(trail.gem, now);
+            ProjectileTrailRibbon.draw(sink, event.getPoseStack().last().pose(), path, camera, color);
         }
         if (sink != null) buffers.endBatch(ProjectileTrailRenderType.getRenderType());
     }
@@ -187,16 +192,16 @@ public final class ProjectileTrailClient {
 
     private static final class Trail {
         private final UUID uuid;
-        private final int color;
+        private final String gem;
         private final ParticleOptions particle;
         private final long waitUntil;
         private final ProjectileTrailHistory history = new ProjectileTrailHistory();
         private Vec3 lastPosition;
         private boolean moving;
 
-        private Trail(UUID uuid, int color, ParticleOptions particle, long waitUntil) {
+        private Trail(UUID uuid, String gem, ParticleOptions particle, long waitUntil) {
             this.uuid = uuid;
-            this.color = color;
+            this.gem = gem;
             this.particle = particle;
             this.waitUntil = waitUntil;
         }

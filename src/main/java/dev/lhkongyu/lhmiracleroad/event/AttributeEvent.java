@@ -17,6 +17,7 @@ public class AttributeEvent {
             //属性伤害
             event.add(type, LHMiracleRoadAttributes.MAGIC_ATTRIBUTE_DAMAGE);
             event.add(type, LHMiracleRoadAttributes.FLAME_ATTRIBUTE_DAMAGE);
+            event.add(type, LHMiracleRoadAttributes.BLACK_FLAME_ATTRIBUTE_DAMAGE);
             event.add(type, LHMiracleRoadAttributes.LIGHTNING_ATTRIBUTE_DAMAGE);
             event.add(type, LHMiracleRoadAttributes.DARK_ATTRIBUTE_DAMAGE);
             event.add(type, LHMiracleRoadAttributes.HOLY_ATTRIBUTE_DAMAGE);
@@ -27,6 +28,7 @@ public class AttributeEvent {
             event.add(type, LHMiracleRoadAttributes.ABNORMAL_FROST_BUILDUP);
             event.add(type, LHMiracleRoadAttributes.ABNORMAL_POISON_BUILDUP);
             event.add(type, LHMiracleRoadAttributes.ABNORMAL_BURN_BUILDUP);
+            event.add(type, LHMiracleRoadAttributes.ABNORMAL_SAKURA_SLASH_BUILDUP);
         }
     }
 }

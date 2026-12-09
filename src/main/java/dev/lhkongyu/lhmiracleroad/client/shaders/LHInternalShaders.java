@@ -9,6 +9,7 @@ public class LHInternalShaders {
     private static ShaderInstance renderTypeMagic;
 
     private static ShaderInstance renderTypeItemOutline;
+    private static ShaderInstance guiDustBorder;
 
     @Nullable
     public static ShaderInstance getRenderTypeMagic() {
@@ -26,6 +27,15 @@ public class LHInternalShaders {
 
     public static void setRenderTypeItemOutline(ShaderInstance instance) {
         renderTypeItemOutline = instance;
+    }
+
+    @Nullable
+    public static ShaderInstance getGuiDustBorder() {
+        return guiDustBorder;
+    }
+
+    public static void setGuiDustBorder(ShaderInstance instance) {
+        guiDustBorder = instance;
     }
 
 }

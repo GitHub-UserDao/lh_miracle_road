@@ -1,13 +1,16 @@
 package dev.lhkongyu.lhmiracleroad.items.gem;
 
+import dev.lhkongyu.lhmiracleroad.abnormal.AbnormalTool;
+import dev.lhkongyu.lhmiracleroad.abnormal.BlackFlameDamageSource;
+
 import com.google.common.collect.Multimap;
-import dev.lhkongyu.lhmiracleroad.attributes.AttributeInstanceAccess;
 import dev.lhkongyu.lhmiracleroad.attributes.LHMiracleRoadAttributes;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttribute;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttributeProvider;
 import dev.lhkongyu.lhmiracleroad.client.particle.common.PhotonParticleOption;
 import dev.lhkongyu.lhmiracleroad.client.particle.soul.SoulParticleOption;
 import dev.lhkongyu.lhmiracleroad.generator.SpellDamageTypes;
+import dev.lhkongyu.lhmiracleroad.items.dust.DustInfusion;
 import dev.lhkongyu.lhmiracleroad.registry.ItemsRegistry;
 import dev.lhkongyu.lhmiracleroad.registry.ParticleRegistry;
 import dev.lhkongyu.lhmiracleroad.tool.*;
@@ -24,7 +27,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -189,23 +191,24 @@ public class AttributeGem {
         };
     }
 
-    public static void getAttributeDamage(LivingEntity source, LivingEntity target){
-        getAttributeDamage(source,target,LHMiracleRoadAttributes.FLAME_ATTRIBUTE_DAMAGE, SpellDamageTypes.FLAME_MAGIC);
-        getAttributeDamage(source,target,LHMiracleRoadAttributes.LIGHTNING_ATTRIBUTE_DAMAGE, SpellDamageTypes.LIGHTNING_MAGIC);
-        getAttributeDamage(source,target,LHMiracleRoadAttributes.DARK_ATTRIBUTE_DAMAGE, SpellDamageTypes.DARK_MAGIC);
-        getAttributeDamage(source,target,LHMiracleRoadAttributes.HOLY_ATTRIBUTE_DAMAGE, SpellDamageTypes.HOLY_MAGIC);
-        getAttributeDamage(source,target,LHMiracleRoadAttributes.MAGIC_ATTRIBUTE_DAMAGE, SpellDamageTypes.MAGIC);
-        getAttributeDamage(source,target,LHMiracleRoadAttributes.SOUL_ATTRIBUTE_DAMAGE, SpellDamageTypes.SOUL_MAGIC);
+    public static void getAttributeDamage(LivingEntity source, LivingEntity target, DustInfusion.Type dust){
+        getAttributeDamage(source,target,LHMiracleRoadAttributes.FLAME_ATTRIBUTE_DAMAGE, SpellDamageTypes.FLAME_MAGIC, dust);
+        float blackFlame = (float) DustInfusion.attackAttribute(source, LHMiracleRoadAttributes.BLACK_FLAME_ATTRIBUTE_DAMAGE, dust);
+        if (blackFlame > 0.0F && Float.isFinite(blackFlame) && target.isAlive()
+                && target.hurt(new BlackFlameDamageSource(source), blackFlame)
+                && target.isAlive()) {
+            AbnormalTool.applyBlackFlame(target, source);
+        }
+        getAttributeDamage(source,target,LHMiracleRoadAttributes.LIGHTNING_ATTRIBUTE_DAMAGE, SpellDamageTypes.LIGHTNING_MAGIC, dust);
+        getAttributeDamage(source,target,LHMiracleRoadAttributes.DARK_ATTRIBUTE_DAMAGE, SpellDamageTypes.DARK_MAGIC, dust);
+        getAttributeDamage(source,target,LHMiracleRoadAttributes.HOLY_ATTRIBUTE_DAMAGE, SpellDamageTypes.HOLY_MAGIC, dust);
+        getAttributeDamage(source,target,LHMiracleRoadAttributes.MAGIC_ATTRIBUTE_DAMAGE, SpellDamageTypes.MAGIC, dust);
+        getAttributeDamage(source,target,LHMiracleRoadAttributes.SOUL_ATTRIBUTE_DAMAGE, SpellDamageTypes.SOUL_MAGIC, dust);
     }
 
-    private static void getAttributeDamage(LivingEntity source, LivingEntity target, Attribute attributeDamage,  ResourceKey<DamageType> resourceKey){
-        AttributeInstance attributeInstance = source.getAttribute(attributeDamage);
-
-        float attributeInstanceDamage = .0f;
-        var attribute = ((AttributeInstanceAccess) attributeInstance);
-        if (attribute != null) {
-            attributeInstanceDamage = (float) attribute.lh_miracle_road$computeIncreasedValueForInitial(0);
-        }
+    private static void getAttributeDamage(LivingEntity source, LivingEntity target, Attribute attributeDamage,
+                                           ResourceKey<DamageType> resourceKey, DustInfusion.Type dust){
+        float attributeInstanceDamage = (float) DustInfusion.attackAttribute(source, attributeDamage, dust);
 
         if (attributeInstanceDamage > 0) {
 //            hurtEvent.invulnerableTime = 0;
@@ -224,9 +227,9 @@ public class AttributeGem {
         }
     }
 
-    public static void attackParticleSpecialEffects(LivingEntity source, LivingEntity target){
+    public static void attackParticleSpecialEffects(LivingEntity source, LivingEntity target, DustInfusion.Type dust){
         ItemStack baseItemStack = source.getItemInHand(InteractionHand.MAIN_HAND);
-        String type = GemTool.getInfusion(baseItemStack);
+        String type = dust == null ? GemTool.getInfusion(baseItemStack) : dust.gem();
         if (!type.isEmpty()) {
             float width = target.getBbWidth();
             float height = target.getBbHeight();

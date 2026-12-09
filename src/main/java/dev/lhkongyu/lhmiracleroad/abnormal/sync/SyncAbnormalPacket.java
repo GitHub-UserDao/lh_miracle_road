@@ -1,122 +1,81 @@
 package dev.lhkongyu.lhmiracleroad.abnormal.sync;
 
+import dev.lhkongyu.lhmiracleroad.abnormal.AbnormalData;
 import dev.lhkongyu.lhmiracleroad.abnormal.AbnormalType;
 import dev.lhkongyu.lhmiracleroad.abnormal.capability.AbnormalProvider;
 import dev.lhkongyu.lhmiracleroad.abnormal.capability.IAbnormalCapability;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.network.NetworkEvent;
 
-import java.util.function.Supplier;
 import javax.annotation.Nullable;
+import java.util.function.Supplier;
 
 public class SyncAbnormalPacket {
-
+    private static final AbnormalType[] TYPES = AbnormalType.values();
     private final int entityId;
-
-    private final int bleedMaxBuildup;
-    private final int frostMaxBuildup;
-    private final int poisonMaxBuildup;
-    private final int burnMaxBuildup;
-
-    private final float bleed;
-    private final float frost;
-    private final float poison;
-    private final float burn;
+    private final BarState[] states;
     @Nullable
     private final AbnormalType triggeredType;
 
-    public SyncAbnormalPacket(
-            int entityId,
-            int bleedMaxBuildup,
-            int frostMaxBuildup,
-            int poisonMaxBuildup,
-            int burnMaxBuildup,
-            float bleed,
-            float frost,
-            float poison,
-            float burn,
-            @Nullable AbnormalType triggeredType
-    ) {
+    public SyncAbnormalPacket(int entityId, IAbnormalCapability capability, @Nullable AbnormalType triggeredType) {
         this.entityId = entityId;
-        this.bleedMaxBuildup = bleedMaxBuildup;
-        this.frostMaxBuildup = frostMaxBuildup;
-        this.poisonMaxBuildup = poisonMaxBuildup;
-        this.burnMaxBuildup = burnMaxBuildup;
-        this.bleed = bleed;
-        this.frost = frost;
-        this.poison = poison;
-        this.burn = burn;
+        this.states = new BarState[TYPES.length];
+        for (AbnormalType type : TYPES) {
+            AbnormalData data = capability.get(type);
+            states[type.ordinal()] = new BarState(data.maxBuildup, data.buildup, data.activeUntilTick);
+        }
         this.triggeredType = triggeredType;
     }
 
-    public static void encode(
-            SyncAbnormalPacket packet,
-            FriendlyByteBuf buf
-    ) {
-        buf.writeInt(packet.entityId);
-
-        buf.writeInt(packet.bleedMaxBuildup);
-        buf.writeInt(packet.frostMaxBuildup);
-        buf.writeInt(packet.poisonMaxBuildup);
-        buf.writeInt(packet.burnMaxBuildup);
-
-        buf.writeFloat(packet.bleed);
-        buf.writeFloat(packet.frost);
-        buf.writeFloat(packet.poison);
-        buf.writeFloat(packet.burn);
-        buf.writeBoolean(packet.triggeredType != null);
-        if (packet.triggeredType != null) buf.writeEnum(packet.triggeredType);
+    private SyncAbnormalPacket(int entityId, BarState[] states, @Nullable AbnormalType triggeredType) {
+        this.entityId = entityId;
+        this.states = states;
+        this.triggeredType = triggeredType;
     }
 
-    public static SyncAbnormalPacket decode(
-            FriendlyByteBuf buf
-    ) {
-        return new SyncAbnormalPacket(
-                buf.readInt(),
-                buf.readInt(),
-                buf.readInt(),
-                buf.readInt(),
-                buf.readInt(),
-                buf.readFloat(),
-                buf.readFloat(),
-                buf.readFloat(),
-                buf.readFloat(),
-                buf.readBoolean() ? buf.readEnum(AbnormalType.class) : null
-        );
+    public static void encode(SyncAbnormalPacket packet, FriendlyByteBuf buffer) {
+        buffer.writeInt(packet.entityId);
+        for (BarState state : packet.states) {
+            buffer.writeVarInt(state.maxBuildup());
+            buffer.writeFloat(state.buildup());
+            buffer.writeVarLong(state.activeUntilTick());
+        }
+        buffer.writeBoolean(packet.triggeredType != null);
+        if (packet.triggeredType != null) buffer.writeEnum(packet.triggeredType);
+    }
+
+    public static SyncAbnormalPacket decode(FriendlyByteBuf buffer) {
+        int entityId = buffer.readInt();
+        BarState[] states = new BarState[TYPES.length];
+        for (int i = 0; i < states.length; i++) {
+            states[i] = new BarState(buffer.readVarInt(), buffer.readFloat(), buffer.readVarLong());
+        }
+        return new SyncAbnormalPacket(entityId, states, buffer.readBoolean() ? buffer.readEnum(AbnormalType.class) : null);
     }
 
     public static void handle(SyncAbnormalPacket packet, Supplier<NetworkEvent.Context> supplier) {
-
         NetworkEvent.Context context = supplier.get();
-
         context.enqueueWork(() -> {
             Minecraft mc = Minecraft.getInstance();
-
-            if (mc.level == null) return;
-
-            Entity entity = mc.level.getEntity(packet.entityId);
-
-            if (!(entity instanceof LivingEntity living)) return;
-
+            if (mc.level == null || !(mc.level.getEntity(packet.entityId) instanceof LivingEntity living)) return;
             living.getCapability(AbnormalProvider.CAPABILITY).ifPresent(cap -> packet.applyTo(cap, Util.getMillis()));
         });
-
         context.setPacketHandled(true);
     }
 
-    private void applyTo(IAbnormalCapability cap, long now) {
-        cap.get(AbnormalType.BLEED).maxBuildup = bleedMaxBuildup;
-        cap.get(AbnormalType.BLEED).buildup = bleed;
-        cap.get(AbnormalType.FROST).maxBuildup = frostMaxBuildup;
-        cap.get(AbnormalType.FROST).buildup = frost;
-        cap.get(AbnormalType.POISON).maxBuildup = poisonMaxBuildup;
-        cap.get(AbnormalType.POISON).buildup = poison;
-        cap.get(AbnormalType.BURN).maxBuildup = burnMaxBuildup;
-        cap.get(AbnormalType.BURN).buildup = burn;
-        if (triggeredType != null) cap.get(triggeredType).lastTriggerMillis = now;
+    private void applyTo(IAbnormalCapability capability, long now) {
+        for (AbnormalType type : TYPES) {
+            AbnormalData data = capability.get(type);
+            BarState state = states[type.ordinal()];
+            data.maxBuildup = state.maxBuildup();
+            data.buildup = state.buildup();
+            data.activeUntilTick = state.activeUntilTick();
+        }
+        if (triggeredType != null) capability.get(triggeredType).lastTriggerMillis = now;
     }
+
+    private record BarState(int maxBuildup, float buildup, long activeUntilTick) {}
 }

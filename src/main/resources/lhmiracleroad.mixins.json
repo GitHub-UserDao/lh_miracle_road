@@ -17,9 +17,12 @@
   ],
   "client": [
     "AbstractArrowTrailAccessor",
+    "DustCoatingHeldItemMixin",
+    "GuiDustBorderMixin",
     "ItemDurabilityBarMixin",
     "ItemOutlineRendererMixin",
     "ItemTintBuffersMixin",
+    "PlayerDustCoatingPoseMixin",
     "TridentOutlineRendererMixin"
   ],
   "injectors": {

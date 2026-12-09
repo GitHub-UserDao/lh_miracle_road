@@ -6,7 +6,9 @@ import dev.lhkongyu.lhmiracleroad.client.particle.bleed.BleedGroundParticle;
 import dev.lhkongyu.lhmiracleroad.client.particle.bleed.BleedParticle;
 import dev.lhkongyu.lhmiracleroad.client.particle.common.BlastWaveParticle;
 import dev.lhkongyu.lhmiracleroad.client.particle.common.ElementParticle;
+import dev.lhkongyu.lhmiracleroad.client.particle.common.GradientParticle;
 import dev.lhkongyu.lhmiracleroad.client.particle.common.PhotonParticle;
+import dev.lhkongyu.lhmiracleroad.client.particle.common.SlashParticle;
 import dev.lhkongyu.lhmiracleroad.client.particle.dark.DarkParticle;
 import dev.lhkongyu.lhmiracleroad.client.particle.fire.ColdFireParticle;
 import dev.lhkongyu.lhmiracleroad.client.particle.fire.FireBottomParticle;
@@ -46,6 +48,7 @@ public class RegistryEvent {
         event.registerSpriteSet(ParticleRegistry.FIRE_PARTICLE.get(), FireParticle.Provider::new);
         event.registerSpriteSet(ParticleRegistry.COLD_FIRE_PARTICLE.get(), ColdFireParticle.Provider::new);
         event.registerSpriteSet(ParticleRegistry.FIRE_BOTTOM_PARTICLE.get(), FireBottomParticle.Provider::new);
+        event.registerSpriteSet(ParticleRegistry.BLOCK_FIRE.get(), FireParticle.Provider::new);
         event.registerSpriteSet(ParticleRegistry.BLEED.get(), BleedParticle.Provider::new);
         event.registerSpriteSet(ParticleRegistry.BLEED_GROUND.get(), BleedGroundParticle.Provider::new);
         event.registerSpriteSet(ParticleRegistry.PHOTON.get(), PhotonParticle.Provider::new);
@@ -55,6 +58,10 @@ public class RegistryEvent {
         event.registerSpriteSet(ParticleRegistry.SNOW_FLAKE.get(), SnowFlakeParticle.Provider::new);
         event.registerSpriteSet(ParticleRegistry.BLAST_WAVE.get(), BlastWaveParticle.Provider::new);
         event.registerSpriteSet(ParticleRegistry.ELEMENT.get(), ElementParticle.Provider::new);
+        event.registerSpriteSet(ParticleRegistry.CRITICAL_HIT.get(), sprites -> new GradientParticle.Provider(sprites, 8));
+        event.registerSpriteSet(ParticleRegistry.SLASH.get(), sprites -> new SlashParticle.Provider(sprites, 4));
+        event.registerSpriteSet(ParticleRegistry.DIAGONAL_SLASH.get(), sprites -> new SlashParticle.Provider(sprites, 8));
+        event.registerSpriteSet(ParticleRegistry.SAKURA_SLASH.get(), sprites -> new SlashParticle.Provider(sprites, 4, true));
     }
 
     /**
