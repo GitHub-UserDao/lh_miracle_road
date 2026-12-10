@@ -14,7 +14,6 @@ import dev.lhkongyu.lhmiracleroad.tool.NameTool;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -66,7 +65,6 @@ public final class ProjectileTrailClient {
         ticks++;
 
         int particleBudget = MAX_PARTICLES_PER_TICK;
-        long now = Util.getMillis();
         Vec3 camera = minecraft.gameRenderer.getMainCamera().getPosition();
         for (var iterator = TRAILS.entrySet().iterator(); iterator.hasNext();) {
             var entry = iterator.next();
@@ -96,9 +94,7 @@ public final class ProjectileTrailClient {
                 trail.history.record(position, ticks);
                 double particleStart = particleStartFraction(projectile.tickCount);
                 if (particleStart >= 0.0 && particleBudget > 0 && position.distanceToSqr(camera) <= RENDER_RANGE_SQUARED) {
-                    ParticleOptions particle = NameTool.BLACK_FLAME.equals(trail.gem)
-                            ? photonTrail(GemVisualRegistry.getRenderColor(trail.gem, now)) : trail.particle;
-                    particleBudget -= emitParticles(level, particle, previous, position, particleStart,
+                    particleBudget -= emitParticles(level, trail.particle, previous, position, particleStart,
                             Math.min(particleBudget, 3));
                 }
             }
@@ -112,7 +108,6 @@ public final class ProjectileTrailClient {
                 || trackedLevel == null || Minecraft.getInstance().level != trackedLevel) return;
         Vec3 camera = event.getCamera().getPosition();
         double renderTime = ticks - 1 + event.getPartialTick();
-        long now = Util.getMillis();
         VertexConsumer sink = null;
         for (var entry : TRAILS.entrySet()) {
             Trail trail = entry.getValue();
@@ -128,7 +123,7 @@ public final class ProjectileTrailClient {
                 if (buffers == null) buffers = MultiBufferSource.immediate(new BufferBuilder(4096));
                 sink = buffers.getBuffer(ProjectileTrailRenderType.getRenderType());
             }
-            int color = GemVisualRegistry.getRenderColor(trail.gem, now);
+            int color = GemVisualRegistry.getColor(trail.gem);
             ProjectileTrailRibbon.draw(sink, event.getPoseStack().last().pose(), path, camera, color);
         }
         if (sink != null) buffers.endBatch(ProjectileTrailRenderType.getRenderType());
@@ -173,6 +168,8 @@ public final class ProjectileTrailClient {
     private static ParticleOptions particleFor(String gem) {
         return switch (gem) {
             case NameTool.FLAME -> (SimpleParticleType) ParticleRegistry.FIRE_PARTICLE.get();
+            case NameTool.BLACK_FLAME -> ParticleRegistry.BLOCK_FIRE.get();
+            case NameTool.SAKURA -> ParticleTypes.CHERRY_LEAVES;
             case NameTool.LIGHTNING -> (SimpleParticleType) ParticleRegistry.LIGHTNING.get();
             case NameTool.DARK -> (SimpleParticleType) ParticleRegistry.DARK.get();
             case NameTool.BLOOD -> (SimpleParticleType) ParticleRegistry.BLEED.get();

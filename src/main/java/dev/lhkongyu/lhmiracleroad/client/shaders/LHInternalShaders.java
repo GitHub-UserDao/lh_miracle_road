@@ -10,6 +10,10 @@ public class LHInternalShaders {
 
     private static ShaderInstance renderTypeItemOutline;
     private static ShaderInstance guiDustBorder;
+    private static ShaderInstance powder;
+    private static ShaderInstance powderMask;
+    private static ShaderInstance powderDistance;
+    private static ShaderInstance powderRim;
 
     @Nullable
     public static ShaderInstance getRenderTypeMagic() {
@@ -38,4 +42,39 @@ public class LHInternalShaders {
         guiDustBorder = instance;
     }
 
+    @Nullable
+    public static ShaderInstance getPowder() {
+        return powder;
+    }
+
+    public static void setPowder(ShaderInstance instance) {
+        powder = instance;
+    }
+
+    @Nullable
+    public static ShaderInstance getPowderMask() {
+        return powderMask;
+    }
+
+    public static void setPowderMask(ShaderInstance instance) {
+        powderMask = instance;
+    }
+
+    @Nullable
+    public static ShaderInstance getPowderDistance() {
+        return powderDistance;
+    }
+
+    public static void setPowderDistance(ShaderInstance instance) {
+        powderDistance = instance;
+    }
+
+    @Nullable
+    public static ShaderInstance getPowderRim() {
+        return powderRim;
+    }
+
+    public static void setPowderRim(ShaderInstance instance) {
+        powderRim = instance;
+    }
 }

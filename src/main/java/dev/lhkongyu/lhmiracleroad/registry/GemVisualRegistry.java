@@ -5,10 +5,8 @@ import dev.lhkongyu.lhmiracleroad.compat.IronsSpellbooksCompat;
 import dev.lhkongyu.lhmiracleroad.generator.SpellDamageTypeTagGenerator;
 import dev.lhkongyu.lhmiracleroad.generator.SpellDamageTypes;
 import dev.lhkongyu.lhmiracleroad.tool.NameTool;
-import net.minecraft.Util;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 
@@ -16,7 +14,6 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class GemVisualRegistry {
-    private static final long BLACK_FLAME_CYCLE_MILLIS = 2400;
     public static final Map<String, Integer> EXTRA_COLORS = new ConcurrentHashMap<>();
     private static final Map<String, ParticleOptions> EXTRA_TRAIL_PARTICLES = new ConcurrentHashMap<>();
 
@@ -42,7 +39,7 @@ public final class GemVisualRegistry {
         if (gem == null) return 0;
         return switch (gem) {
             case NameTool.FLAME -> rgb(0xFF5D1D);
-            case NameTool.BLACK_FLAME -> rgb(0x888888);
+            case NameTool.BLACK_FLAME -> rgb(0x303030);
             case NameTool.SAKURA -> rgb(0xFF9FC7);
             case NameTool.LIGHTNING -> rgb(0xFF8A1D);
             case NameTool.DARK -> rgb(0xB000FF);
@@ -57,13 +54,10 @@ public final class GemVisualRegistry {
         };
     }
 
+    /** @deprecated Use {@link #getColor(String)} for an infusion's display tint. */
+    @Deprecated
     public static int getRenderColor(String gem, long millis) {
-        if (!NameTool.BLACK_FLAME.equals(gem)) return getColor(gem);
-
-        float phase = (float) Math.floorMod(millis, BLACK_FLAME_CYCLE_MILLIS) / BLACK_FLAME_CYCLE_MILLIS;
-        float light = 0.5F - 0.5F * Mth.cos(phase * Mth.TWO_PI);
-        int gray = Math.round(Mth.lerp(light, 18.0F, 136.0F));
-        return rgb(gray << 16 | gray << 8 | gray);
+        return getColor(gem);
     }
 
     public static ParticleOptions getTrailParticle(String gem, ParticleOptions fallback) {
@@ -71,7 +65,7 @@ public final class GemVisualRegistry {
     }
 
     public static int getMagicDamageColor(DamageSource source) {
-        if (source instanceof BlackFlameDamageSource) return getRenderColor(NameTool.BLACK_FLAME, Util.getMillis());
+        if (source instanceof BlackFlameDamageSource) return getColor(NameTool.BLACK_FLAME);
         if (source.is(SpellDamageTypes.FLAME_MAGIC) || source.is(SpellDamageTypeTagGenerator.FLAME_MAGIC)) {
             return getColor(NameTool.FLAME);
         }

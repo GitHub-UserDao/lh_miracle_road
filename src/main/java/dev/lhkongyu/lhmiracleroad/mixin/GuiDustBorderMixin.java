@@ -9,7 +9,6 @@ import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
 import dev.lhkongyu.lhmiracleroad.client.shaders.LHInternalShaders;
 import dev.lhkongyu.lhmiracleroad.items.dust.DustInfusion;
 import dev.lhkongyu.lhmiracleroad.registry.GemVisualRegistry;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -39,7 +38,7 @@ public abstract class GuiDustBorderMixin {
         long gameTime = minecraft.level.getGameTime();
         DustInfusion.Coating dust = DustInfusion.getActive(stack, gameTime);
         if (dust == null) return;
-        int color = GemVisualRegistry.getRenderColor(dust.type().gem(), Util.getMillis());
+        int color = GemVisualRegistry.getColor(dust.type().gem());
         if (color == 0) return;
 
         float fraction = dust.remainingFraction(gameTime, minecraft.getFrameTime());

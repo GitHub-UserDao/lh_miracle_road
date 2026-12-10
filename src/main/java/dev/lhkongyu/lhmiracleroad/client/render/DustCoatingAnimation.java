@@ -7,7 +7,6 @@ import dev.lhkongyu.lhmiracleroad.client.particle.common.PhotonParticle;
 import dev.lhkongyu.lhmiracleroad.client.particle.common.PhotonParticleOption;
 import dev.lhkongyu.lhmiracleroad.packet.DustCoatingAnimationMessage;
 import dev.lhkongyu.lhmiracleroad.registry.GemVisualRegistry;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -221,7 +220,7 @@ public final class DustCoatingAnimation {
             }
             int tick = player.tickCount - animation.startTick();
             if (tick >= RAISE_TICKS && tick < RAISE_TICKS + SWEEP_TICKS && (tick - RAISE_TICKS) % 2 == 0) {
-                emitDust(minecraft, player, frame, GemVisualRegistry.getRenderColor(animation.gem(), Util.getMillis()));
+                emitDust(minecraft, player, frame, GemVisualRegistry.getColor(animation.gem()));
             }
         }
     }

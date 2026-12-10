@@ -5,6 +5,7 @@ import dev.lhkongyu.lhmiracleroad.client.shaders.LHInternalShaders;
 import dev.lhkongyu.lhmiracleroad.renderType.ItemOutlineColor;
 import dev.lhkongyu.lhmiracleroad.renderType.ItemOutlineRenderType;
 import dev.lhkongyu.lhmiracleroad.renderType.ItemOutlineVertexConsumer;
+import dev.lhkongyu.lhmiracleroad.renderType.PowderOutline;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.TridentModel;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
@@ -17,6 +18,7 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -33,13 +35,28 @@ public abstract class TridentOutlineRendererMixin {
     private void lh_miracle_road$renderTridentOutline(ItemStack stack, ItemDisplayContext context, PoseStack poses,
                                                      MultiBufferSource buffers, int light, int overlay, CallbackInfo ci) {
         if (!stack.is(Items.TRIDENT) || LHInternalShaders.getRenderTypeItemOutline() == null) return;
-        int[] colors = ItemOutlineColor.getColors(stack, Minecraft.getInstance().level);
+        var level = Minecraft.getInstance().level;
+        int[] colors = ItemOutlineColor.getColors(stack, level);
         if (!ItemOutlineColor.hasOutline(colors)) return;
 
         Matrix4f modelToView = poses.last().pose();
         if (Math.abs(modelToView.determinant3x3()) < 1.0E-8F) return;
         Matrix4f viewToModel = new Matrix4f(modelToView).invert();
-        Vector3f scale = modelToView.getScale(new Vector3f());
+        if (PowderOutline.isActive(stack, level)) {
+            PowderOutline.render(modelToView, buffers, true,
+                    colors[0], vertices -> tridentModel.renderToBuffer(poses, vertices, LightTexture.FULL_BRIGHT,
+                            overlay, 1, 1, 1, 1));
+        }
+        lh_miracle_road$renderGemOutline(poses, buffers, overlay, colors, viewToModel);
+        var tint = ItemOutlineVertexConsumer.forModel(buffers.getBuffer(ItemOutlineRenderType.getTridentTint()),
+                colors[0], viewToModel, 0.0F, 0.0F);
+        tridentModel.renderToBuffer(poses, tint, LightTexture.FULL_BRIGHT, overlay, 1, 1, 1, 1);
+    }
+
+    @Unique
+    private void lh_miracle_road$renderGemOutline(PoseStack poses, MultiBufferSource buffers, int overlay,
+                                                 int[] colors, Matrix4f viewToModel) {
+        Vector3f scale = poses.last().pose().getScale(new Vector3f());
         float thickness = (0.2F / 16.0F) * Math.max(scale.x, Math.max(scale.y, scale.z));
 
         var outline = buffers.getBuffer(ItemOutlineRenderType.getTridentOutline());
@@ -52,8 +69,5 @@ public abstract class TridentOutlineRendererMixin {
                 tridentModel.renderToBuffer(poses, vertices, LightTexture.FULL_BRIGHT, overlay, 1, 1, 1, 1);
             }
         }
-        var tint = ItemOutlineVertexConsumer.forModel(buffers.getBuffer(ItemOutlineRenderType.getTridentTint()),
-                colors[0], viewToModel, 0.0F, 0.0F);
-        tridentModel.renderToBuffer(poses, tint, LightTexture.FULL_BRIGHT, overlay, 1, 1, 1, 1);
     }
 }

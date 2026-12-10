@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "lhmiracleroad:ice_gem" }
+  ],
+  "result": {
+    "item": "lhmiracleroad:ice_dust",
+    "count": 9
+  }
+}

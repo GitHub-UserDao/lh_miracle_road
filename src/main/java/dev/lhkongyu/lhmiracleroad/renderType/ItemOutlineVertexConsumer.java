@@ -8,6 +8,8 @@ import net.minecraftforge.client.model.pipeline.VertexConsumerWrapper;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
+import javax.annotation.Nullable;
+
 public final class ItemOutlineVertexConsumer extends VertexConsumerWrapper {
     private final int red;
     private final int green;
@@ -19,6 +21,8 @@ public final class ItemOutlineVertexConsumer extends VertexConsumerWrapper {
     private final float offsetY;
     private final int outlineOffsetX;
     private final int outlineOffsetY;
+    private final PowderOutline.Projection powderProjection;
+    private final Vector3f viewPosition;
 
     public ItemOutlineVertexConsumer(VertexConsumer delegate, int argb) {
         this(delegate, argb, null, 0.0F, 0.0F);
@@ -34,8 +38,20 @@ public final class ItemOutlineVertexConsumer extends VertexConsumerWrapper {
         return new ItemOutlineVertexConsumer(delegate, argb, viewToModel, offsetX, offsetY);
     }
 
+    static ItemOutlineVertexConsumer forPowder(VertexConsumer delegate, int argb,
+                                               PowderOutline.Projection projection,
+                                               float offsetX, float offsetY, float radius) {
+        return new ItemOutlineVertexConsumer(delegate, argb, null, projection, offsetX, offsetY, radius, 0.0F);
+    }
+
     private ItemOutlineVertexConsumer(VertexConsumer delegate, int argb,
                                       Matrix4f viewToModel, float offsetX, float offsetY) {
+        this(delegate, argb, viewToModel, null, offsetX, offsetY, offsetX, offsetY);
+    }
+
+    private ItemOutlineVertexConsumer(VertexConsumer delegate, int argb, @Nullable Matrix4f viewToModel,
+                                      @Nullable PowderOutline.Projection powderProjection,
+                                      float offsetX, float offsetY, float sampleX, float sampleY) {
         super(delegate);
         this.alpha = argb >>> 24 & 255;
         this.red = argb >>> 16 & 255;
@@ -43,16 +59,22 @@ public final class ItemOutlineVertexConsumer extends VertexConsumerWrapper {
         this.blue = argb & 255;
         this.viewToModel = viewToModel;
         this.modelPosition = viewToModel == null ? null : new Vector3f();
+        this.powderProjection = powderProjection;
+        this.viewPosition = powderProjection == null ? null : new Vector3f();
         this.offsetX = offsetX;
         this.offsetY = offsetY;
-        // This render type does not use a lightmap. UV2 carries the outline's XY offset instead.
-        this.outlineOffsetX = pack(offsetX);
-        this.outlineOffsetY = pack(offsetY);
+        // UV2 is free to carry outline data because these render types do not use a lightmap.
+        this.outlineOffsetX = pack(sampleX);
+        this.outlineOffsetY = pack(sampleY);
     }
 
     @Override
     public void vertex(float x, float y, float z, float red, float green, float blue, float alpha,
                        float u, float v, int overlay, int light, float normalX, float normalY, float normalZ) {
+        if (powderProjection != null) {
+            writePowderVertex(x, y, z, u, v);
+            return;
+        }
         if (viewToModel == null) {
             parent.vertex(x, y, z, red, green, blue, alpha, u, v, overlay, light, normalX, normalY, normalZ);
             return;
@@ -79,14 +101,32 @@ public final class ItemOutlineVertexConsumer extends VertexConsumerWrapper {
             float x = Float.intBitsToFloat(data[i]);
             float y = Float.intBitsToFloat(data[i + 1]);
             float z = Float.intBitsToFloat(data[i + 2]);
+            float u = Float.intBitsToFloat(data[i + 4]);
+            float v = Float.intBitsToFloat(data[i + 5]);
+            if (powderProjection != null) {
+                pose.pose().transformPosition(x, y, z, viewPosition);
+                writePowderVertex(viewPosition.x, viewPosition.y, viewPosition.z, u, v);
+                continue;
+            }
             parent.vertex(pose.pose(), x, y, z)
                     .color(this.red, this.green, this.blue, this.alpha)
-                    .uv(Float.intBitsToFloat(data[i + 4]), Float.intBitsToFloat(data[i + 5]))
+                    .uv(u, v)
                     .overlayCoords(pack(x + z * 0.17F), pack(y + z * 0.10F))
                     .uv2(outlineOffsetX, outlineOffsetY)
                     .normal(0.0F, 0.0F, 1.0F)
                     .endVertex();
         }
+    }
+
+    private void writePowderVertex(float x, float y, float z, float u, float v) {
+        float outlineX = x + offsetX;
+        float outlineY = y + offsetY;
+        // At overlapping edges, sample the same strip column at the same rendered position.
+        parent.vertex(outlineX, outlineY, z)
+                .color(red, green, blue, alpha).uv(u, v)
+                .overlayCoords(pack((outlineX - powderProjection.x()) * powderProjection.inverseScale()),
+                        pack((outlineY - powderProjection.y()) * powderProjection.inverseScale()))
+                .uv2(outlineOffsetX, outlineOffsetY).normal(0.0F, 0.0F, 1.0F).endVertex();
     }
 
     private static int pack(float value) {

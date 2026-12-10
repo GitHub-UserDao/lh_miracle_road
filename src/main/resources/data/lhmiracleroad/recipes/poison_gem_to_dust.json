@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "lhmiracleroad:poison_gem" }
+  ],
+  "result": {
+    "item": "lhmiracleroad:poison_dust",
+    "count": 9
+  }
+}

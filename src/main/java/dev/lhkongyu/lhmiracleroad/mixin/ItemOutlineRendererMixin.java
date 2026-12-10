@@ -6,6 +6,7 @@ import dev.lhkongyu.lhmiracleroad.client.shaders.LHInternalShaders;
 import dev.lhkongyu.lhmiracleroad.renderType.ItemOutlineColor;
 import dev.lhkongyu.lhmiracleroad.renderType.ItemOutlineRenderType;
 import dev.lhkongyu.lhmiracleroad.renderType.ItemOutlineVertexConsumer;
+import dev.lhkongyu.lhmiracleroad.renderType.PowderOutline;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -56,8 +57,10 @@ public abstract class ItemOutlineRendererMixin {
                                                PoseStack poseStack, MultiBufferSource buffers, int packedLight,
                                                int packedOverlay, BakedModel model, CallbackInfo ci) {
         if (LHInternalShaders.getRenderTypeItemOutline() == null) return;
-        int[] outlineColors = ItemOutlineColor.getColors(stack, Minecraft.getInstance().level);
+        var level = Minecraft.getInstance().level;
+        int[] outlineColors = ItemOutlineColor.getColors(stack, level);
         if (!ItemOutlineColor.hasOutline(outlineColors)) return;
+        boolean powder = PowderOutline.isActive(stack, level);
 
         boolean directBuffer = true;
         if (context != ItemDisplayContext.GUI && !context.firstPerson() && stack.getItem() instanceof BlockItem blockItem) {
@@ -65,28 +68,43 @@ public abstract class ItemOutlineRendererMixin {
             directBuffer = !(block instanceof HalfTransparentBlock || block instanceof StainedGlassPaneBlock);
         }
 
-        Vector3f viewOffset = new Vector3f();
-        for (BakedModel pass : model.getRenderPasses(stack, directBuffer)) {
-            if (pass.getRenderTypes(stack, directBuffer).isEmpty()) continue;
-            VertexConsumer outlineVertices = buffers.getBuffer(ItemOutlineRenderType.getRenderType());
-            for (int i = 0; i < LH_MIRACLE_ROAD_OUTLINE_OFFSETS.length; i++) {
-                float[] offset = LH_MIRACLE_ROAD_OUTLINE_OFFSETS[i];
-                int outlineColor = outlineColors[i % outlineColors.length];
-                poseStack.last().pose().transformDirection(offset[0], offset[1], offset[2], viewOffset);
-                VertexConsumer outlineBuffer = ItemOutlineVertexConsumer.forOutline(outlineVertices, outlineColor,
-                        viewOffset.x, viewOffset.y);
-                poseStack.pushPose();
-                try {
-                    poseStack.translate(offset[0], offset[1], offset[2]);
-                    poseStack.scale(LH_MIRACLE_ROAD_OUTLINE_SCALE, LH_MIRACLE_ROAD_OUTLINE_SCALE, LH_MIRACLE_ROAD_OUTLINE_SCALE);
-                    this.renderModelLists(pass, stack, LightTexture.FULL_BRIGHT, packedOverlay, poseStack, outlineBuffer);
-                } finally {
-                    poseStack.popPose();
+        boolean direct = directBuffer;
+        var visiblePasses = model.getRenderPasses(stack, direct).stream()
+                .filter(pass -> !pass.getRenderTypes(stack, direct).isEmpty()).toList();
+        if (powder && !visiblePasses.isEmpty()) {
+            PowderOutline.render(poseStack.last().pose(), buffers, false, outlineColors[0], vertices -> {
+                for (BakedModel pass : visiblePasses) {
+                    this.renderModelLists(pass, stack, LightTexture.FULL_BRIGHT, packedOverlay, poseStack, vertices);
                 }
-            }
+            });
+        }
+
+        for (BakedModel pass : visiblePasses) {
+            lh_miracle_road$renderGemOutline(pass, stack, poseStack, buffers, packedOverlay, outlineColors);
             VertexConsumer tint = buffers.getBuffer(ItemOutlineRenderType.getTintRenderType());
             this.renderModelLists(pass, stack, LightTexture.FULL_BRIGHT, packedOverlay, poseStack,
                     new ItemOutlineVertexConsumer(tint, outlineColors[0]));
+        }
+    }
+
+    @Unique
+    private void lh_miracle_road$renderGemOutline(BakedModel model, ItemStack stack, PoseStack poses,
+                                                MultiBufferSource buffers, int overlay, int[] colors) {
+        Vector3f viewOffset = new Vector3f();
+        VertexConsumer outlineVertices = buffers.getBuffer(ItemOutlineRenderType.getRenderType());
+        for (int i = 0; i < LH_MIRACLE_ROAD_OUTLINE_OFFSETS.length; i++) {
+            float[] offset = LH_MIRACLE_ROAD_OUTLINE_OFFSETS[i];
+            poses.last().pose().transformDirection(offset[0], offset[1], offset[2], viewOffset);
+            VertexConsumer outlineBuffer = ItemOutlineVertexConsumer.forOutline(outlineVertices,
+                    colors[i % colors.length], viewOffset.x, viewOffset.y);
+            poses.pushPose();
+            try {
+                poses.translate(offset[0], offset[1], offset[2]);
+                poses.scale(LH_MIRACLE_ROAD_OUTLINE_SCALE, LH_MIRACLE_ROAD_OUTLINE_SCALE, LH_MIRACLE_ROAD_OUTLINE_SCALE);
+                this.renderModelLists(model, stack, LightTexture.FULL_BRIGHT, overlay, poses, outlineBuffer);
+            } finally {
+                poses.popPose();
+            }
         }
     }
 }

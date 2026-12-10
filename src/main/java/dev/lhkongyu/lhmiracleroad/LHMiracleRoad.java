@@ -72,6 +72,14 @@ public class LHMiracleRoad
             e.registerShader(new ShaderInstance(e.getResourceProvider(), new ResourceLocation(MODID, "rendertype_item_outline"), DefaultVertexFormat.NEW_ENTITY), LHInternalShaders::setRenderTypeItemOutline);
             e.registerShader(new ShaderInstance(e.getResourceProvider(), new ResourceLocation(MODID, "gui_dust_border"),
                     DefaultVertexFormat.POSITION_COLOR_TEX), LHInternalShaders::setGuiDustBorder);
+            e.registerShader(new ShaderInstance(e.getResourceProvider(), new ResourceLocation(MODID, "rendertype_powder"),
+                    DefaultVertexFormat.NEW_ENTITY), LHInternalShaders::setPowder);
+            e.registerShader(new ShaderInstance(e.getResourceProvider(), new ResourceLocation(MODID, "powder_rim_mask"),
+                    DefaultVertexFormat.POSITION_TEX), LHInternalShaders::setPowderMask);
+            e.registerShader(new ShaderInstance(e.getResourceProvider(), new ResourceLocation(MODID, "powder_rim_distance"),
+                    DefaultVertexFormat.POSITION), LHInternalShaders::setPowderDistance);
+            e.registerShader(new ShaderInstance(e.getResourceProvider(), new ResourceLocation(MODID, "powder_rim"),
+                    DefaultVertexFormat.POSITION), LHInternalShaders::setPowderRim);
         } catch (IOException exception) {
             exception.printStackTrace();
         }

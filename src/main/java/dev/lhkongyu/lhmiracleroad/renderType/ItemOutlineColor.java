@@ -2,7 +2,6 @@ package dev.lhkongyu.lhmiracleroad.renderType;
 
 import dev.lhkongyu.lhmiracleroad.registry.GemVisualRegistry;
 import dev.lhkongyu.lhmiracleroad.tool.GemTool;
-import net.minecraft.Util;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
@@ -15,7 +14,7 @@ public final class ItemOutlineColor {
 
     public static int[] getColors(ItemStack stack, @Nullable Level level) {
         String infusion = level == null ? GemTool.getInfusion(stack) : GemTool.getVisualInfusion(stack, level.getGameTime());
-        int color = GemVisualRegistry.getRenderColor(infusion, Util.getMillis());
+        int color = GemVisualRegistry.getColor(infusion);
         return color == 0 ? new int[0] : new int[]{color};
     }
 
