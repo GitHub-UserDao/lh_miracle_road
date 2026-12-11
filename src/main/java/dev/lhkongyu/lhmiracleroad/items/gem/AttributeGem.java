@@ -9,6 +9,7 @@ import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttribute;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttributeProvider;
 import dev.lhkongyu.lhmiracleroad.client.particle.common.PhotonParticleOption;
 import dev.lhkongyu.lhmiracleroad.client.particle.soul.SoulParticleOption;
+import dev.lhkongyu.lhmiracleroad.config.LHMiracleRoadConfig;
 import dev.lhkongyu.lhmiracleroad.generator.SpellDamageTypes;
 import dev.lhkongyu.lhmiracleroad.items.dust.DustInfusion;
 import dev.lhkongyu.lhmiracleroad.registry.ItemsRegistry;
@@ -191,7 +192,7 @@ public class AttributeGem {
         };
     }
 
-    public static void getAttributeDamage(LivingEntity source, LivingEntity target, DustInfusion.Type dust){
+    public static void getAttributeDamage(LivingEntity source, LivingEntity target, DustInfusion.Coating dust){
         getAttributeDamage(source,target,LHMiracleRoadAttributes.FLAME_ATTRIBUTE_DAMAGE, SpellDamageTypes.FLAME_MAGIC, dust);
         float blackFlame = (float) DustInfusion.attackAttribute(source, LHMiracleRoadAttributes.BLACK_FLAME_ATTRIBUTE_DAMAGE, dust);
         if (blackFlame > 0.0F && Float.isFinite(blackFlame) && target.isAlive()
@@ -207,7 +208,7 @@ public class AttributeGem {
     }
 
     private static void getAttributeDamage(LivingEntity source, LivingEntity target, Attribute attributeDamage,
-                                           ResourceKey<DamageType> resourceKey, DustInfusion.Type dust){
+                                           ResourceKey<DamageType> resourceKey, DustInfusion.Coating dust){
         float attributeInstanceDamage = (float) DustInfusion.attackAttribute(source, attributeDamage, dust);
 
         if (attributeInstanceDamage > 0) {
@@ -221,15 +222,16 @@ public class AttributeGem {
                 float luck = 0;
                 if (source instanceof Player player)  luck = (float) LHMiracleRoadTool.getLuckBonus(50.0,player.getLuck());
                 if (LHMiracleRoadTool.percentageProbability(25 + luck)) {
-                    MagicRelease.createLightningBolt(source.level(), source, target.position(), attributeInstanceDamage * 1.5f, 3);
+                    float damageMultiplier = LHMiracleRoadConfig.COMMON.LIGHTNING_BOLT_DAMAGE_MULTIPLIER.get().floatValue();
+                    MagicRelease.createLightningBolt(source.level(), source, target.position(), attributeInstanceDamage * damageMultiplier, 3);
                 }
             }
         }
     }
 
-    public static void attackParticleSpecialEffects(LivingEntity source, LivingEntity target, DustInfusion.Type dust){
+    public static void attackParticleSpecialEffects(LivingEntity source, LivingEntity target, DustInfusion.Coating dust){
         ItemStack baseItemStack = source.getItemInHand(InteractionHand.MAIN_HAND);
-        String type = dust == null ? GemTool.getInfusion(baseItemStack) : dust.gem();
+        String type = dust == null ? GemTool.getInfusion(baseItemStack) : dust.type().gem();
         if (!type.isEmpty()) {
             float width = target.getBbWidth();
             float height = target.getBbHeight();
@@ -317,10 +319,11 @@ public class AttributeGem {
      * 高级属性附加伤害效果
      */
     public static float attributeAdditionalDamage(float amount,DamageSource damageSource,LivingEntity target,LivingEntity source){
+        var config = LHMiracleRoadConfig.COMMON;
         if (damageSource.is(SpellDamageTypes.DARK_MAGIC)){
-            amount += target.getHealth() * 0.04f;
+            amount += target.getHealth() * config.DARK_CURRENT_HEALTH_BONUS_FACTOR.get().floatValue();
         }else if (damageSource.is(SpellDamageTypes.HOLY_MAGIC)){
-            if (target.getMobType() == MobType.UNDEAD) amount += amount;
+            if (target.getMobType() == MobType.UNDEAD) amount *= 1.5F;
         }else if (damageSource.is(SpellDamageTypes.SOUL_MAGIC)){
             if (source instanceof ServerPlayer player){
                 Optional<PlayerOccupationAttribute> optional =
@@ -328,7 +331,8 @@ public class AttributeGem {
                 if (optional.isEmpty()) return amount;
                 PlayerOccupationAttribute playerOccupationAttribute = optional.get();
                 int soulCount = playerOccupationAttribute.getOccupationExperience();
-                amount = amount + (amount * (soulCount * 0.0000002f));
+                float bonus = soulCount * config.SOUL_PLAYER_BONUS_PER_SOUL.get().floatValue();
+                amount += amount * bonus;
             }else {
                 int hp = (int) LHMiracleRoadTool.getAttributeValue(target.getAttribute(Attributes.MAX_HEALTH));
                 int atk = (int) LHMiracleRoadTool.getAttributeValue(target.getAttribute(Attributes.ATTACK_DAMAGE));
@@ -338,11 +342,13 @@ public class AttributeGem {
                 int entityDroppedXp = target.getExperienceReward();
                 entityDroppedXp = Math.max(entityDroppedXp,15);
                 int expValue = LHMiracleRoadTool.evaluateSoulReward(entityDroppedXp, hp, atk, arm, atou, buff);
-                amount += amount * Math.min(expValue * 0.000005f,100);
+                float bonus = expValue * config.SOUL_NON_PLAYER_BONUS_PER_SOUL.get().floatValue();
+                amount += amount * Math.min(bonus, config.SOUL_NON_PLAYER_BONUS_CAP.get().floatValue());
             }
         }else if (damageSource.is(SpellDamageTypes.LIGHTNING_MAGIC)){
             int arm = (int) LHMiracleRoadTool.getAttributeValue(target.getAttribute(Attributes.ARMOR));
-            amount += amount * Math.min((arm * 0.01f),100);
+            float bonus = arm * config.LIGHTNING_ARMOR_BONUS_PER_POINT.get().floatValue();
+            amount += amount * Math.min(bonus, config.LIGHTNING_ARMOR_BONUS_CAP.get().floatValue());
         }
 
         return amount;

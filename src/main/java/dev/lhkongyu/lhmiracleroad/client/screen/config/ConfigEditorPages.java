@@ -10,6 +10,7 @@ import dev.lhkongyu.lhmiracleroad.config.LHMiracleRoadConfig;
 import dev.lhkongyu.lhmiracleroad.config.editor.ConfigSection;
 import dev.lhkongyu.lhmiracleroad.data.ClientData;
 import net.minecraft.client.Minecraft;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -77,7 +78,7 @@ final class ConfigEditorPages {
             Component quantity = "min".equals(key) ? local("最少物品数量", "Minimum quantity") : local("最多物品数量", "Maximum quantity");
             return new Field(quantity, Kind.DEFAULT, List.of());
         }
-        return new Field(label(key), Kind.DEFAULT, List.of());
+        return new Field(label(section, key), Kind.DEFAULT, List.of());
     }
 
     static Component hudAnchorLabel(String anchor) {
@@ -279,6 +280,22 @@ final class ConfigEditorPages {
     private static String string(JsonObject object, String key, String fallback) {
         JsonElement field = object.get(key);
         return field != null && field.isJsonPrimitive() ? field.getAsString() : fallback;
+    }
+
+    static Component label(ConfigSection section, String key) {
+        String translation = "lhmiracleroad.config_editor.label." + key;
+        if (section == ConfigSection.COMMON && Language.getInstance().has(translation)) {
+            return Component.translatable(translation);
+        }
+        return label(key);
+    }
+
+    static Component fieldTooltip(ConfigSection section, String key, Component label) {
+        String description = "lhmiracleroad.config_editor.description." + key;
+        if (section == ConfigSection.COMMON && Language.getInstance().has(description)) {
+            return label.copy().append("\n").append(Component.translatable(description));
+        }
+        return label;
     }
 
     static Component label(String key) {

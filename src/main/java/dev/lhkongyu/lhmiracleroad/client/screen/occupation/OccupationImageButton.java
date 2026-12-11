@@ -1,10 +1,12 @@
 package dev.lhkongyu.lhmiracleroad.client.screen.occupation;
 
+import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Supplier;
@@ -37,6 +39,8 @@ public class OccupationImageButton extends Button {
 
     private final boolean drawLabel;
 
+    private boolean pulseEnabled;
+
     public OccupationImageButton(int x, int y, int width, int height, Component message, OnPress onPress,
                                  ResourceLocation texture, int normalU, int normalV, int hoverU, int hoverV,
                                  int textureWidth, int textureHeight, float scale, int sourceWidth, int sourceHeight) {
@@ -62,6 +66,10 @@ public class OccupationImageButton extends Button {
         this.drawLabel = drawLabel;
     }
 
+    void enablePulse() {
+        pulseEnabled = true;
+    }
+
     @Override
     protected void renderWidget(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         boolean highlighted = isHovered();
@@ -72,6 +80,14 @@ public class OccupationImageButton extends Button {
         graphics.pose().scale(scale, scale, 1.0F);
         boolean tintHover = highlighted && normalU == hoverU && normalV == hoverV;
         float brightness = !active ? 0.65F : tintHover ? 0.85F : 1.0F;
+        if (pulseEnabled && active && !highlighted && !isFocused()) {
+            float phase = (Util.getMillis() % 1600L) / 1600.0F;
+            float pulse = (1.0F - Mth.cos(phase * Mth.TWO_PI)) * 0.5F;
+            float zoom = 1.0F + pulse * 0.12F;
+            graphics.pose().translate(sourceWidth * (1.0F - zoom) / 2.0F, sourceHeight * (1.0F - zoom) / 2.0F, 0);
+            graphics.pose().scale(zoom, zoom, 1.0F);
+            brightness = 0.68F + pulse * 0.32F;
+        }
         if (brightness < 1.0F) graphics.setColor(brightness, brightness, brightness, 1.0F);
         graphics.blit(texture, 0, 0, u, v, sourceWidth, sourceHeight, textureWidth, textureHeight);
         if (brightness < 1.0F) graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);

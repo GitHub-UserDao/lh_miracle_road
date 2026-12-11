@@ -407,7 +407,8 @@ public final class ConfigEditorScreen extends Screen {
         }
         if (node.isJsonObject()) {
             for (Map.Entry<String, JsonElement> entry : node.getAsJsonObject().entrySet()) {
-                if (matches(filter, entry.getKey() + " " + ConfigEditorPages.label(entry.getKey()).getString())
+                Component label = ConfigEditorPages.label(section, entry.getKey());
+                if (matches(filter, entry.getKey() + " " + label.getString())
                         || matchingItem(filter, entry.getKey()) || matchingTree(filter, entry.getValue())) {
                     return true;
                 }
@@ -549,8 +550,15 @@ public final class ConfigEditorScreen extends Screen {
         }
         Set<JsonElement> invalidNumbers = page().invalidNumbers;
         boolean numeric = value.isNumber() || invalidNumbers.contains(value);
-        EditBox input = bodyInput(row.label, value.getAsString(), editX, y, Math.max(20, controls - editX - 2),
+        String inputValue = value.getAsString();
+        if (section == ConfigSection.COMMON && value.isNumber()
+                && (row.key.equals("soul_player_bonus_per_soul") || row.key.equals("soul_non_player_bonus_per_soul"))) {
+            BigDecimal decimal = value.getAsBigDecimal();
+            if (Math.abs((long) decimal.scale()) <= 100) inputValue = decimal.stripTrailingZeros().toPlainString();
+        }
+        EditBox input = bodyInput(row.label, inputValue, editX, y, Math.max(20, controls - editX - 2),
                 mutable, numeric ? 100 : 32767);
+        input.setTooltip(Tooltip.create(ConfigEditorPages.fieldTooltip(section, row.key, row.label)));
         input.setTextColor(invalidNumbers.contains(value) ? WARNING : TEXT);
         input.setResponder(text -> {
             boolean valid = true;
@@ -939,7 +947,7 @@ public final class ConfigEditorScreen extends Screen {
             prefix = childPath(prefix, key);
             Component name = child == null ? null : ConfigEditorPages.displayName(section, prefix, child);
             result.append("  /  ").append(name == null
-                    ? ConfigEditorPages.label(key).getString() : name.getString());
+                    ? ConfigEditorPages.label(section, key).getString() : name.getString());
             node = child;
         }
         return Component.literal(result.toString());
@@ -966,7 +974,6 @@ public final class ConfigEditorScreen extends Screen {
         edit.setMaxLength(Math.max(maxLength, value.length()));
         edit.setValue(value);
         edit.setEditable(editable);
-        edit.setTooltip(Tooltip.create(label));
         body.add(edit);
         inputs.add(edit);
         return edit;

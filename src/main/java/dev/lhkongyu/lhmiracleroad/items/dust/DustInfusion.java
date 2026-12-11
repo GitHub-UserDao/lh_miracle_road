@@ -2,6 +2,7 @@ package dev.lhkongyu.lhmiracleroad.items.dust;
 
 import dev.lhkongyu.lhmiracleroad.attributes.AttributeInstanceAccess;
 import dev.lhkongyu.lhmiracleroad.attributes.LHMiracleRoadAttributes;
+import dev.lhkongyu.lhmiracleroad.config.LHMiracleRoadConfig;
 import dev.lhkongyu.lhmiracleroad.tool.GemTool;
 import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
 import dev.lhkongyu.lhmiracleroad.tool.NameTool;
@@ -19,7 +20,8 @@ import java.util.UUID;
 import java.util.function.Supplier;
 
 public final class DustInfusion {
-    public static final int DURATION_TICKS = 30 * 20;
+    public static final int DEFAULT_DURATION_SECONDS = 90;
+    public static final double DEFAULT_MATCHING_GEM_BONUS_MULTIPLIER = 0.5;
     private static final String TAG = "lh_dust";
     private static final String PROJECTILE_TAG = "lhmiracleroad:projectile_dust";
     private static final UUID MODIFIER_ID = UUID.fromString("6b004e6c-3a03-4c0e-b3db-93a7dd247d54");
@@ -69,23 +71,37 @@ public final class DustInfusion {
         }
     }
 
-    public record Coating(Type type, long endTick) {
+    public record Coating(Type type, long endTick, int durationTicks,
+                          double matchingGemBonusMultiplier, boolean matchingGem) {
+        private double amount() {
+            return matchingGem ? type.amount * matchingGemBonusMultiplier : type.amount;
+        }
+
         public float remainingFraction(long gameTime, float partialTick) {
             double remaining = (double) endTick - gameTime - partialTick;
-            return (float) Math.max(0.0, Math.min(1.0, remaining / DURATION_TICKS));
+            return (float) Math.max(0.0, Math.min(1.0, remaining / durationTicks));
         }
 
         private CompoundTag save() {
             CompoundTag tag = new CompoundTag();
             tag.putString("type", type.gem());
             tag.putLong("end_tick", endTick);
+            tag.putInt("duration_ticks", durationTicks);
+            tag.putDouble("matching_gem_bonus_multiplier", matchingGemBonusMultiplier);
+            if (matchingGem) tag.putBoolean("reduced", true);
             return tag;
         }
 
         private static Coating load(CompoundTag tag) {
             if (tag == null || !tag.contains("end_tick", Tag.TAG_LONG)) return null;
             Type type = Type.byGem(tag.getString("type"));
-            return type == null ? null : new Coating(type, tag.getLong("end_tick"));
+            if (type == null) return null;
+            int durationTicks = tag.getInt("duration_ticks");
+            if (durationTicks <= 0) durationTicks = DEFAULT_DURATION_SECONDS * 20;
+            double matchingGemBonusMultiplier = tag.contains("matching_gem_bonus_multiplier", Tag.TAG_DOUBLE)
+                    ? tag.getDouble("matching_gem_bonus_multiplier") : DEFAULT_MATCHING_GEM_BONUS_MULTIPLIER;
+            return new Coating(type, tag.getLong("end_tick"), durationTicks, matchingGemBonusMultiplier,
+                    tag.getBoolean("reduced"));
         }
     }
 
@@ -99,7 +115,11 @@ public final class DustInfusion {
     }
 
     static void apply(ItemStack weapon, Type type, long gameTime) {
-        weapon.addTagElement(TAG, new Coating(type, gameTime + DURATION_TICKS).save());
+        var config = LHMiracleRoadConfig.COMMON;
+        int durationTicks = config.POWDER_DURATION_SECONDS.get() * 20;
+        double matchingGemBonusMultiplier = config.POWDER_MATCHING_GEM_BONUS_MULTIPLIER.get();
+        weapon.addTagElement(TAG, new Coating(type, gameTime + durationTicks, durationTicks,
+                matchingGemBonusMultiplier, false).save());
     }
 
     private static boolean matchesGem(ItemStack weapon, Type type) {
@@ -107,10 +127,20 @@ public final class DustInfusion {
         return gem.isEmpty() || gem.equals(type.gem());
     }
 
-    public static Coating getActive(ItemStack weapon, long gameTime) {
+    private static Coating getWeaponCoating(ItemStack weapon) {
         Coating coating = Coating.load(weapon.getTagElement(TAG));
-        return coating != null && coating.endTick() > gameTime && matchesGem(weapon, coating.type())
-                ? coating : null;
+        if (coating == null) return null;
+
+        String gem = GemTool.getInfusion(weapon);
+        if (!gem.isEmpty() && !gem.equals(coating.type().gem())) return null;
+        boolean matchingGem = !gem.isEmpty() && !GemTool.hasFixedInfusion(weapon);
+        return new Coating(coating.type(), coating.endTick(), coating.durationTicks(),
+                coating.matchingGemBonusMultiplier(), matchingGem);
+    }
+
+    public static Coating getActive(ItemStack weapon, long gameTime) {
+        Coating coating = getWeaponCoating(weapon);
+        return coating != null && coating.endTick() > gameTime ? coating : null;
     }
 
     public static void removeExpired(ItemStack weapon, long gameTime) {
@@ -120,13 +150,12 @@ public final class DustInfusion {
     }
 
     public static void addModifier(ItemAttributeModifierEvent event) {
-        ItemStack weapon = event.getItemStack();
-        Coating coating = Coating.load(weapon.getTagElement(TAG));
-        if (coating == null || !matchesGem(weapon, coating.type())) return;
+        Coating coating = getWeaponCoating(event.getItemStack());
+        if (coating == null) return;
         // The equipment update needs the old tagged stack's modifier to remove it on expiration.
         Type type = coating.type();
         event.addModifier(type.attribute.get(), new AttributeModifier(MODIFIER_ID,
-                "lh_dust_" + type.gem(), type.amount, AttributeModifier.Operation.ADDITION));
+                "lh_dust_" + type.gem(), coating.amount(), AttributeModifier.Operation.ADDITION));
     }
 
     public static void snapshotProjectile(Projectile projectile, Coating coating) {
@@ -134,22 +163,21 @@ public final class DustInfusion {
         projectile.getPersistentData().put(PROJECTILE_TAG, coating == null ? new CompoundTag() : coating.save());
     }
 
-    public static Type getAttackType(LivingEntity attacker, Entity directEntity) {
+    public static Coating getAttackCoating(LivingEntity attacker, Entity directEntity) {
         long gameTime = attacker.level().getGameTime();
         if (directEntity instanceof Projectile projectile
                 && projectile.getPersistentData().contains(PROJECTILE_TAG, Tag.TAG_COMPOUND)) {
             Coating launched = Coating.load(projectile.getPersistentData().getCompound(PROJECTILE_TAG));
-            return launched != null && launched.endTick() > gameTime ? launched.type() : null;
+            return launched != null && launched.endTick() > gameTime ? launched : null;
         }
-        Coating held = getActive(attacker.getMainHandItem(), gameTime);
-        return held == null ? null : held.type();
+        return getActive(attacker.getMainHandItem(), gameTime);
     }
 
-    public static double attackAttribute(LivingEntity attacker, Attribute attribute, Type attackType) {
+    public static double attackAttribute(LivingEntity attacker, Attribute attribute, Coating coating) {
         var instance = attacker.getAttribute(attribute);
         if (instance == null) return 0.0;
         var heldModifier = instance.getModifier(MODIFIER_ID);
-        double actualBonus = attackType != null && attackType.attribute.get() == attribute ? attackType.amount : 0;
+        double actualBonus = coating != null && coating.type().attribute.get() == attribute ? coating.amount() : 0;
         double adjustment = actualBonus - (heldModifier == null ? 0 : heldModifier.getAmount());
         return adjustment == 0 ? instance.getValue()
                 : ((AttributeInstanceAccess) instance).lh_miracle_road$computeIncreasedValueForInitial(adjustment);

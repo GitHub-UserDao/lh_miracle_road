@@ -84,9 +84,7 @@ public class AbnormalCapability implements IAbnormalCapability {
 
         switch (type) {
             case BLEED -> {
-                float current = target.getHealth();
-                float max = target.getMaxHealth();
-                float damage = 4f + max * 0.055f + Math.min(current * 0.1f, 10f);
+                float damage = AbnormalTool.bleedDamage(target.getMaxHealth(), target.getHealth());
 
                 LHMiracleRoadTool.magicHurt(source,target,SpellDamageTypes.ABNORMAL_BLEED,damage);
 
@@ -95,8 +93,7 @@ public class AbnormalCapability implements IAbnormalCapability {
                 data.active = false;
             }
             case FROST -> {
-                float max = target.getMaxHealth();
-                float damage = 10f + max * 0.07f;
+                float damage = AbnormalTool.frostDamage(target.getMaxHealth());
                 LHMiracleRoadTool.magicHurt(source,target,SpellDamageTypes.ABNORMAL_FROST,damage);
 
                 AbnormalTool.abnormalAddParticle(target,damage, NameTool.ICE);
@@ -157,7 +154,6 @@ public class AbnormalCapability implements IAbnormalCapability {
             }
             float damage = type.damagePerPulse(target.getMaxHealth(), data.lastAttackDamage);
             var holder = level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(key);
-            // These are effect ticks, so the attacker receives credit without a direct weapon or projectile.
             boolean hit = AbnormalTool.hurtWithoutImpact(target, new DamageSource(holder, null, attacker), damage);
             if (blackFlame) {
                 if (target.tickCount % 4 < 2) {
@@ -203,7 +199,7 @@ public class AbnormalCapability implements IAbnormalCapability {
 
         if (target.tickCount % 20 == 0) {
             if (data.lastAttacker == null) return;
-            float damage = 1f + target.getMaxHealth() * 0.005f;
+            float damage = AbnormalTool.poisonDamagePerPulse(target.getMaxHealth());
             Entity source = ((ServerLevel)target.level()).getEntity(data.lastAttacker);
             if (source == null) return;
             if (source instanceof LivingEntity sourceLivingEntity) {
@@ -228,7 +224,7 @@ public class AbnormalCapability implements IAbnormalCapability {
             if (source == null) return;
             if (source instanceof LivingEntity sourceLivingEntity) {
                 DamageSource damageSource = LHMiracleRoadTool.getDamageSource(sourceLivingEntity, SpellDamageTypes.ABNORMAL_BURN);
-                AbnormalTool.hurtWithoutImpact(target, damageSource, 2f);
+                AbnormalTool.hurtWithoutImpact(target, damageSource, AbnormalTool.burnDamagePerPulse());
                 AbnormalTool.abnormalSustainParticle(target,4,NameTool.FLAME);
             }
         }

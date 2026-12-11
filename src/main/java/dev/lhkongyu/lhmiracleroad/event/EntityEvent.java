@@ -143,7 +143,7 @@ public class EntityEvent {
             if (!(event.getSource() instanceof BlackFlameDamageSource) && !AbnormalTool.isTimedDamage(event.getSource())
                     && (event.getSource().is(DamageTypes.MOB_ATTACK) || event.getSource().is(DamageTypes.PLAYER_ATTACK)
                     || event.getSource().is(DamageTypeTags.IS_PROJECTILE))) {
-                DustInfusion.Type dust = DustInfusion.getAttackType(source, event.getSource().getDirectEntity());
+                DustInfusion.Coating dust = DustInfusion.getAttackCoating(source, event.getSource().getDirectEntity());
                 AttributeGem.getAttributeDamage(source, target, dust);
                 AbnormalTool.attackAbnormalBuildup(target, source, dust);
                 AttributeGem.attackParticleSpecialEffects(source, target, dust);

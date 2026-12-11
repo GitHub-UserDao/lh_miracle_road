@@ -1,10 +1,10 @@
 package dev.lhkongyu.lhmiracleroad.client.screen.occupation;
 
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
-import dev.lhkongyu.lhmiracleroad.config.LHMiracleRoadConfig;
 import dev.lhkongyu.lhmiracleroad.config.occupation.Occupation;
 import dev.lhkongyu.lhmiracleroad.config.occupation.OccupationAttribute;
 import dev.lhkongyu.lhmiracleroad.config.occupation.PointsReward;
+import dev.lhkongyu.lhmiracleroad.data.ClientData;
 import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -313,8 +313,13 @@ public abstract class OccupationTextureScreen extends Screen {
     private void renderInfoText(GuiGraphics graphics) {
         if (minecraft == null || minecraft.player == null) return;
 
-        drawScaledString(graphics, occupationLevelText(), LV_TEXT_X, LV_TEXT_Y);
-        drawScaledString(graphics, Component.literal("ID:" + minecraft.player.getName().getString()), ID_TEXT_X, ID_TEXT_Y);
+        Component playerHeader = centeredPlayerHeader();
+        if (playerHeader == null) {
+            drawScaledString(graphics, occupationLevelText(), LV_TEXT_X, LV_TEXT_Y);
+            drawScaledString(graphics, Component.literal("ID:" + minecraft.player.getName().getString()), ID_TEXT_X, ID_TEXT_Y);
+        } else {
+            drawCenteredString(graphics, playerHeader, basePixels(PLAYER_X), LV_TEXT_Y);
+        }
 
         if (!imageDefinitions.isEmpty()) {
             ImageDefinition occupationTitle = imageDefinitions.get(0);
@@ -324,16 +329,29 @@ public abstract class OccupationTextureScreen extends Screen {
             ImageDefinition titleFrame = imageDefinitions.get(1);
             drawCenteredString(graphics, titleFrameText, titleFrame.x + titleFrame.width / 2, titleFrame.y - 5);
         }
-        drawCenteredString(graphics, rightTitleText, 198, 16);
+        drawCenteredString(graphics, rightTitle(), ATTRIBUTE_CENTER_X, 16);
         drawOccupationDescription(graphics);
         drawStatusRows(graphics);
     }
 
+    @Nullable
+    protected Component centeredPlayerHeader() {
+        return null;
+    }
+
+    protected Component rightTitle() {
+        return rightTitleText;
+    }
+
     protected Component occupationLevelText() {
+        Integer level = initialOccupationLevel();
+        return Component.literal(level == null ? "LV:" : "LV:" + level);
+    }
+
+    @Nullable
+    protected final Integer initialOccupationLevel() {
         Occupation occupation = displayedOccupation();
-        if (occupation == null || occupation.getOccupationAttributes() == null) {
-            return Component.literal("LV:");
-        }
+        if (occupation == null || occupation.getOccupationAttributes() == null) return null;
 
         int initialLevelSum = 0;
         int attributeCount = 0;
@@ -343,8 +361,7 @@ public abstract class OccupationTextureScreen extends Screen {
             attributeCount++;
         }
 
-        int level = initialLevelSum - attributeCount * LHMiracleRoadConfig.COMMON.LEVEL_BASE.get() + 1;
-        return Component.literal("LV:" + level);
+        return initialLevelSum - attributeCount * ClientData.occupationLevelBase() + 1;
     }
 
     protected abstract Occupation displayedOccupation();

@@ -17,12 +17,14 @@ import net.minecraftforge.fml.config.ConfigTracker;
 import java.io.IOException;
 import java.io.StringReader;
 import java.io.StringWriter;
+import java.math.BigDecimal;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 final class ForgeTomlConfigEditor {
     static final String COMMON_FILE = "lhmiracleroad-common.toml";
@@ -30,6 +32,8 @@ final class ForgeTomlConfigEditor {
     static final ForgeTomlConfigEditor COMMON = new ForgeTomlConfigEditor(COMMON_FILE, LHMiracleRoadConfig.COMMON_SPEC);
     static final ForgeTomlConfigEditor CLIENT = new ForgeTomlConfigEditor(CLIENT_FILE, LHMiracleRoadConfig.CLIENT_SPEC);
     private static final Gson GSON = new Gson();
+    private static final Pattern SOUL_COEFFICIENT = Pattern.compile(
+            "(?m)^([ \\t]*soul_(?:non_)?player_bonus_per_soul[ \\t]*=[ \\t]*)([0-9.]+[eE][+-]?\\d+)$");
 
     private final String fileName;
     private final ForgeConfigSpec spec;
@@ -96,7 +100,16 @@ final class ForgeTomlConfigEditor {
         }
         StringWriter writer = new StringWriter();
         new TomlWriter().write(config, writer);
-        return writer.toString().getBytes(StandardCharsets.UTF_8);
+        String toml = writer.toString();
+        if (this == COMMON) {
+            toml = SOUL_COEFFICIENT.matcher(toml).replaceAll(match -> {
+                BigDecimal value = new BigDecimal(match.group(2)).stripTrailingZeros();
+                // Keep integral coefficients as TOML floats so Forge reads them as doubles.
+                if (value.scale() <= 0) value = value.setScale(1);
+                return match.group(1) + value.toPlainString();
+            });
+        }
+        return toml.getBytes(StandardCharsets.UTF_8);
     }
 
     private static void validateChangedFormulas(JsonObject previous, JsonObject edited) {

@@ -1,7 +1,9 @@
 package dev.lhkongyu.lhmiracleroad.tool;
 
+import dev.lhkongyu.lhmiracleroad.entity.magic.HolyStrikeEntity;
 import dev.lhkongyu.lhmiracleroad.entity.magic.LightningBoltEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
@@ -16,5 +18,10 @@ public class MagicRelease {
         lightningBolt.setDamage(damage);
         lightningBolt.setRange(range);
         level.addFreshEntity(lightningBolt);
+    }
+
+    public static void createHolyStrike(ServerLevel level, LivingEntity caster, LivingEntity target, float damage) {
+        HolyStrikeEntity holyStrikeEntity = new HolyStrikeEntity(level,caster,target,damage);
+        level.addFreshEntity(holyStrikeEntity);
     }
 }

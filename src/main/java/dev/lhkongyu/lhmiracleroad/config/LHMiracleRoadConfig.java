@@ -6,6 +6,8 @@ import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.lhkongyu.lhmiracleroad.abnormal.AbnormalTool;
+import dev.lhkongyu.lhmiracleroad.items.dust.DustInfusion;
 import net.minecraftforge.common.ForgeConfigSpec;
 import org.apache.commons.lang3.tuple.Pair;
 
@@ -82,6 +84,8 @@ public class LHMiracleRoadConfig {
 
         public final ForgeConfigSpec.BooleanValue IS_SKILL_POINTS_RESTRICT;
 
+        public final ForgeConfigSpec.DoubleValue COMMON_CURIO_CHANCE;
+
         public final ForgeConfigSpec.DoubleValue FORGET_WATER_PROBABILITY;
 
         public final ForgeConfigSpec.DoubleValue DEATH_SOUL_PROBABILITY;
@@ -135,6 +139,32 @@ public class LHMiracleRoadConfig {
         public final ForgeConfigSpec.DoubleValue IRONS_NATURE_BUILDUP_MULTIPLIER;
         public final ForgeConfigSpec.DoubleValue IRONS_BLOOD_BUILDUP_MULTIPLIER;
 
+        public final ForgeConfigSpec.DoubleValue BLEED_BASE_DAMAGE;
+        public final ForgeConfigSpec.DoubleValue BLEED_MAX_HEALTH_FACTOR;
+        public final ForgeConfigSpec.DoubleValue BLEED_CURRENT_HEALTH_FACTOR;
+        public final ForgeConfigSpec.DoubleValue BLEED_CURRENT_HEALTH_DAMAGE_CAP;
+        public final ForgeConfigSpec.DoubleValue FROST_BASE_DAMAGE;
+        public final ForgeConfigSpec.DoubleValue FROST_MAX_HEALTH_FACTOR;
+        public final ForgeConfigSpec.DoubleValue BURN_DAMAGE_PER_PULSE;
+        public final ForgeConfigSpec.DoubleValue POISON_BASE_DAMAGE_PER_PULSE;
+        public final ForgeConfigSpec.DoubleValue POISON_MAX_HEALTH_FACTOR;
+        public final ForgeConfigSpec.DoubleValue SAKURA_SLASH_BASE_DAMAGE_PER_PULSE;
+        public final ForgeConfigSpec.DoubleValue SAKURA_SLASH_ATTACK_DAMAGE_FACTOR;
+        public final ForgeConfigSpec.DoubleValue BLACK_FLAME_BASE_DAMAGE_PER_PULSE;
+        public final ForgeConfigSpec.DoubleValue BLACK_FLAME_MAX_HEALTH_FACTOR;
+
+        public final ForgeConfigSpec.IntValue POWDER_DURATION_SECONDS;
+        public final ForgeConfigSpec.DoubleValue POWDER_MATCHING_GEM_BONUS_MULTIPLIER;
+
+        public final ForgeConfigSpec.DoubleValue HOLY_STRIKE_DAMAGE_MULTIPLIER;
+        public final ForgeConfigSpec.DoubleValue LIGHTNING_BOLT_DAMAGE_MULTIPLIER;
+        public final ForgeConfigSpec.DoubleValue LIGHTNING_ARMOR_BONUS_PER_POINT;
+        public final ForgeConfigSpec.DoubleValue LIGHTNING_ARMOR_BONUS_CAP;
+        public final ForgeConfigSpec.DoubleValue DARK_CURRENT_HEALTH_BONUS_FACTOR;
+        public final ForgeConfigSpec.DoubleValue SOUL_PLAYER_BONUS_PER_SOUL;
+        public final ForgeConfigSpec.DoubleValue SOUL_NON_PLAYER_BONUS_PER_SOUL;
+        public final ForgeConfigSpec.DoubleValue SOUL_NON_PLAYER_BONUS_CAP;
+
         public Common(ForgeConfigSpec.Builder builder) {
             builder.push("base");
             INIT_BURDEN = builder.comment("init burden").defineInRange("init_burden",60,10,1000);
@@ -162,34 +192,36 @@ public class LHMiracleRoadConfig {
             builder.pop();
 
             builder.push("items loot probability");
-            FORGET_WATER_PROBABILITY = builder.comment("The probability of Forget Water appearing in a treasure chest").defineInRange("forget_water_probability",0.05,0,1);
-            DEATH_SOUL_PROBABILITY = builder.comment("The probability of Death Soul appearing in a treasure chest").defineInRange("death_soul_probability",0.06,0,1);
-            KING_SOUL_PROBABILITY = builder.comment("The probability of King Soul appearing in a treasure chest").defineInRange("king_soul_probability",0.06,0,1);
+            COMMON_CURIO_CHANCE = builder.comment("Base chest drop chance for ordinary curios, shared trophies and powders")
+                    .defineInRange("common_curio_chance", 0.015, 0.0, 1.0);
+            FORGET_WATER_PROBABILITY = builder.comment("The probability of Forget Water appearing in a treasure chest").defineInRange("forget_water_probability",0.025,0,1);
+            DEATH_SOUL_PROBABILITY = builder.comment("The probability of Death Soul appearing in a treasure chest").defineInRange("death_soul_probability",0.03,0,1);
+            KING_SOUL_PROBABILITY = builder.comment("The probability of King Soul appearing in a treasure chest").defineInRange("king_soul_probability",0.03,0,1);
 
-            LARGE_BLOCK_SOUL_PROBABILITY = builder.comment("The probability of Large Block Soul appearing in a treasure chest").defineInRange("large_block_soul",0.35,0,1);
-            STRAY_LARGE_BLOCK_SOUL_PROBABILITY = builder.comment("The probability of Stray Large Block Soul appearing in a treasure chest").defineInRange("stray_large_block_soul",0.3,0,1);
-            ADVENTURER_LARGE_BLOCK_SOUL_PROBABILITY = builder.comment("The probability of Adventurer Large Block Soul appearing in a treasure chest").defineInRange("adventurer_large_block_soul",0.25,0,1);
-            UNKNOWN_SOLDIER_SOUL_PROBABILITY = builder.comment("The probability of Unknown Soldier Soul appearing in a treasure chest").defineInRange("unknown_soldier_soul",0.2,0,1);
-            UNKNOWN_SOLDIER_LARGE_BLOCK_SOUL_PROBABILITY = builder.comment("The probability of Unknown Soldier Large Block Soul appearing in a treasure chest").defineInRange("unknown_soldier_large_block_soul",0.15,0,1);
-            EXHAUSTED_KNIGHT_SOUL_PROBABILITY = builder.comment("The probability of Exhausted Knight Soul appearing in a treasure chest").defineInRange("exhausted_knight_soul",0.1,0,1);
+            LARGE_BLOCK_SOUL_PROBABILITY = builder.comment("The probability of Large Block Soul appearing in a treasure chest").defineInRange("large_block_soul",0.175,0,1);
+            STRAY_LARGE_BLOCK_SOUL_PROBABILITY = builder.comment("The probability of Stray Large Block Soul appearing in a treasure chest").defineInRange("stray_large_block_soul",0.15,0,1);
+            ADVENTURER_LARGE_BLOCK_SOUL_PROBABILITY = builder.comment("The probability of Adventurer Large Block Soul appearing in a treasure chest").defineInRange("adventurer_large_block_soul",0.125,0,1);
+            UNKNOWN_SOLDIER_SOUL_PROBABILITY = builder.comment("The probability of Unknown Soldier Soul appearing in a treasure chest").defineInRange("unknown_soldier_soul",0.1,0,1);
+            UNKNOWN_SOLDIER_LARGE_BLOCK_SOUL_PROBABILITY = builder.comment("The probability of Unknown Soldier Large Block Soul appearing in a treasure chest").defineInRange("unknown_soldier_large_block_soul",0.075,0,1);
+            EXHAUSTED_KNIGHT_SOUL_PROBABILITY = builder.comment("The probability of Exhausted Knight Soul appearing in a treasure chest").defineInRange("exhausted_knight_soul",0.05,0,1);
             builder.pop();
 
             builder.push("mob loot");
 
             ORDINARY_MOB = builder.comment("ordinary mob").defineList("ordinary_mob", initOrdinaryMobList(),(string) -> true);
-            ORDINARY_LOOT_SOON_ELAPSE_SOUL_ODDS = builder.comment("The drop rate of the 'Soon Elapse Soul' from Ordinary Mobs").defineInRange("ordinary_loot_soon_elapse_soul_odds",0.06,0,1.0);
-            ORDINARY_LOOT_INCOMPLETE_SOUL_ODDS = builder.comment("The drop rate of 'Incomplete Soul' from Ordinary Mobs").defineInRange("ordinary_loot_incomplete_soul_odds",0.03,0,1.0);
+            ORDINARY_LOOT_SOON_ELAPSE_SOUL_ODDS = builder.comment("The drop rate of the 'Soon Elapse Soul' from Ordinary Mobs").defineInRange("ordinary_loot_soon_elapse_soul_odds",0.03,0,1.0);
+            ORDINARY_LOOT_INCOMPLETE_SOUL_ODDS = builder.comment("The drop rate of 'Incomplete Soul' from Ordinary Mobs").defineInRange("ordinary_loot_incomplete_soul_odds",0.015,0,1.0);
 
             ELITE_MOB = builder.comment("elite mob").defineList("elite_mob", initEliteMobList(),(string) -> true);
-            ELITE_LOOT_SOUL_ODDS = builder.comment("The drop rate of 'Large Block Soul' from Elite Mobs").defineInRange("elite_loot_soul_odds",0.5,0,1.0);
+            ELITE_LOOT_SOUL_ODDS = builder.comment("The drop rate of 'Large Block Soul' from Elite Mobs").defineInRange("elite_loot_soul_odds",0.25,0,1.0);
 
             SPECIAL_ELITE_MOB = builder.comment("special elite mob").defineList("special_elite_mob", initSpecialEliteMobList(),(string) -> true);
-            SPECIAL_ELITE_LOOT_SOUL_ODDS = builder.comment("The drop rate of 'Exhausted General Soul' from Special Elite Mobs").defineInRange("special_elite_loot_soul_odds",0.5,0,1.0);
+            SPECIAL_ELITE_LOOT_SOUL_ODDS = builder.comment("The drop rate of 'Exhausted General Soul' from Special Elite Mobs").defineInRange("special_elite_loot_soul_odds",0.25,0,1.0);
 
             LIEGE_MOB = builder.comment("liege level mob").defineList("liege_mob", initLiegeMobList(),(string) -> true);
-            LIEGE_LOOT_SOUL_ODDS = builder.comment("The drop rate of 'Liege Soul' from Liege Level Mob").defineInRange("liege_loot_soul_odds",1.0,0,1.0);
+            LIEGE_LOOT_SOUL_ODDS = builder.comment("The drop rate of 'Liege Soul' from Liege Level Mob").defineInRange("liege_loot_soul_odds",0.5,0,1.0);
 
-            ENDER_DRAGON_FORGET_WATER_ODDS = builder.comment("The drop rate of 'Forget Water' from Ender Dragon").defineInRange("ender_dragon_forget_water_odds",0.5,0,1.0);
+            ENDER_DRAGON_FORGET_WATER_ODDS = builder.comment("The drop rate of 'Forget Water' from Ender Dragon").defineInRange("ender_dragon_forget_water_odds",0.25,0,1.0);
             builder.pop();
 
             builder.comment("Iron's Spells 'n Spellbooks damage-to-buildup multipliers. Set a multiplier to 0 to disable that buildup.")
@@ -202,6 +234,62 @@ public class LHMiracleRoadConfig {
                     .defineInRange("nature_buildup_multiplier", 2.5, 0.0, 100.0);
             IRONS_BLOOD_BUILDUP_MULTIPLIER = builder.comment("Blood spell damage to bleed buildup.")
                     .defineInRange("blood_buildup_multiplier", 2.5, 0.0, 100.0);
+            builder.pop();
+
+            builder.comment("Abnormal status damage. Multipliers are decimal fractions, so 0.055 means 5.5%.")
+                    .push("abnormal_damage");
+            BLEED_BASE_DAMAGE = builder.comment("Flat damage when bleed triggers.")
+                    .defineInRange("bleed_base_damage", AbnormalTool.DEFAULT_BLEED_BASE_DAMAGE, 0.0, Float.MAX_VALUE);
+            BLEED_MAX_HEALTH_FACTOR = builder.comment("Fraction of the target's maximum health added to bleed damage.")
+                    .defineInRange("bleed_max_health_factor", AbnormalTool.DEFAULT_BLEED_MAX_HEALTH_FACTOR, 0.0, Float.MAX_VALUE);
+            BLEED_CURRENT_HEALTH_FACTOR = builder.comment("Fraction of the target's current health added to bleed damage, subject to the cap below.")
+                    .defineInRange("bleed_current_health_factor", AbnormalTool.DEFAULT_BLEED_CURRENT_HEALTH_FACTOR, 0.0, Float.MAX_VALUE);
+            BLEED_CURRENT_HEALTH_DAMAGE_CAP = builder.comment("Maximum damage from the current-health term of bleed.")
+                    .defineInRange("bleed_current_health_damage_cap", AbnormalTool.DEFAULT_BLEED_CURRENT_HEALTH_DAMAGE_CAP, 0.0, Float.MAX_VALUE);
+            FROST_BASE_DAMAGE = builder.comment("Flat damage when frost triggers.")
+                    .defineInRange("frost_base_damage", AbnormalTool.DEFAULT_FROST_BASE_DAMAGE, 0.0, Float.MAX_VALUE);
+            FROST_MAX_HEALTH_FACTOR = builder.comment("Fraction of the target's maximum health added to frost damage.")
+                    .defineInRange("frost_max_health_factor", AbnormalTool.DEFAULT_FROST_MAX_HEALTH_FACTOR, 0.0, Float.MAX_VALUE);
+            BURN_DAMAGE_PER_PULSE = builder.comment("Damage per burn pulse.")
+                    .defineInRange("burn_damage_per_pulse", AbnormalTool.DEFAULT_BURN_DAMAGE_PER_PULSE, 0.0, Float.MAX_VALUE);
+            POISON_BASE_DAMAGE_PER_PULSE = builder.comment("Flat damage per poison pulse.")
+                    .defineInRange("poison_base_damage_per_pulse", AbnormalTool.DEFAULT_POISON_BASE_DAMAGE_PER_PULSE, 0.0, Float.MAX_VALUE);
+            POISON_MAX_HEALTH_FACTOR = builder.comment("Fraction of the target's maximum health added to each poison pulse.")
+                    .defineInRange("poison_max_health_factor", AbnormalTool.DEFAULT_POISON_MAX_HEALTH_FACTOR, 0.0, Float.MAX_VALUE);
+            SAKURA_SLASH_BASE_DAMAGE_PER_PULSE = builder.comment("Flat damage per sakura slash pulse.")
+                    .defineInRange("sakura_slash_base_damage_per_pulse", AbnormalTool.DEFAULT_SAKURA_SLASH_BASE_DAMAGE_PER_PULSE, 0.0, Float.MAX_VALUE);
+            SAKURA_SLASH_ATTACK_DAMAGE_FACTOR = builder.comment("Fraction of the attacker's attack damage added to each sakura slash pulse.")
+                    .defineInRange("sakura_slash_attack_damage_factor", AbnormalTool.DEFAULT_SAKURA_SLASH_ATTACK_DAMAGE_FACTOR, 0.0, Float.MAX_VALUE);
+            BLACK_FLAME_BASE_DAMAGE_PER_PULSE = builder.comment("Flat damage per black flame pulse.")
+                    .defineInRange("black_flame_base_damage_per_pulse", AbnormalTool.DEFAULT_BLACK_FLAME_BASE_DAMAGE_PER_PULSE, 0.0, Float.MAX_VALUE);
+            BLACK_FLAME_MAX_HEALTH_FACTOR = builder.comment("Fraction of the target's maximum health added to each black flame pulse.")
+                    .defineInRange("black_flame_max_health_factor", AbnormalTool.DEFAULT_BLACK_FLAME_MAX_HEALTH_FACTOR, 0.0, Float.MAX_VALUE);
+            builder.pop();
+
+            builder.push("weapon_powder");
+            POWDER_DURATION_SECONDS = builder.comment("Weapon powder coating duration in seconds.")
+                    .defineInRange("duration_seconds", DustInfusion.DEFAULT_DURATION_SECONDS, 1, Integer.MAX_VALUE / 20);
+            POWDER_MATCHING_GEM_BONUS_MULTIPLIER = builder.comment("Fraction of the powder's usual bonus applied to weapons upgraded with a matching gem. 0.5 means 50%.")
+                    .defineInRange("matching_gem_bonus_multiplier", DustInfusion.DEFAULT_MATCHING_GEM_BONUS_MULTIPLIER, 0.0, Float.MAX_VALUE);
+            builder.pop();
+
+            builder.push("elemental_damage");
+            HOLY_STRIKE_DAMAGE_MULTIPLIER = builder.comment("Multiplier applied to the attacker's holy damage attribute to determine Holy Strike base damage. 0.25 means one quarter.")
+                    .defineInRange("holy_strike_damage_multiplier", 0.25, 0.0, Float.MAX_VALUE);
+            LIGHTNING_BOLT_DAMAGE_MULTIPLIER = builder.comment("Multiplier applied to the attacker's lightning damage attribute to determine bolt base damage.")
+                    .defineInRange("lightning_bolt_damage_multiplier", 1.5, 0.0, Float.MAX_VALUE);
+            LIGHTNING_ARMOR_BONUS_PER_POINT = builder.comment("Extra lightning damage as a fraction of base damage per whole point of the target's armor. Applies to lightning damage and triggered bolts.")
+                    .defineInRange("lightning_armor_bonus_per_point", 0.01, 0.0, Float.MAX_VALUE);
+            LIGHTNING_ARMOR_BONUS_CAP = builder.comment("Maximum extra lightning damage from armor as a multiplier of base damage. 1.0 caps the bonus at one additional base hit.")
+                    .defineInRange("lightning_armor_bonus_cap", 100.0, 0.0, Float.MAX_VALUE);
+            DARK_CURRENT_HEALTH_BONUS_FACTOR = builder.comment("Fraction of the target's current health added to dark damage. 0.04 means four percent.")
+                    .defineInRange("dark_current_health_bonus_factor", 0.04, 0.0, Float.MAX_VALUE);
+            SOUL_PLAYER_BONUS_PER_SOUL = builder.comment("Extra soul damage as a fraction of base damage per soul held by the attacking player.")
+                    .defineInRange("soul_player_bonus_per_soul", 0.0000002, 0.0, Float.MAX_VALUE);
+            SOUL_NON_PLAYER_BONUS_PER_SOUL = builder.comment("Extra soul damage as a fraction of base damage per estimated soul reward of the target when the attacker is not a player.")
+                    .defineInRange("soul_non_player_bonus_per_soul", 0.000005, 0.0, Float.MAX_VALUE);
+            SOUL_NON_PLAYER_BONUS_CAP = builder.comment("Maximum extra soul damage for non-player attacks as a multiplier of base damage. 1.0 caps the bonus at one additional base hit.")
+                    .defineInRange("soul_non_player_bonus_cap", 100.0, 0.0, Float.MAX_VALUE);
             builder.pop();
         }
 

@@ -8,6 +8,7 @@ import dev.lhkongyu.lhmiracleroad.attributes.LHMiracleRoadAttributes;
 import dev.lhkongyu.lhmiracleroad.config.LHMiracleRoadConfig;
 import dev.lhkongyu.lhmiracleroad.config.strengthen.WeaponTypeConfig;
 import dev.lhkongyu.lhmiracleroad.entity.player.PlayerSoulEntity;
+import dev.lhkongyu.lhmiracleroad.entity.magic.HolyStrikeEntity;
 import dev.lhkongyu.lhmiracleroad.generator.SpellDamageTypes;
 import dev.lhkongyu.lhmiracleroad.items.gem.AttributeGem;
 import dev.lhkongyu.lhmiracleroad.mixin.LivingEntityHurtAccessor;
@@ -392,8 +393,11 @@ public class LHMiracleRoadTool {
 
     public static void attackMagicHurt(LivingEntity source,LivingEntity target,ResourceKey<DamageType> resourceKey,float damage){
         DamageSource src = LHMiracleRoadTool.getDamageSource(source, resourceKey);
-        damage = AttributeGem.attributeAdditionalDamage(damage,src,target,source);
-        target.hurt(src, damage);
+        float adjustedDamage = AttributeGem.attributeAdditionalDamage(damage, src, target, source);
+        if (target.hurt(src, adjustedDamage) && resourceKey.equals(SpellDamageTypes.HOLY_MAGIC)
+                && source.level() instanceof ServerLevel level && damage > 0.0F && Float.isFinite(damage)) {
+            MagicRelease.createHolyStrike(level, source, target, damage);
+        }
     }
 
     public static void magicHurt(LivingEntity source,LivingEntity target,ResourceKey<DamageType> resourceKey,float damage){

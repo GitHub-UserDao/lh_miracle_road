@@ -2,6 +2,7 @@ package dev.lhkongyu.lhmiracleroad.registry;
 
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
 import dev.lhkongyu.lhmiracleroad.entity.hammer.HammerSlamEntity;
+import dev.lhkongyu.lhmiracleroad.entity.magic.HolyStrikeEntity;
 import dev.lhkongyu.lhmiracleroad.entity.magic.LightningBoltEntity;
 import dev.lhkongyu.lhmiracleroad.entity.player.PlayerSoulEntity;
 import net.minecraft.resources.ResourceLocation;
@@ -27,6 +28,15 @@ public class EntityRegistry {
                     .sized(1.0f, 18.0f)
                     .clientTrackingRange(128)
                     .build(new ResourceLocation(LHMiracleRoad.MODID, "lightning_bolt").toString()));
+
+    public static final RegistryObject<EntityType<HolyStrikeEntity>> HOLY_STRIKE =
+            ENTITIES.register("holy_strike", () -> EntityType.Builder.<HolyStrikeEntity>of(HolyStrikeEntity::new, MobCategory.MISC)
+                    .sized(2.5F, HolyStrikeEntity.BEAM_HEIGHT)
+                    .noSave()
+                    .noSummon()
+                    .clientTrackingRange(6)
+                    .setShouldReceiveVelocityUpdates(false)
+                    .build(new ResourceLocation(LHMiracleRoad.MODID, "holy_strike").toString()));
 
     public static final RegistryObject<EntityType<HammerSlamEntity>> HAMMER_SLAM =
             ENTITIES.register("hammer_slam", () -> EntityType.Builder.<HammerSlamEntity>of(HammerSlamEntity::new, MobCategory.MISC)

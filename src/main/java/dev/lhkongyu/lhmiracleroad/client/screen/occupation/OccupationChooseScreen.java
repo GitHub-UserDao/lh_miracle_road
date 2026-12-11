@@ -7,6 +7,7 @@ import dev.lhkongyu.lhmiracleroad.config.occupation.OccupationAttribute;
 import dev.lhkongyu.lhmiracleroad.data.ClientData;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.player.RemotePlayer;
@@ -40,14 +41,11 @@ public class OccupationChooseScreen extends OccupationTextureScreen {
     private OccupationImageButton confirmButton;
 
     public OccupationChooseScreen(Consumer<String> onSelect, Runnable onDefer) {
-        super(BACKGROUND, List.of(
-                pageLeftButton(14, 110),
-                pageRightButton(60, 110)
-        ), List.of(
+        super(BACKGROUND, List.of(), List.of(
                 titleImage(75, 21),
                 titleFrameImage(75, 56)
         ), Component.translatable("lhmiracleroad.gui.titles.init_item"),
-                Component.translatable("lhmiracleroad.gui.titles.init_attribute"));
+                Component.translatable("lhmiracleroad.gui.attribute.text.init_level", "—"));
         this.onSelect = onSelect;
         this.onDefer = onDefer;
     }
@@ -55,8 +53,27 @@ public class OccupationChooseScreen extends OccupationTextureScreen {
     @Override
     protected void init() {
         super.init();
+        addOccupationSwitchButton(pageLeftButton(14, 110), "lhmiracleroad.gui.selection.previous_occupation");
+        addOccupationSwitchButton(pageRightButton(60, 110), "lhmiracleroad.gui.selection.next_occupation");
         confirmButton = addImageButton(selectButton(SELECT_X, SELECT_Y, button -> confirmOccupation()));
         confirmButton.active = canConfirmOccupation();
+    }
+
+    private void addOccupationSwitchButton(ButtonDefinition definition, String tooltipKey) {
+        OccupationImageButton button = addImageButton(definition);
+        button.enablePulse();
+        button.setTooltip(Tooltip.create(Component.translatable(tooltipKey)));
+    }
+
+    @Override
+    protected Component centeredPlayerHeader() {
+        return Component.translatable("lhmiracleroad.gui.selection.title");
+    }
+
+    @Override
+    protected Component rightTitle() {
+        Integer level = initialOccupationLevel();
+        return level == null ? super.rightTitle() : Component.translatable("lhmiracleroad.gui.attribute.text.init_level", level);
     }
 
     @Override

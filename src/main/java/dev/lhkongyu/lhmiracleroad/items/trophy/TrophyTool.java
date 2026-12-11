@@ -1,5 +1,7 @@
 package dev.lhkongyu.lhmiracleroad.items.trophy;
 
+import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -51,7 +53,7 @@ public class TrophyTool {
     public static List<TrophyData> setExquisite(){
         List<TrophyData> dataList = new ArrayList<>();
 
-        TrophyData data = group("exquisite",1);
+        TrophyData data = group("exquisite",20);
         // 铁锭
         add(data, "minecraft:iron_ingot", 50, 2, 6);
         // 金锭
@@ -84,6 +86,7 @@ public class TrophyTool {
         add(data, "lhmiracleroad:whetstone", 12, 1, 2,1);
 
         dataList.add(data);
+        dataList.add(dustSet(15));
 
         return dataList;
     }
@@ -135,6 +138,7 @@ public class TrophyTool {
         // 鹰护符
         add(data, "lhmiracleroad:hawk_talisman", 5, 1, 1);
         dataList.add(data);
+        dataList.add(dustSet(15));
 
         return dataList;
     }
@@ -243,6 +247,7 @@ public class TrophyTool {
         add(curios_epic, "lhmiracleroad:flame_talisman", 5, 1, 1);
         add(curios_epic, "lhmiracleroad:blood_talisman", 5, 1, 1);
         dataList.add(curios_epic);
+        dataList.add(dustSet(20));
 
         return dataList;
     }
@@ -314,6 +319,18 @@ public class TrophyTool {
         dataList.add(curios_legend);
 
         return dataList;
+    }
+
+    private static TrophyData dustSet(int weight) {
+        List<String> powders = List.of(
+                "flame_dust", "lightning_dust", "dark_dust", "blood_dust", "ice_dust", "poison_dust",
+                "holy_dust", "soul_dust", "repair_light_dust", "sakura_dust", "black_flame_dust");
+        TrophyData data = group("dust", weight, powders.size(), powders.size());
+        data.allowRepeat = false;
+        for (String powder : powders) {
+            add(data, LHMiracleRoad.MODID + ":" + powder, 1, 1, 3);
+        }
+        return data;
     }
 
     private static void addSingle(List<TrophyData> list, String name, String item, int weight, int min, int max){
