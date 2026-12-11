@@ -98,7 +98,7 @@ public class GemTool {
                 player.getCapability(PlayerOccupationAttributeProvider.PLAYER_OCCUPATION_ATTRIBUTE_PROVIDER).resolve();
         if (optional.isEmpty()) return true;
         PlayerOccupationAttribute playerOccupationAttribute = optional.get();
-        int playerSoulCount = playerOccupationAttribute.getOccupationExperience();
+        long playerSoulCount = playerOccupationAttribute.getOccupationExperience();
         return playerSoulCount < soulCount;
     }
 
@@ -108,8 +108,8 @@ public class GemTool {
                     serverPlayer.getCapability(PlayerOccupationAttributeProvider.PLAYER_OCCUPATION_ATTRIBUTE_PROVIDER).resolve();
             if (optional.isEmpty()) return;
             PlayerOccupationAttribute playerOccupationAttribute = optional.get();
-            int pSoulStart = playerOccupationAttribute.getOccupationExperience();
-            playerOccupationAttribute.addOccupationExperience(-soulCount);
+            long pSoulStart = playerOccupationAttribute.getOccupationExperience();
+            playerOccupationAttribute.reduceOccupationExperience(soulCount);
             SyncTool.synchronizationSoul(playerOccupationAttribute.getOccupationExperience(), serverPlayer, pSoulStart);
         }
     }

@@ -6,6 +6,7 @@ import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttribute;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttributeProvider;
 import dev.lhkongyu.lhmiracleroad.client.screen.overlay.SoulHudOverlay;
 import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
+import dev.lhkongyu.lhmiracleroad.tool.SoulAmounts;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.FriendlyByteBuf;
@@ -45,13 +46,13 @@ public record ClientSoulMessage(JsonObject playerOccupationAttributeObject) {
                 if (optionalPlayerOccupationAttribute.isEmpty()) return;
                 PlayerOccupationAttribute playerOccupationAttribute = optionalPlayerOccupationAttribute.get();
 
-                int occupationExperience = LHMiracleRoadTool.isAsInt(playerOccupationAttributeObject.get("occupationExperience"));
+                long occupationExperience = SoulAmounts.readSynced(playerOccupationAttributeObject.get("occupationExperience"));
                 playerOccupationAttribute.setOccupationExperience(occupationExperience);
                 if (playerOccupationAttributeObject.has("points")) {
                     playerOccupationAttribute.setPoints(LHMiracleRoadTool.isAsInt(playerOccupationAttributeObject.get("points")));
                 }
 
-                int soulStart = LHMiracleRoadTool.isAsInt(playerOccupationAttributeObject.get("soulStart"));
+                long soulStart = SoulAmounts.readSynced(playerOccupationAttributeObject.get("soulStart"));
 
                 SoulHudOverlay.obtainSoul(soulStart,occupationExperience);
             }

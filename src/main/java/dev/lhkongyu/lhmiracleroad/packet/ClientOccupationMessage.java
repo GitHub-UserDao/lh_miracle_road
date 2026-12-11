@@ -9,6 +9,7 @@ import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttributeProvider;
 import dev.lhkongyu.lhmiracleroad.client.screen.occupation.OccupationLoadingScreen;
 import dev.lhkongyu.lhmiracleroad.client.screen.overlay.SoulHudOverlay;
 import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
+import dev.lhkongyu.lhmiracleroad.tool.SoulAmounts;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.FriendlyByteBuf;
@@ -58,7 +59,7 @@ public record ClientOccupationMessage(JsonObject playerOccupationAttributeObject
                     return;
                 }
                 int occupationLevel = LHMiracleRoadTool.isAsInt(playerOccupationAttributeObject.get("occupationLevel"));
-                int occupationExperience = LHMiracleRoadTool.isAsInt(playerOccupationAttributeObject.get("occupationExperience"));
+                long occupationExperience = SoulAmounts.readSynced(playerOccupationAttributeObject.get("occupationExperience"));
                 int points = LHMiracleRoadTool.isAsInt(playerOccupationAttributeObject.get("points"));
                 int attributeMaxLevel = LHMiracleRoadTool.isAsInt(playerOccupationAttributeObject.get("attributeMaxLevel"));
                 int maxLevel = LHMiracleRoadTool.isAsInt(playerOccupationAttributeObject.get("maxLevel"));

@@ -6,6 +6,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.lhkongyu.lhmiracleroad.tool.SoulAmounts;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
@@ -21,7 +22,7 @@ public class PlayerOccupationAttribute {
 
     private int occupationLevel;
 
-    private int occupationExperience;
+    private long occupationExperience;
 
     private Map<String, AttributeModifier> attributeModifier = Maps.newHashMap();
 
@@ -54,20 +55,21 @@ public class PlayerOccupationAttribute {
         this.occupationLevel += 1;
     }
 
-    public int getOccupationExperience() {
+    public long getOccupationExperience() {
         return occupationExperience;
     }
 
-    public void setOccupationExperience(int occupationExperience) {
-        this.occupationExperience = occupationExperience;
+    public void setOccupationExperience(long occupationExperience) {
+        this.occupationExperience = Math.max(0L, occupationExperience);
     }
 
-    public void addOccupationExperience(int occupationExperience){
-        this.occupationExperience += occupationExperience;
+    public void addOccupationExperience(long amount) {
+        setOccupationExperience(amount > Long.MAX_VALUE - occupationExperience
+                ? Long.MAX_VALUE : occupationExperience + amount);
     }
 
-    public void reduceOccupationExperience(int occupationExperience){
-        this.occupationExperience -= occupationExperience;
+    public void reduceOccupationExperience(long amount) {
+        occupationExperience -= Math.min(occupationExperience, Math.max(0L, amount));
     }
 
     public Map<String, AttributeModifier> getAttributeModifier() {
@@ -186,7 +188,7 @@ public class PlayerOccupationAttribute {
 
     public void saveNBTData(CompoundTag compoundTag){
         compoundTag.putInt("occupationLevel",occupationLevel);
-        compoundTag.putInt("occupationExperience",occupationExperience);
+        compoundTag.putLong("occupationExperience",occupationExperience);
         compoundTag.putInt("points",points);
         compoundTag.putInt("attributeMaxLevel",attributeMaxLevel);
         compoundTag.putInt("maxLevel",maxLevel);
@@ -221,7 +223,7 @@ public class PlayerOccupationAttribute {
 
     public void loadNBTData(CompoundTag compoundTag){
         occupationLevel = compoundTag.getInt("occupationLevel");
-        occupationExperience = compoundTag.getInt("occupationExperience");
+        occupationExperience = SoulAmounts.readSaved(compoundTag, "occupationExperience");
         points = compoundTag.getInt("points");
         attributeMaxLevel = compoundTag.getInt("attributeMaxLevel");
         maxLevel = compoundTag.getInt("maxLevel");

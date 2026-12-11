@@ -402,13 +402,16 @@ public abstract class OccupationTextureScreen extends Screen {
         int labelX = screenX(STATUS_LABEL_X);
         int valueX = screenX(STATUS_VALUE_X);
         int maxLabelWidth = valueX - labelX - 2;
+        int maxValueWidth = font.width("000000000");
         int rowIndex = 0;
         for (StatusRow row : statusRows()) {
             int y = textRowY(STATUS_START_Y, rowIndex++);
             String label = row.label.getString();
             float labelScale = Math.min(STATUS_TEXT_SCALE, maxLabelWidth / (float) Math.max(1, font.width(label)));
             drawStatusText(graphics, label, labelX, y, labelScale);
-            drawStatusText(graphics, row.value.getString(), valueX, y, STATUS_TEXT_SCALE);
+            String value = row.value.getString();
+            float valueScale = Math.min(STATUS_TEXT_SCALE, maxValueWidth / (float) Math.max(1, font.width(value)));
+            drawStatusText(graphics, value, valueX, y, valueScale);
         }
     }
 

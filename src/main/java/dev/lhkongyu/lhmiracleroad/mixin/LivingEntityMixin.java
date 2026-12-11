@@ -150,12 +150,12 @@ public abstract class LivingEntityMixin {
 				entityDroppedXp = Math.max(entityDroppedXp,15);
 //				int occupationExperience = (int) (entityDroppedXp * LHMiracleRoadConfig.COMMON.EMPIRICAL_BASE_MULTIPLIER.get());
 
-				int expValue = LHMiracleRoadTool.evaluateSoulReward(entityDroppedXp, hp, atk, arm, atou, buff);
+				long expValue = LHMiracleRoadTool.evaluateSoulReward(entityDroppedXp, hp, atk, arm, atou, buff);
 				AttributeInstance attributeInstance = killer.getAttribute(LHMiracleRoadAttributes.SOUL_INCREASE);
 				if (attributeInstance != null) {
-					expValue = (int) (expValue * attributeInstance.getValue());
+					expValue = (long) (expValue * attributeInstance.getValue());
 				}
-				int killerSoulStart = playerOccupationAttribute.getOccupationExperience();
+				long killerSoulStart = playerOccupationAttribute.getOccupationExperience();
 				playerOccupationAttribute.addOccupationExperience(expValue);
 				ParticleTool.getRotatingSoulParticle((ServerLevel) killer.level(), killer,expValue,200,2,1000,target);
 				SyncTool.synchronizationSoul(playerOccupationAttribute.getOccupationExperience(),killer,killerSoulStart);
@@ -170,11 +170,11 @@ public abstract class LivingEntityMixin {
 					);
 
 					if (!nearbyPlayers.isEmpty()) {
-						int sharedExp = (int) (expValue * LHMiracleRoadConfig.COMMON.EXP_SHARING_PERCENTAGE.get());
+						long sharedExp = (long) (expValue * LHMiracleRoadConfig.COMMON.EXP_SHARING_PERCENTAGE.get());
 
 						for (ServerPlayer p : nearbyPlayers) {
 							p.getCapability(PlayerOccupationAttributeProvider.PLAYER_OCCUPATION_ATTRIBUTE_PROVIDER).ifPresent(attr -> {
-								int pSoulStart = attr.getOccupationExperience();
+								long pSoulStart = attr.getOccupationExperience();
 								attr.addOccupationExperience(sharedExp);
 								SyncTool.synchronizationSoul(attr.getOccupationExperience(),p,pSoulStart);
 							});

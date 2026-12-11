@@ -77,10 +77,9 @@ public class SoulItem extends Item {
 
     private void addSoul(int amount, ServerPlayer player,ItemStack itemStack){
         player.getCapability(PlayerOccupationAttributeProvider.PLAYER_OCCUPATION_ATTRIBUTE_PROVIDER).ifPresent(playerOccupationAttribute -> {
-            int soulStart = playerOccupationAttribute.getOccupationExperience();
-            int soulEnd = addReward(soulStart, amount);
-            playerOccupationAttribute.setOccupationExperience(soulEnd);
-            SyncTool.synchronizationSoul(soulEnd, player, soulStart);
+            long soulStart = playerOccupationAttribute.getOccupationExperience();
+            playerOccupationAttribute.addOccupationExperience(amount);
+            SyncTool.synchronizationSoul(playerOccupationAttribute.getOccupationExperience(), player, soulStart);
             ServerLevel serverLevel = (ServerLevel) player.level();
             playSoulCrush(serverLevel, player, SoundRegistry.SOUL_CRUSH.get());
             ParticleTool.getSoulParticle(serverLevel,player,amount,100);
@@ -90,11 +89,11 @@ public class SoulItem extends Item {
 
     private void deathSoul(ServerPlayer player, ItemStack itemStack, SoulItemConfig.DeathSoul reward) {
         player.getCapability(PlayerOccupationAttributeProvider.PLAYER_OCCUPATION_ATTRIBUTE_PROVIDER).ifPresent(playerOccupationAttribute -> {
-            int soulStart = playerOccupationAttribute.getOccupationExperience();
+            long soulStart = playerOccupationAttribute.getOccupationExperience();
             if (soulStart >= 100000){
                 ServerLevel serverLevel = (ServerLevel) player.level();
                 double luck = LHMiracleRoadTool.getLuckBonus(30.0,player.getLuck());
-                int soulEnd;
+                long soulEnd;
                 if (LHMiracleRoadTool.percentageProbability(50 + luck)){
                     soulEnd = reward.successTotal(soulStart);
                     ParticleTool.getSoulParticle(serverLevel, player, soulEnd, 150);

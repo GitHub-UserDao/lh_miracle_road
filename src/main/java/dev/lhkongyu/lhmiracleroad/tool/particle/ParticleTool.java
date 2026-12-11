@@ -83,32 +83,32 @@ public class ParticleTool {
         return anchor.add(direction.scale(offset));
     }
 
-    public static void getSoulParticle(ServerLevel serverLevel, ServerPlayer player, int soulCount,int max){
-        int particleCount = org.joml.Math.min(org.joml.Math.max(soulCount / 200,10),max);
+    public static void getSoulParticle(ServerLevel serverLevel, ServerPlayer player, long soulCount,int max){
+        int particleCount = (int) Math.min(Math.max(soulCount / 200, 10), max);
         float speed = .1f + ((float) particleCount / max * .025f);
         serverLevel.sendParticles(player,new SoulParticleOption(player.getId()), true, player.getX(), player.getY() + player.getBbHeight() * 0.5, player.getZ(), particleCount, 0.1, 0.1, 0.1,speed);
     }
 
-    public static void getSoulParticle(ServerLevel serverLevel, ServerPlayer player, int soulCount, int max,int soulCountDivisor, Entity target){
+    public static void getSoulParticle(ServerLevel serverLevel, ServerPlayer player, long soulCount, int max,int soulCountDivisor, Entity target){
         if (target == null) return;
-        int particleCount = org.joml.Math.min(org.joml.Math.max(soulCount / soulCountDivisor,10),max);
+        int particleCount = (int) Math.min(Math.max(soulCount / soulCountDivisor, 10), max);
         float speed = .1f + ((float) particleCount / max * .025f);
         serverLevel.sendParticles(player,new SoulParticleOption(player.getId()), true, target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(), particleCount, 0.1, 0.1, 0.1,speed);
     }
 
-    public static void getSoulParticle(ServerLevel serverLevel, ServerPlayer player, int soulCount, int max,int min,int soulCountDivisor, Entity target){
+    public static void getSoulParticle(ServerLevel serverLevel, ServerPlayer player, long soulCount, int max,int min,int soulCountDivisor, Entity target){
         getSoulParticle(serverLevel, player, soulCount, max, min, soulCountDivisor, target, false);
     }
 
-    public static void getRotatingSoulParticle(ServerLevel serverLevel, ServerPlayer player, int soulCount,
+    public static void getRotatingSoulParticle(ServerLevel serverLevel, ServerPlayer player, long soulCount,
                                                int max, int min, int soulCountDivisor, Entity target) {
         getSoulParticle(serverLevel, player, soulCount, max, min, soulCountDivisor, target, true);
     }
 
-    private static void getSoulParticle(ServerLevel serverLevel, ServerPlayer player, int soulCount,
+    private static void getSoulParticle(ServerLevel serverLevel, ServerPlayer player, long soulCount,
                                         int max, int min, int soulCountDivisor, Entity target, boolean rotating) {
         if (target == null) return;
-        int particleCount = org.joml.Math.min(Math.max(soulCount / soulCountDivisor,min),max);
+        int particleCount = (int) Math.min(Math.max(soulCount / soulCountDivisor, min), max);
         float speed = .1f + ((float) particleCount / max * .025f);
         SoulParticleOption option = rotating
                 ? new SoulParticleOption(ParticleRegistry.ROTATING_SOUL_PARTICLE.get(), player.getId())

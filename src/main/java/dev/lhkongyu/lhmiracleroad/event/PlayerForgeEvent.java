@@ -19,6 +19,7 @@ import dev.lhkongyu.lhmiracleroad.registry.ItemsRegistry;
 import dev.lhkongyu.lhmiracleroad.tool.ItemPunishmentTool;
 import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
 import dev.lhkongyu.lhmiracleroad.tool.PlayerAttributeTool;
+import dev.lhkongyu.lhmiracleroad.tool.SoulAmounts;
 import dev.lhkongyu.lhmiracleroad.tool.SyncTool;
 import dev.lhkongyu.lhmiracleroad.tool.particle.ParticleTool;
 import net.minecraft.network.chat.Component;
@@ -41,6 +42,7 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
+import java.math.RoundingMode;
 import java.util.Map;
 import java.util.Optional;
 
@@ -92,10 +94,10 @@ public class PlayerForgeEvent {
             againAttachAttribute(playerOccupationAttribute,player);
             playerOccupationAttribute.queueCurioPenaltyRefresh();
             ItemPunishmentTool.refreshPenalties(player, playerOccupationAttribute);
-            //死亡后的灵魂量
-            int soulCount = (int) (playerOccupationAttribute.getOccupationExperience() * LHMiracleRoadConfig.COMMON.SOUL_LOSS_COUNT.get());
-//            int soulCount = 0;
-            playerOccupationAttribute.setOccupationExperience(soulCount);
+            long retained = SoulAmounts.scale(playerOccupationAttribute.getOccupationExperience(),
+                    LHMiracleRoadConfig.COMMON.SOUL_LOSS_COUNT.get(), RoundingMode.DOWN);
+            playerOccupationAttribute.setOccupationExperience(retained);
+            SyncTool.synchronizationClient(playerOccupationAttribute, player);
         });
     }
 
@@ -260,8 +262,8 @@ public class PlayerForgeEvent {
                 if (optional.isPresent()) {
                     PlayerOccupationAttribute playerOccupationAttribute = optional.get();
                     //获取基础灵魂伤害的 50倍灵魂数量
-                    int pSoulStart = playerOccupationAttribute.getOccupationExperience();
-                    playerOccupationAttribute.addOccupationExperience((int) (event.getAmount() * 50));
+                    long pSoulStart = playerOccupationAttribute.getOccupationExperience();
+                    playerOccupationAttribute.addOccupationExperience((long) (event.getAmount() * 50));
                     SyncTool.synchronizationSoul(playerOccupationAttribute.getOccupationExperience(), (ServerPlayer) player, pSoulStart);
 
                 }

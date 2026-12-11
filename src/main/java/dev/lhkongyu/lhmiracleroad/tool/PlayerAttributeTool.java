@@ -195,7 +195,7 @@ public class PlayerAttributeTool {
 
         // Price every level before spending anything so a +10 request cannot partially succeed.
         int points = attributes.getPoints();
-        int souls = attributes.getOccupationExperience();
+        long souls = attributes.getOccupationExperience();
         for (int i = 0; i < count; i++) {
             if (points > 0) {
                 points--;
@@ -209,7 +209,7 @@ public class PlayerAttributeTool {
         return new UpgradePayment(points, souls);
     }
 
-    private record UpgradePayment(int remainingPoints, int remainingSouls) {
+    private record UpgradePayment(int remainingPoints, long remainingSouls) {
     }
 
     public static void resetLevel(ServerPlayer player, PlayerOccupationAttribute attributes) {

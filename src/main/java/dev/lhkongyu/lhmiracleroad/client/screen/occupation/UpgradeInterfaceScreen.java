@@ -306,7 +306,7 @@ public class UpgradeInterfaceScreen extends OccupationTextureScreen {
     @Override
     protected List<StatusRow> statusRows() {
         int points = 0;
-        int heldSoul = 0;
+        long heldSoul = 0;
         int requiredSoul = 0;
 
         PlayerOccupationAttribute occupationAttribute = playerOccupationAttribute();
@@ -321,7 +321,7 @@ public class UpgradeInterfaceScreen extends OccupationTextureScreen {
 
         return List.of(
                 new StatusRow(Component.translatable("lhmiracleroad.gui.attribute.text.points_label"), displayValue(points)),
-                new StatusRow(Component.translatable("lhmiracleroad.gui.attribute.text.hold_soul"), displayValue(heldSoul)),
+                new StatusRow(Component.translatable("lhmiracleroad.gui.attribute.text.hold_soul"), Component.literal(Long.toString(heldSoul))),
                 new StatusRow(Component.translatable("lhmiracleroad.gui.attribute.text.demand_soul"), displayValue(requiredSoul))
         );
     }

@@ -79,7 +79,9 @@ public class WaterBottleItem extends Item {
         int totalExperience = serverPlayer.totalExperience;
         serverPlayer.giveExperienceLevels((serverPlayer.experienceLevel + 1) * -1);
         serverPlayer.getCapability(PlayerOccupationAttributeProvider.PLAYER_OCCUPATION_ATTRIBUTE_PROVIDER).ifPresent(playerOccupationAttribute -> {
+            long previousSouls = playerOccupationAttribute.getOccupationExperience();
             playerOccupationAttribute.addOccupationExperience(totalExperience);
+            SyncTool.synchronizationSoul(playerOccupationAttribute.getOccupationExperience(), serverPlayer, previousSouls);
         });
         LHMiracleRoadTool.addItemStack(serverPlayer,Items.GLASS_BOTTLE.getDefaultInstance());
         itemStack.shrink(1);

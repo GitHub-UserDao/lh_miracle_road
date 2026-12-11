@@ -20,20 +20,25 @@ public class SoulHudOverlay implements IGuiOverlay {
     private static final int GROUP_HEIGHT = PANEL_HEIGHT * 2;
 
     public static long lastSoulGainTime = 0;
-    public static int lastSoulEndAmount = 0;
-    public static int lastSoulStartAmount = 0;
+    public static long lastSoulEndAmount = 0;
+    public static long lastSoulStartAmount = 0;
     public static final long HUD_DISPLAY_DURATION = 4000; // 显示4秒
-    public static Queue<Integer> integerSequence;
+    private static Queue<Long> soulSequence;
 
-    public static void obtainSoul(int soulStart,int soulEnd) {
+    public static void obtainSoul(long soulStart, long soulEnd) {
         lastSoulGainTime = System.currentTimeMillis();
         lastSoulEndAmount = soulEnd;
-        integerSequence = getIntegerSequence(soulStart,soulEnd);
+        soulSequence = getSoulSequence(soulStart, soulEnd);
         lastSoulStartAmount = soulStart;
     }
 
-    public static void synchronizeSoul(int soul) {
-        lastSoulEndAmount = soul;
+    public static void synchronizeSoul(long soul) {
+        if (lastSoulEndAmount != soul) {
+            lastSoulGainTime = 0;
+            lastSoulStartAmount = soul;
+            lastSoulEndAmount = soul;
+            soulSequence = null;
+        }
     }
 
     @Override
@@ -52,9 +57,9 @@ public class SoulHudOverlay implements IGuiOverlay {
             alpha = remain / (float) fadeDuration;
         }
 
-        int soul = lastSoulEndAmount;
-        if (integerSequence != null && !integerSequence.isEmpty()){
-            soul = integerSequence.poll();
+        long soul = lastSoulEndAmount;
+        if (soulSequence != null && !soulSequence.isEmpty()) {
+            soul = soulSequence.poll();
         }
 
         var config = LHMiracleRoadConfig.CLIENT;
@@ -77,19 +82,7 @@ public class SoulHudOverlay implements IGuiOverlay {
                 PANEL_WIDTH, PANEL_HEIGHT
         );
 
-        // 计算居中坐标
-        String soulStr = String.valueOf(soul);
-        int textWidth = font.width(soulStr);
-        int textX = iconX + (PANEL_WIDTH - textWidth) / 2;
-        int textY = iconY + (PANEL_HEIGHT - font.lineHeight) / 2 + 1;
-
-        guiGraphics.drawString(
-                font,
-                soulStr,
-                textX, textY,
-                (int)(0xFFFFFF | ((int)(alpha * 255) << 24)),
-                false
-        );
+        drawAmount(guiGraphics, font, Long.toString(soul), iconX, iconY, alpha);
 
         guiGraphics.setColor(1.0f, 1.0f, 1.0f, 1.0f);
         guiGraphics.pose().popPose();
@@ -115,22 +108,24 @@ public class SoulHudOverlay implements IGuiOverlay {
 //                PANEL_WIDTH, PANEL_HEIGHT
 //        );
 
-        // 计算居中坐标
-        soulStr = lastSoulStartAmount <= lastSoulEndAmount ? "+ " + (lastSoulEndAmount - lastSoulStartAmount) : "- " + (lastSoulStartAmount - lastSoulEndAmount);
-        textWidth = font.width(soulStr);
-        textX = iconX + (PANEL_WIDTH - textWidth) / 2;
-        textY = iconY + (PANEL_HEIGHT - font.lineHeight) / 2 + 1;
-
-        guiGraphics.drawString(
-                font,
-                soulStr,
-                textX, textY,
-                (int)(0xFFFFFF | ((int)(alpha * 255) << 24)),
-                false
-        );
+        long change = lastSoulEndAmount - lastSoulStartAmount;
+        String changeText = change >= 0 ? "+ " + change : "- " + -change;
+        drawAmount(guiGraphics, font, changeText, iconX, iconY, alpha);
 
         guiGraphics.setColor(1.0f, 1.0f, 1.0f, 1.0f);
         guiGraphics.pose().popPose();
+    }
+
+    private static void drawAmount(GuiGraphics graphics, Font font, String text, int x, int y, float alpha) {
+        int textWidth = font.width(text);
+        float scale = Math.min(1.0F, (PANEL_WIDTH - 4.0F) / Math.max(1, textWidth));
+        float textX = x + (PANEL_WIDTH - textWidth * scale) / 2.0F;
+        float textY = y + (PANEL_HEIGHT - font.lineHeight * scale) / 2.0F + 1.0F;
+        graphics.pose().pushPose();
+        graphics.pose().translate(textX, textY, 0.0F);
+        graphics.pose().scale(scale, scale, 1.0F);
+        graphics.drawString(font, text, 0, 0, 0xFFFFFF | ((int) (alpha * 255) << 24), false);
+        graphics.pose().popPose();
     }
 
     static HudPosition layout(SoulHudAnchor anchor, int screenWidth, int screenHeight, int offsetX, int offsetY) {
@@ -150,17 +145,16 @@ public class SoulHudOverlay implements IGuiOverlay {
 
     record HudPosition(int x, int y) {}
 
-    public static Queue<Integer> getIntegerSequence(int start,int end){
-        Queue<Integer> queue = new LinkedList<>();
+    static Queue<Long> getSoulSequence(long start, long end) {
+        Queue<Long> queue = new LinkedList<>();
         int steps = 125;
         int intervals = steps - 1; // 间隔数
 
-        int difference = end - start;
-
-        int step = difference / intervals;
+        long difference = end - start;
+        long step = difference / intervals;
 
         for (int i = 1; i < steps - 1; i++) {
-            int value = start + i * step;
+            long value = start + i * step;
             queue.add(value);
             if (value == end) return queue;
         }

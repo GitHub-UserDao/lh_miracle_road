@@ -51,11 +51,11 @@ public class SyncTool {
      * @param player
      * @param soulStart
      */
-    public static void synchronizationSoul(Integer occupationExperience, ServerPlayer player,Integer soulStart) {
+    public static void synchronizationSoul(long occupationExperience, ServerPlayer player, long soulStart) {
         synchronizationSoul(occupationExperience, player, soulStart, null);
     }
 
-    public static void synchronizationSoul(Integer occupationExperience, ServerPlayer player, Integer soulStart, Integer points) {
+    public static void synchronizationSoul(long occupationExperience, ServerPlayer player, long soulStart, Integer points) {
         UUID playerUUID = player.getUUID();
         JsonObject playerOccupationAttributeObject = new JsonObject();
         playerOccupationAttributeObject.addProperty("playerUUID",playerUUID.toString());

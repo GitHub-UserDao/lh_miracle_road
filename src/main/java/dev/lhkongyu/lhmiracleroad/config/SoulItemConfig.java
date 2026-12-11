@@ -7,11 +7,13 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
 import dev.lhkongyu.lhmiracleroad.data.ClientData;
+import dev.lhkongyu.lhmiracleroad.tool.SoulAmounts;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.fml.loading.FMLPaths;
 
 import java.io.IOException;
 import java.io.Reader;
+import java.math.RoundingMode;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -144,8 +146,8 @@ public final class SoulItemConfig {
     }
 
     public record DeathSoul(double multiplier, int skillPoints) {
-        public int successTotal(int currentSouls) {
-            return (int) Math.min(Integer.MAX_VALUE, Math.round(currentSouls * multiplier));
+        public long successTotal(long currentSouls) {
+            return SoulAmounts.scale(currentSouls, multiplier, RoundingMode.HALF_UP);
         }
     }
 }

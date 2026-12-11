@@ -330,7 +330,7 @@ public class AttributeGem {
                         player.getCapability(PlayerOccupationAttributeProvider.PLAYER_OCCUPATION_ATTRIBUTE_PROVIDER).resolve();
                 if (optional.isEmpty()) return amount;
                 PlayerOccupationAttribute playerOccupationAttribute = optional.get();
-                int soulCount = playerOccupationAttribute.getOccupationExperience();
+                long soulCount = playerOccupationAttribute.getOccupationExperience();
                 float bonus = soulCount * config.SOUL_PLAYER_BONUS_PER_SOUL.get().floatValue();
                 amount += amount * bonus;
             }else {

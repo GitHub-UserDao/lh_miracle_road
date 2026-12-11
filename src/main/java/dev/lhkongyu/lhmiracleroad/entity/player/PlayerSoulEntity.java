@@ -6,6 +6,7 @@ import dev.lhkongyu.lhmiracleroad.config.LHMiracleRoadConfig;
 import dev.lhkongyu.lhmiracleroad.client.particle.soul.SoulParticleOption;
 import dev.lhkongyu.lhmiracleroad.registry.EntityRegistry;
 import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
+import dev.lhkongyu.lhmiracleroad.tool.SoulAmounts;
 import dev.lhkongyu.lhmiracleroad.tool.SyncTool;
 import dev.lhkongyu.lhmiracleroad.tool.particle.ParticleTool;
 import net.minecraft.core.BlockPos;
@@ -26,6 +27,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LightBlock;
 import net.minecraftforge.fluids.FluidType;
 
+import java.math.RoundingMode;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -37,7 +39,7 @@ public class PlayerSoulEntity extends Entity {
 
     private Entity cachedOwner;
 
-    private int soulCount;
+    private long soulCount;
 
     private static final EntityDataAccessor<Integer> DURATION = SynchedEntityData.defineId(PlayerSoulEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Optional<UUID>> SOUL_UUID = SynchedEntityData.defineId(PlayerSoulEntity.class, EntityDataSerializers.OPTIONAL_UUID);
@@ -73,12 +75,12 @@ public class PlayerSoulEntity extends Entity {
         this.getEntityData().set(DURATION, duration);
     }
 
-    public int getSoulCount() {
+    public long getSoulCount() {
         return soulCount;
     }
 
-    public void setSoulCount(int soulCount) {
-        this.soulCount = soulCount;
+    public void setSoulCount(long soulCount) {
+        this.soulCount = Math.max(0L, soulCount);
     }
 
     public PlayerSoulEntity(EntityType<?> entityType, Level level) {
@@ -94,8 +96,9 @@ public class PlayerSoulEntity extends Entity {
         this.setInvulnerable(true);
         this.setNoGravity(true);
         owner.getCapability(PlayerOccupationAttributeProvider.PLAYER_OCCUPATION_ATTRIBUTE_PROVIDER).ifPresent(playerOccupationAttribute -> {
-            int soulCount = playerOccupationAttribute.getOccupationExperience() - (int) (playerOccupationAttribute.getOccupationExperience() * LHMiracleRoadConfig.COMMON.SOUL_LOSS_COUNT.get());
-            this.setSoulCount(soulCount);
+            long balance = playerOccupationAttribute.getOccupationExperience();
+            long retained = SoulAmounts.scale(balance, LHMiracleRoadConfig.COMMON.SOUL_LOSS_COUNT.get(), RoundingMode.DOWN);
+            this.setSoulCount(balance - retained);
         });
 
         setSoulProfile(owner.getGameProfile());
@@ -163,17 +166,17 @@ public class PlayerSoulEntity extends Entity {
     }
 
     public void getSoul(Player player,Level level){
-        if (getOwner() == null) return;
+        Entity owner = getOwner();
+        if (owner == null || isRemoved() || !(player instanceof ServerPlayer serverPlayer)
+                || !(level instanceof ServerLevel serverLevel)) return;
         player.getCapability(PlayerOccupationAttributeProvider.PLAYER_OCCUPATION_ATTRIBUTE_PROVIDER).ifPresent(playerOccupationAttribute -> {
-            int soulCount = getSoulCount();
-            if (!getOwner().equals(player)){
-                soulCount = (int) (soulCount * .3);
-            }
+            long soulCount = owner.equals(player) ? getSoulCount()
+                    : SoulAmounts.scale(getSoulCount(), 0.3, RoundingMode.DOWN);
 
-            ParticleTool.getSoulParticle((ServerLevel) level, (ServerPlayer) player,soulCount,150,200,this);
-            int pSoulStart = playerOccupationAttribute.getOccupationExperience();
-            playerOccupationAttribute.setOccupationExperience(playerOccupationAttribute.getOccupationExperience() + soulCount);
-            SyncTool.synchronizationSoul(playerOccupationAttribute.getOccupationExperience(), (ServerPlayer) player,pSoulStart);
+            ParticleTool.getSoulParticle(serverLevel, serverPlayer, soulCount, 150, 200, this);
+            long previousSouls = playerOccupationAttribute.getOccupationExperience();
+            playerOccupationAttribute.addOccupationExperience(soulCount);
+            SyncTool.synchronizationSoul(playerOccupationAttribute.getOccupationExperience(), serverPlayer, previousSouls);
             clean();
         });
     }
@@ -197,7 +200,7 @@ public class PlayerSoulEntity extends Entity {
     @Override
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         compoundTag.putInt("Duration", this.getDuration());
-        compoundTag.putInt("SoulCount", this.getSoulCount());
+        compoundTag.putLong("SoulCount", this.getSoulCount());
 
         if (this.ownerUUID != null) {
             compoundTag.putUUID("Owner", this.ownerUUID);
@@ -218,7 +221,7 @@ public class PlayerSoulEntity extends Entity {
     @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         this.setDuration(compoundTag.getInt("Duration"));
-        this.setSoulCount(compoundTag.getInt("SoulCount"));
+        this.setSoulCount(SoulAmounts.readSaved(compoundTag, "SoulCount"));
         if (compoundTag.hasUUID("Owner")) {
             this.ownerUUID = compoundTag.getUUID("Owner");
             this.cachedOwner = null;
