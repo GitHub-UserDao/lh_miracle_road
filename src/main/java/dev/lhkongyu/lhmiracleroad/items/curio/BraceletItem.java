@@ -6,6 +6,7 @@ import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig.Stat;
 import dev.lhkongyu.lhmiracleroad.items.curio.bracelet.AbyssbindBracelet;
 import dev.lhkongyu.lhmiracleroad.items.curio.bracelet.HunterMark;
 import dev.lhkongyu.lhmiracleroad.items.curio.ring.*;
+import dev.lhkongyu.lhmiracleroad.registry.EffectRegistry;
 import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -89,6 +90,13 @@ public class BraceletItem extends LHMiracleRoadCurioItem {
             for (String string : strings){
                 lines.add(Component.literal(string).withStyle(ChatFormatting.DARK_PURPLE));
             }
+
+            Player viewer = Minecraft.getInstance().player;
+            var mark = viewer == null ? null : viewer.getEffect(EffectRegistry.HUNTER_MARK.get());
+            // The vanilla effect packet carries the amplifier as a signed byte.
+            int layers = mark == null ? 0 : (mark.getAmplifier() & 0xFF) + 1;
+            lines.add(Component.translatable(item.getDescriptionId() + ".tooltip.current_stacks", layers)
+                    .withStyle(ChatFormatting.GOLD));
         }else if (item.getDescriptionId().equals("item.lhmiracleroad.abyssbind_bracelet")){
             MutableComponent detailsA = Component.translatable(item.getDescriptionId() + ".tooltip.details.1");
             List<String> strings = LHMiracleRoadTool.baseTextWidthSplitText(font,detailsA,baseMaxWidth * 32,0,0);

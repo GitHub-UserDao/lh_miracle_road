@@ -29,7 +29,7 @@ import org.joml.Vector3f;
 
 public class AbnormalTool {
     public static final double DEFAULT_BLEED_BASE_DAMAGE = 4.0;
-    public static final double DEFAULT_BLEED_MAX_HEALTH_FACTOR = 0.055;
+    public static final double DEFAULT_BLEED_MAX_HEALTH_FACTOR = 0.044;
     public static final double DEFAULT_BLEED_CURRENT_HEALTH_FACTOR = 0.1;
     public static final double DEFAULT_BLEED_CURRENT_HEALTH_DAMAGE_CAP = 10.0;
 
@@ -42,10 +42,10 @@ public class AbnormalTool {
     public static final double DEFAULT_POISON_MAX_HEALTH_FACTOR = 0.005;
 
     public static final double DEFAULT_SAKURA_SLASH_BASE_DAMAGE_PER_PULSE = 0.5;
-    public static final double DEFAULT_SAKURA_SLASH_ATTACK_DAMAGE_FACTOR = 0.005;
+    public static final double DEFAULT_SAKURA_SLASH_ATTACK_DAMAGE_FACTOR = 0.06;
 
-    public static final double DEFAULT_BLACK_FLAME_BASE_DAMAGE_PER_PULSE = 0.2;
-    public static final double DEFAULT_BLACK_FLAME_MAX_HEALTH_FACTOR = 0.002;
+    public static final double DEFAULT_BLACK_FLAME_BASE_DAMAGE_PER_PULSE = 0.15;
+    public static final double DEFAULT_BLACK_FLAME_MAX_HEALTH_FACTOR = 0.0015;
 
     private static final int HEALTH_PER_STAGE = 20;
     private static final ThreadLocal<NonImpactHit> NON_IMPACT_HIT = new ThreadLocal<>();

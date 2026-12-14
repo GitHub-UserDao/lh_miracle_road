@@ -372,6 +372,7 @@
   "item.lhmiracleroad.berserk_bracelet.tooltip.details": "似乎被诅咒过，令人狂暴不安。",
   "item.lhmiracleroad.heavy_bracelet.tooltip.details": "大师的杰作，令人身心舒坦。",
   "item.lhmiracleroad.hunter_mark.tooltip.details.1": "传奇狩猎大师的遗物，似乎可刻上%s道痕迹。",
+  "item.lhmiracleroad.hunter_mark.tooltip.current_stacks": "当前层数：%s",
   "item.lhmiracleroad.hunter_mark.tooltip.details.2": "每道痕迹提升 0.2% 的伤害。",
   "item.lhmiracleroad.lucky_bracelet.tooltip.details": "天眷宠儿。",
   "item.lhmiracleroad.whisper_ring.tooltip.details.1": "身轻如燕，坠地如羽。",

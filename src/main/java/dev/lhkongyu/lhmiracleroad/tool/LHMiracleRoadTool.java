@@ -392,8 +392,13 @@ public class LHMiracleRoadTool {
     }
 
     public static void attackMagicHurt(LivingEntity source,LivingEntity target,ResourceKey<DamageType> resourceKey,float damage){
+        attackMagicHurt(source, target, resourceKey, damage, 1.0F);
+    }
+
+    public static void attackMagicHurt(LivingEntity source, LivingEntity target, ResourceKey<DamageType> resourceKey,
+                                      float damage, float damageScale) {
         DamageSource src = LHMiracleRoadTool.getDamageSource(source, resourceKey);
-        float adjustedDamage = AttributeGem.attributeAdditionalDamage(damage, src, target, source);
+        float adjustedDamage = AttributeGem.attributeAdditionalDamage(damage, src, target, source, damageScale);
         if (target.hurt(src, adjustedDamage) && resourceKey.equals(SpellDamageTypes.HOLY_MAGIC)
                 && source.level() instanceof ServerLevel level && damage > 0.0F && Float.isFinite(damage)) {
             MagicRelease.createHolyStrike(level, source, target, damage);

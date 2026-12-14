@@ -192,23 +192,33 @@ public class AttributeGem {
         };
     }
 
-    public static void getAttributeDamage(LivingEntity source, LivingEntity target, DustInfusion.Coating dust){
-        getAttributeDamage(source,target,LHMiracleRoadAttributes.FLAME_ATTRIBUTE_DAMAGE, SpellDamageTypes.FLAME_MAGIC, dust);
+    public static void getAttributeDamage(LivingEntity source, LivingEntity target, DustInfusion.Coating dust, float hitDamage) {
+        double attackDamage = LHMiracleRoadTool.getAttributeValue(source.getAttribute(Attributes.ATTACK_DAMAGE));
+        float damageScale = attributeDamageScale(hitDamage, attackDamage);
+        if (damageScale <= 0.0F) return;
+
+        getAttributeDamage(source,target,LHMiracleRoadAttributes.FLAME_ATTRIBUTE_DAMAGE, SpellDamageTypes.FLAME_MAGIC, dust, damageScale);
         float blackFlame = (float) DustInfusion.attackAttribute(source, LHMiracleRoadAttributes.BLACK_FLAME_ATTRIBUTE_DAMAGE, dust);
         if (blackFlame > 0.0F && Float.isFinite(blackFlame) && target.isAlive()
-                && target.hurt(new BlackFlameDamageSource(source), blackFlame)
+                && target.hurt(new BlackFlameDamageSource(source), blackFlame * damageScale)
                 && target.isAlive()) {
             AbnormalTool.applyBlackFlame(target, source);
         }
-        getAttributeDamage(source,target,LHMiracleRoadAttributes.LIGHTNING_ATTRIBUTE_DAMAGE, SpellDamageTypes.LIGHTNING_MAGIC, dust);
-        getAttributeDamage(source,target,LHMiracleRoadAttributes.DARK_ATTRIBUTE_DAMAGE, SpellDamageTypes.DARK_MAGIC, dust);
-        getAttributeDamage(source,target,LHMiracleRoadAttributes.HOLY_ATTRIBUTE_DAMAGE, SpellDamageTypes.HOLY_MAGIC, dust);
-        getAttributeDamage(source,target,LHMiracleRoadAttributes.MAGIC_ATTRIBUTE_DAMAGE, SpellDamageTypes.MAGIC, dust);
-        getAttributeDamage(source,target,LHMiracleRoadAttributes.SOUL_ATTRIBUTE_DAMAGE, SpellDamageTypes.SOUL_MAGIC, dust);
+        getAttributeDamage(source,target,LHMiracleRoadAttributes.LIGHTNING_ATTRIBUTE_DAMAGE, SpellDamageTypes.LIGHTNING_MAGIC, dust, damageScale);
+        getAttributeDamage(source,target,LHMiracleRoadAttributes.DARK_ATTRIBUTE_DAMAGE, SpellDamageTypes.DARK_MAGIC, dust, damageScale);
+        getAttributeDamage(source,target,LHMiracleRoadAttributes.HOLY_ATTRIBUTE_DAMAGE, SpellDamageTypes.HOLY_MAGIC, dust, damageScale);
+        getAttributeDamage(source,target,LHMiracleRoadAttributes.MAGIC_ATTRIBUTE_DAMAGE, SpellDamageTypes.MAGIC, dust, damageScale);
+        getAttributeDamage(source,target,LHMiracleRoadAttributes.SOUL_ATTRIBUTE_DAMAGE, SpellDamageTypes.SOUL_MAGIC, dust, damageScale);
+    }
+
+    static float attributeDamageScale(float hitDamage, double attackDamage) {
+        if (!(hitDamage > 0.0F) || !Float.isFinite(hitDamage)) return 0.0F;
+        if (!(attackDamage > 0.0) || !Double.isFinite(attackDamage)) return 1.0F;
+        return (float) Math.min(2.0, hitDamage / attackDamage);
     }
 
     private static void getAttributeDamage(LivingEntity source, LivingEntity target, Attribute attributeDamage,
-                                           ResourceKey<DamageType> resourceKey, DustInfusion.Coating dust){
+                                           ResourceKey<DamageType> resourceKey, DustInfusion.Coating dust, float damageScale) {
         float attributeInstanceDamage = (float) DustInfusion.attackAttribute(source, attributeDamage, dust);
 
         if (attributeInstanceDamage > 0) {
@@ -216,7 +226,7 @@ public class AttributeGem {
             if (resourceKey.equals(SpellDamageTypes.FLAME_MAGIC)){
                 target.setRemainingFireTicks(10);
             }
-            LHMiracleRoadTool.attackMagicHurt(source,target,resourceKey,attributeInstanceDamage);
+            LHMiracleRoadTool.attackMagicHurt(source, target, resourceKey, attributeInstanceDamage, damageScale);
 
             if (resourceKey.equals(SpellDamageTypes.LIGHTNING_MAGIC)){
                 float luck = 0;
@@ -318,21 +328,27 @@ public class AttributeGem {
     /**
      * 高级属性附加伤害效果
      */
-    public static float attributeAdditionalDamage(float amount,DamageSource damageSource,LivingEntity target,LivingEntity source){
+    public static float attributeAdditionalDamage(float amount, DamageSource damageSource, LivingEntity target, LivingEntity source) {
+        return attributeAdditionalDamage(amount, damageSource, target, source, 1.0F);
+    }
+
+    public static float attributeAdditionalDamage(float amount, DamageSource damageSource, LivingEntity target,
+                                                  LivingEntity source, float damageScale) {
+        float damage = amount * damageScale;
         var config = LHMiracleRoadConfig.COMMON;
         if (damageSource.is(SpellDamageTypes.DARK_MAGIC)){
-            amount += target.getHealth() * config.DARK_CURRENT_HEALTH_BONUS_FACTOR.get().floatValue();
+            damage += target.getHealth() * config.DARK_CURRENT_HEALTH_BONUS_FACTOR.get().floatValue();
         }else if (damageSource.is(SpellDamageTypes.HOLY_MAGIC)){
-            if (target.getMobType() == MobType.UNDEAD) amount *= 1.5F;
+            if (target.getMobType() == MobType.UNDEAD) damage += amount * 0.5F;
         }else if (damageSource.is(SpellDamageTypes.SOUL_MAGIC)){
             if (source instanceof ServerPlayer player){
                 Optional<PlayerOccupationAttribute> optional =
                         player.getCapability(PlayerOccupationAttributeProvider.PLAYER_OCCUPATION_ATTRIBUTE_PROVIDER).resolve();
-                if (optional.isEmpty()) return amount;
+                if (optional.isEmpty()) return damage;
                 PlayerOccupationAttribute playerOccupationAttribute = optional.get();
                 long soulCount = playerOccupationAttribute.getOccupationExperience();
                 float bonus = soulCount * config.SOUL_PLAYER_BONUS_PER_SOUL.get().floatValue();
-                amount += amount * bonus;
+                damage += amount * bonus;
             }else {
                 int hp = (int) LHMiracleRoadTool.getAttributeValue(target.getAttribute(Attributes.MAX_HEALTH));
                 int atk = (int) LHMiracleRoadTool.getAttributeValue(target.getAttribute(Attributes.ATTACK_DAMAGE));
@@ -343,15 +359,15 @@ public class AttributeGem {
                 entityDroppedXp = Math.max(entityDroppedXp,15);
                 int expValue = LHMiracleRoadTool.evaluateSoulReward(entityDroppedXp, hp, atk, arm, atou, buff);
                 float bonus = expValue * config.SOUL_NON_PLAYER_BONUS_PER_SOUL.get().floatValue();
-                amount += amount * Math.min(bonus, config.SOUL_NON_PLAYER_BONUS_CAP.get().floatValue());
+                damage += amount * Math.min(bonus, config.SOUL_NON_PLAYER_BONUS_CAP.get().floatValue());
             }
         }else if (damageSource.is(SpellDamageTypes.LIGHTNING_MAGIC)){
             int arm = (int) LHMiracleRoadTool.getAttributeValue(target.getAttribute(Attributes.ARMOR));
             float bonus = arm * config.LIGHTNING_ARMOR_BONUS_PER_POINT.get().floatValue();
-            amount += amount * Math.min(bonus, config.LIGHTNING_ARMOR_BONUS_CAP.get().floatValue());
+            damage += amount * Math.min(bonus, config.LIGHTNING_ARMOR_BONUS_CAP.get().floatValue());
         }
 
-        return amount;
+        return damage;
     }
 
 }

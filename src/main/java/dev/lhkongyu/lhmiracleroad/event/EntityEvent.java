@@ -40,6 +40,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.event.entity.EntityAttributeModificationEvent;
 import net.minecraftforge.event.entity.living.*;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -135,7 +136,7 @@ public class EntityEvent {
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onLivingHurt(LivingHurtEvent event) {
         LivingEntity target = event.getEntity();
 //        entity.invulnerableTime = 0;
@@ -144,7 +145,7 @@ public class EntityEvent {
                     && (event.getSource().is(DamageTypes.MOB_ATTACK) || event.getSource().is(DamageTypes.PLAYER_ATTACK)
                     || event.getSource().is(DamageTypeTags.IS_PROJECTILE))) {
                 DustInfusion.Coating dust = DustInfusion.getAttackCoating(source, event.getSource().getDirectEntity());
-                AttributeGem.getAttributeDamage(source, target, dust);
+                AttributeGem.getAttributeDamage(source, target, dust, event.getAmount());
                 AbnormalTool.attackAbnormalBuildup(target, source, dust);
                 AttributeGem.attackParticleSpecialEffects(source, target, dust);
             }

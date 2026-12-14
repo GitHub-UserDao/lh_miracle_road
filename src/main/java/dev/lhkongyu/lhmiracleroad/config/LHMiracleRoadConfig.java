@@ -283,13 +283,14 @@ public class LHMiracleRoadConfig {
             LIGHTNING_ARMOR_BONUS_CAP = builder.comment("Maximum extra lightning damage from armor as a multiplier of base damage. 1.0 caps the bonus at one additional base hit.")
                     .defineInRange("lightning_armor_bonus_cap", 100.0, 0.0, Float.MAX_VALUE);
             DARK_CURRENT_HEALTH_BONUS_FACTOR = builder.comment("Fraction of the target's current health added to dark damage. 0.04 means four percent.")
-                    .defineInRange("dark_current_health_bonus_factor", 0.04, 0.0, Float.MAX_VALUE);
+                    .defineInRange("dark_current_health_bonus_factor", 0.025, 0.0, Float.MAX_VALUE);
             SOUL_PLAYER_BONUS_PER_SOUL = builder.comment("Extra soul damage as a fraction of base damage per soul held by the attacking player.")
                     .defineInRange("soul_player_bonus_per_soul", 0.0000002, 0.0, Float.MAX_VALUE);
             SOUL_NON_PLAYER_BONUS_PER_SOUL = builder.comment("Extra soul damage as a fraction of base damage per estimated soul reward of the target when the attacker is not a player.")
                     .defineInRange("soul_non_player_bonus_per_soul", 0.000005, 0.0, Float.MAX_VALUE);
             SOUL_NON_PLAYER_BONUS_CAP = builder.comment("Maximum extra soul damage for non-player attacks as a multiplier of base damage. 1.0 caps the bonus at one additional base hit.")
                     .defineInRange("soul_non_player_bonus_cap", 100.0, 0.0, Float.MAX_VALUE);
+            
             builder.pop();
         }
 

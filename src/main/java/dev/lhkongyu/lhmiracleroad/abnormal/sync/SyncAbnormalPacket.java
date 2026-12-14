@@ -1,6 +1,7 @@
 package dev.lhkongyu.lhmiracleroad.abnormal.sync;
 
 import dev.lhkongyu.lhmiracleroad.abnormal.AbnormalData;
+import dev.lhkongyu.lhmiracleroad.abnormal.AbnormalTargetIcons;
 import dev.lhkongyu.lhmiracleroad.abnormal.AbnormalType;
 import dev.lhkongyu.lhmiracleroad.abnormal.capability.AbnormalProvider;
 import dev.lhkongyu.lhmiracleroad.abnormal.capability.IAbnormalCapability;
@@ -61,7 +62,10 @@ public class SyncAbnormalPacket {
         context.enqueueWork(() -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.level == null || !(mc.level.getEntity(packet.entityId) instanceof LivingEntity living)) return;
-            living.getCapability(AbnormalProvider.CAPABILITY).ifPresent(cap -> packet.applyTo(cap, Util.getMillis()));
+            living.getCapability(AbnormalProvider.CAPABILITY).ifPresent(cap -> {
+                packet.applyTo(cap, Util.getMillis());
+                if (living != mc.player) AbnormalTargetIcons.track(living);
+            });
         });
         context.setPacketHandled(true);
     }
@@ -70,11 +74,8 @@ public class SyncAbnormalPacket {
         for (AbnormalType type : TYPES) {
             AbnormalData data = capability.get(type);
             BarState state = states[type.ordinal()];
-            data.maxBuildup = state.maxBuildup();
-            data.buildup = state.buildup();
-            data.activeUntilTick = state.activeUntilTick();
+            data.syncClient(state.maxBuildup(), state.buildup(), state.activeUntilTick(), type == triggeredType, now);
         }
-        if (triggeredType != null) capability.get(triggeredType).lastTriggerMillis = now;
     }
 
     private record BarState(int maxBuildup, float buildup, long activeUntilTick) {}

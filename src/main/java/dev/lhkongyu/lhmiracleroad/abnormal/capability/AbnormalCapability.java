@@ -56,13 +56,15 @@ public class AbnormalCapability implements IAbnormalCapability {
         if (data.active)
             return false;
 
-        data.buildup += value;
+        long gameTime = target.level().getGameTime();
+        data.buildup += data.applyFatigue(value, gameTime);
 
         data.lastAttacker = source.getUUID();
         data.lastAttackTime = System.currentTimeMillis();
 
         if (data.buildup >= data.maxBuildup) {
             data.buildup = data.maxBuildup;
+            data.onBuildupTriggered(gameTime);
             trigger(type, source, target, data);
             return true;
         }

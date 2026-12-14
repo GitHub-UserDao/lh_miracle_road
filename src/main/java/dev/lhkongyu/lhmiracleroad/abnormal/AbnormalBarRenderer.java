@@ -21,6 +21,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.CustomizeGuiOverlayEvent;
 import net.minecraftforge.client.event.RenderGuiEvent;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
 import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 import net.minecraftforge.client.extensions.common.IClientMobEffectExtensions;
@@ -31,7 +32,7 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = LHMiracleRoad.MODID, value = Dist.CLIENT)
 public final class AbnormalBarRenderer implements IGuiOverlay {
     private static final ResourceLocation TEXTURE = new ResourceLocation(LHMiracleRoad.MODID, "textures/gui/abnormal.png");
-    private static final ResourceLocation ICON_FRAME = abnormalTexture("frame");
+    static final ResourceLocation ICON_FRAME = abnormalTexture("frame");
     private static final ResourceLocation BLEED_ICON = abnormalTexture("bleed");
     private static final ResourceLocation FROST_ICON = abnormalTexture("frost");
     private static final ResourceLocation POISON_ICON = abnormalTexture("poison");
@@ -41,16 +42,16 @@ public final class AbnormalBarRenderer implements IGuiOverlay {
     private static final AbnormalType[] STATUS_ORDER = AbnormalType.values();
     private static final double TARGET_RANGE = 24.0;
     private static final long TARGET_HOLD_MILLIS = 600;
-    private static final long TRIGGER_FLASH_MILLIS = 260;
+    static final long TRIGGER_FLASH_MILLIS = 260;
     private static final int TEXTURE_WIDTH = 117;
     private static final int FRAME_HEIGHT = 13;
     private static final int FILL_INSET = 3;
     private static final int FILL_HEIGHT = 7;
     private static final int FILL_WIDTH = TEXTURE_WIDTH - 2 * FILL_INSET;
     private static final int TEXTURE_HEIGHT = FRAME_HEIGHT + 6 * FILL_HEIGHT;
-    private static final int ICON_SIZE = 16;
-    private static final int ICON_FRAME_SIZE = 18;
-    private static final int ICON_INSET = (ICON_FRAME_SIZE - ICON_SIZE) / 2;
+    static final int ICON_SIZE = 16;
+    static final int ICON_FRAME_SIZE = 18;
+    static final int ICON_INSET = (ICON_FRAME_SIZE - ICON_SIZE) / 2;
     private static final int BAR_OFFSET_X = ICON_FRAME_SIZE + 3;
     private static final int WIDTH = BAR_OFFSET_X + TEXTURE_WIDTH;
     private static final int HEADER_HEIGHT = 11;
@@ -60,6 +61,13 @@ public final class AbnormalBarRenderer implements IGuiOverlay {
     private LivingEntity focused;
     private long lastAimMillis;
     private int lastPickTick = -1;
+
+    @SubscribeEvent
+    public static void onWorldRender(RenderLevelStageEvent event) {
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
+            AbnormalTargetIcons.captureView(event);
+        }
+    }
 
     @SubscribeEvent
     public static void onGuiFrame(RenderGuiEvent.Pre event) {
@@ -84,6 +92,7 @@ public final class AbnormalBarRenderer implements IGuiOverlay {
         }
 
         long now = Util.getMillis();
+        AbnormalTargetIcons.drawTracked(gui, graphics, player, partialTick, now);
         LivingEntity target = updateFocus(minecraft, player, now);
         if (target == null) return;
 
@@ -92,14 +101,10 @@ public final class AbnormalBarRenderer implements IGuiOverlay {
             for (AbnormalType type : STATUS_ORDER) {
                 AbnormalData data = cap.get(type);
                 boolean flash = data.triggeredWithin(now, TRIGGER_FLASH_MILLIS);
-                float progress = data.maxBuildup > 0 && Float.isFinite(data.buildup)
-                        ? Mth.clamp(data.buildup / data.maxBuildup, 0.0F, 1.0F) : 0.0F;
-                boolean countdown = type.hasTimedDamage() && data.activeUntilTick > 0;
-                if (countdown) {
-                    double remaining = data.activeUntilTick - target.level().getGameTime() - partialTick;
-                    progress = Mth.clamp((float) (remaining / AbnormalType.TIMED_DURATION_TICKS), 0.0F, 1.0F);
+                float progress = data.barProgress(target.level().getGameTime(), partialTick);
+                if (progress > 0.0F || flash) {
+                    bars.add(new BarData(type, progress, flash, data.activeUntilTick <= 0));
                 }
-                if (progress > 0.0F || flash) bars.add(new BarData(type, progress, flash, !countdown));
             }
             if (bars.isEmpty()) return;
 
@@ -233,7 +238,7 @@ public final class AbnormalBarRenderer implements IGuiOverlay {
         return new ResourceLocation(LHMiracleRoad.MODID, "textures/gui/abnormal/" + name + ".png");
     }
 
-    private static ResourceLocation icon(AbnormalType type) {
+    static ResourceLocation icon(AbnormalType type) {
         return switch (type) {
             case BLEED -> BLEED_ICON;
             case FROST -> FROST_ICON;
