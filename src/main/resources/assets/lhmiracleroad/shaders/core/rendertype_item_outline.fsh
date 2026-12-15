@@ -1,6 +1,8 @@
 #version 150
 
 uniform sampler2D Sampler0;
+uniform sampler2D Sampler4;
+uniform ivec4 OutlineCrop;
 uniform float OutlinePhase;
 uniform float OutlineStrength;
 uniform float SurfaceTint;
@@ -26,6 +28,12 @@ void main() {
         float brightness = dot(mask.rgb, vec3(0.2126, 0.7152, 0.0722));
         fragColor = vec4(vertexColor.rgb * mix(0.46, 1.0, brightness), vertexColor.a * mask.a * SurfaceTint);
         return;
+    }
+
+    if (OutlineCrop.z > 0) {
+        ivec2 pixel = ivec2(gl_FragCoord.xy) - OutlineCrop.xy;
+        if (all(greaterThanEqual(pixel, ivec2(0))) && all(lessThan(pixel, OutlineCrop.zw))
+                && texelFetch(Sampler4, pixel, 0).a > 0.5) discard;
     }
 
     float path = dot(itemPosition, vec2(0.58, 0.42)) * 0.82 - OutlinePhase;

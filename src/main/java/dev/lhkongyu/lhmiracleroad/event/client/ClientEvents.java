@@ -3,13 +3,13 @@ package dev.lhkongyu.lhmiracleroad.event.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttributeProvider;
+import dev.lhkongyu.lhmiracleroad.client.render.DustCoatingAnimation;
 import dev.lhkongyu.lhmiracleroad.client.screen.occupation.OccupationChooseScreen;
 import dev.lhkongyu.lhmiracleroad.client.screen.occupation.OccupationLoadingScreen;
 import dev.lhkongyu.lhmiracleroad.client.screen.occupation.UpgradeInterfaceScreen;
 import dev.lhkongyu.lhmiracleroad.data.ClientData;
 import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig;
 import dev.lhkongyu.lhmiracleroad.config.strengthen.StrengthenConfig;
-import dev.lhkongyu.lhmiracleroad.items.dust.HandAppliedDustItem;
 import dev.lhkongyu.lhmiracleroad.items.skill.WeaponSkillItem;
 import dev.lhkongyu.lhmiracleroad.items.trophy.TrophyManager;
 import dev.lhkongyu.lhmiracleroad.packet.PlayerChannel;
@@ -39,9 +39,8 @@ public class ClientEvents {
     public static final KeyMapping LH_MIRACLE_ROAD_TREE_KEY =
             new KeyMapping(
                     "key.display_miracle_road", GLFW.GLFW_KEY_H, "key.categories." + LHMiracleRoad.MODID);
-    // Keep the original key ID so existing remaps in options.txt still apply.
     private static final KeyMapping WEAPON_SKILL_KEY =
-            new KeyMapping("key.lhmiracleroad.hammer_slam", KeyConflictContext.IN_GAME,
+            new KeyMapping(WeaponSkillItem.KEY_ID, KeyConflictContext.IN_GAME,
                     InputConstants.Type.MOUSE, GLFW.GLFW_MOUSE_BUTTON_RIGHT, "key.categories." + LHMiracleRoad.MODID);
 
     @SubscribeEvent
@@ -72,7 +71,7 @@ public class ClientEvents {
         private static int hintTicks;
         private static OccupationHint pendingHint;
         private static boolean waitingForInitialTerrain;
-        private static boolean weaponSkillRequested;
+        private static WeaponSkillRequest pendingSkill;
 
         @SubscribeEvent
         public static void onLogin(ClientPlayerNetworkEvent.LoggingIn event) {
@@ -95,7 +94,7 @@ public class ClientEvents {
             hintTicks = 0;
             pendingHint = null;
             waitingForInitialTerrain = false;
-            weaponSkillRequested = false;
+            pendingSkill = null;
             ClientData.OCCUPATION_CATALOG.clear();
             ClientData.STARTER_ITEM_PREVIEWS.clear();
             ClientData.resetEquipment(null);
@@ -145,25 +144,26 @@ public class ClientEvents {
         private static boolean queueWeaponSkill(InputConstants.Key key) {
             Minecraft minecraft = Minecraft.getInstance();
             if (!WEAPON_SKILL_KEY.isActiveAndMatches(key) || !canRequestWeaponSkill(minecraft)) return false;
-            if (minecraft.options.keyUse.isActiveAndMatches(key) && HandAppliedDustItem.canCoatOtherHand(minecraft.player)) {
-                return false;
-            }
-            weaponSkillRequested = true;
-            return true;
+            if (pendingSkill != null || DustCoatingAnimation.blocksSkill(minecraft.player)) return true;
+            pendingSkill = WeaponSkillRequest.forPlayer(minecraft.player);
+            return pendingSkill != null;
         }
 
         private static boolean canRequestWeaponSkill(Minecraft minecraft) {
             Player player = minecraft.player;
             return minecraft.screen == null && minecraft.getOverlay() == null && minecraft.mouseHandler.isMouseGrabbed()
-                    && player != null && WeaponSkillItem.canActivate(player);
+                    && player != null && player.isAlive() && !player.isSpectator() && !player.isUsingItem();
         }
 
         @SubscribeEvent
         public static void sendWeaponSkillRequest(TickEvent.ClientTickEvent event) {
-            if (event.phase != TickEvent.Phase.END || !weaponSkillRequested) return;
-            weaponSkillRequested = false;
-            if (canRequestWeaponSkill(Minecraft.getInstance())) {
-                PlayerChannel.sendToServer(new WeaponSkillRequest());
+            if (event.phase != TickEvent.Phase.END || pendingSkill == null) return;
+            WeaponSkillRequest request = pendingSkill;
+            pendingSkill = null;
+            Minecraft minecraft = Minecraft.getInstance();
+            if (canRequestWeaponSkill(minecraft) && request.equals(WeaponSkillRequest.forPlayer(minecraft.player))) {
+                DustCoatingAnimation.interruptFlourish(minecraft.player);
+                PlayerChannel.sendToServer(request);
             }
         }
 

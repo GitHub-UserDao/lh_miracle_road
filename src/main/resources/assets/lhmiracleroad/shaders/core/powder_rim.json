@@ -8,6 +8,7 @@
     {"name": "Crop", "type": "int", "count": 4, "values": [0]},
     {"name": "SearchRadius", "type": "int", "count": 1, "values": [1]},
     {"name": "Reach", "type": "float", "count": 1, "values": [1]},
+    {"name": "SurfaceTint", "type": "float", "count": 1, "values": [0]},
     {"name": "Tint", "type": "float", "count": 4, "values": [1]}
   ]
 }

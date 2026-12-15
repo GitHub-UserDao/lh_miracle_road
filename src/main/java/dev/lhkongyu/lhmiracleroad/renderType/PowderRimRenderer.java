@@ -12,6 +12,7 @@ import dev.lhkongyu.lhmiracleroad.client.shaders.LHInternalShaders;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.util.Mth;
 import net.minecraftforge.client.model.pipeline.VertexConsumerWrapper;
@@ -33,6 +34,20 @@ final class PowderRimRenderer {
     private static TextureTarget mask;
     private static TextureTarget distance;
     private static boolean drawing;
+    private static int maskX, maskY, maskWidth, maskHeight;
+
+    static void resetOutlineMask() {
+        maskWidth = maskHeight = 0;
+    }
+
+    static boolean hasOutlineMask() {
+        return maskWidth > 0;
+    }
+
+    static void setupOutlineMask(ShaderInstance shader) {
+        shader.safeGetUniform("OutlineCrop").set(maskX, maskY, maskWidth, maskHeight);
+        if (maskWidth > 0) RenderSystem.setShaderTexture(4, mask.getColorTextureId());
+    }
 
     private PowderRimRenderer() {
     }
@@ -42,7 +57,13 @@ final class PowderRimRenderer {
                 && LHInternalShaders.getPowderRim() != null;
     }
 
-    static boolean render(MultiBufferSource buffers, boolean trident, int argb, Consumer<VertexConsumer> emitModel) {
+    static boolean render(MultiBufferSource buffers, boolean trident, int argb, boolean powder, Consumer<VertexConsumer> emitModel) {
+        return render(buffers, trident ? ItemOutlineRenderType.TRIDENT_POWDER_MASK : ItemOutlineRenderType.POWDER_MASK,
+                argb, powder, DeferredItemOutlines.drawing(), emitModel);
+    }
+
+    static boolean render(MultiBufferSource buffers, RenderType maskLayer, int argb, boolean powder,
+                          boolean afterBase, Consumer<VertexConsumer> emitModel) {
         if (drawing || !isReady() || !(buffers instanceof MultiBufferSource.BufferSource source)) return false;
         drawing = true;
         try {
@@ -68,7 +89,7 @@ final class PowderRimRenderer {
             int top = Math.min(VIEWPORT[1] + VIEWPORT[3], Mth.ceil(vertices.maxY) + pad);
             if (left >= right || bottom >= top) return true;
 
-            drawPasses(trident, argb, left, bottom, right - left, top - bottom, search, reach);
+            drawPasses(maskLayer, argb, left, bottom, right - left, top - bottom, search, reach, powder, afterBase);
             return true;
         } finally {
             if (MASK_VERTICES.building()) {
@@ -79,8 +100,8 @@ final class PowderRimRenderer {
         }
     }
 
-    private static void drawPasses(boolean trident, int argb, int x, int y, int width, int height,
-                                   int searchRadius, float reach) {
+    private static void drawPasses(RenderType maskLayer, int argb, int x, int y, int width, int height,
+                                   int searchRadius, float reach, boolean powder, boolean afterBase) {
         int drawFramebuffer = GL11C.glGetInteger(GL30C.GL_DRAW_FRAMEBUFFER_BINDING);
         int readFramebuffer = GL11C.glGetInteger(GL30C.GL_READ_FRAMEBUFFER_BINDING);
         boolean scissor = GL11C.glIsEnabled(GL11C.GL_SCISSOR_TEST);
@@ -96,33 +117,47 @@ final class PowderRimRenderer {
             GL30C.glClearBufferfv(GL11C.GL_COLOR, 0, CLEAR_COLOR);
             GL30C.glClearBufferfv(GL11C.GL_DEPTH, 0, CLEAR_DEPTH);
 
-            // The mask is on a different framebuffer, so it can sample the scene's existing depth.
+            // After the base pass the item itself is already in scene depth. Comparing it to
+            // its reprojected faces would punch holes in the mask. The final rim is depth tested.
             var scene = Minecraft.getInstance().getMainRenderTarget();
-            boolean useSceneDepth = drawFramebuffer == scene.frameBufferId && scene.getDepthTextureId() > 0
+            boolean useSceneDepth = !afterBase
+                    && drawFramebuffer == scene.frameBufferId && scene.getDepthTextureId() > 0
                     && x >= 0 && y >= 0 && x + width <= scene.width && y + height <= scene.height;
             RenderSystem.setShaderTexture(1, useSceneDepth ? scene.getDepthTextureId() : 0);
             var maskShader = LHInternalShaders.getPowderMask();
             maskShader.safeGetUniform("UseSceneDepth").set(useSceneDepth ? 1 : 0);
+            maskShader.safeGetUniform("DepthSlopeLimit").set(DeferredItemOutlines.slopeLimit());
             maskShader.safeGetUniform("Crop").set(x, y, width, height);
-            (trident ? ItemOutlineRenderType.TRIDENT_POWDER_MASK : ItemOutlineRenderType.POWDER_MASK)
-                    .end(MASK_VERTICES, RenderSystem.getVertexSorting());
+            maskLayer.end(MASK_VERTICES, RenderSystem.getVertexSorting());
 
-            distance.bindWrite(false);
-            RenderSystem.viewport(0, 0, width, height);
+            // After compositing, the base item cannot cover the overlapping part of the eight
+            // shifted copies. Reuse its exact silhouette to keep the surface clear of those copies.
+            if (afterBase) {
+                maskX = x;
+                maskY = y;
+                maskWidth = width;
+                maskHeight = height;
+            }
             RenderSystem.setShaderTexture(0, mask.getColorTextureId());
-            var distanceShader = LHInternalShaders.getPowderDistance();
-            distanceShader.safeGetUniform("RegionSize").set(width, height);
-            distanceShader.safeGetUniform("SearchRadius").set(searchRadius);
-            drawQuad(ItemOutlineRenderType.POWDER_DISTANCE, -1, -1, 1, 1);
+            if (powder) {
+                distance.bindWrite(false);
+                RenderSystem.viewport(0, 0, width, height);
+                var distanceShader = LHInternalShaders.getPowderDistance();
+                distanceShader.safeGetUniform("RegionSize").set(width, height);
+                distanceShader.safeGetUniform("SearchRadius").set(searchRadius);
+                drawQuad(ItemOutlineRenderType.POWDER_DISTANCE, -1, -1, 1, 1);
+            }
 
             restoreFramebuffer(drawFramebuffer, readFramebuffer);
             if (scissor) GL11C.glEnable(GL11C.GL_SCISSOR_TEST);
             RenderSystem.setShaderTexture(1, distance.getColorTextureId());
             RenderSystem.setShaderTexture(2, mask.getDepthTextureId());
-            RenderSystem.setShaderTexture(3, ItemOutlineRenderType.powderStrokeTexture());
+            if (powder) RenderSystem.setShaderTexture(3, ItemOutlineRenderType.powderStrokeTexture());
             var rimShader = LHInternalShaders.getPowderRim();
             rimShader.safeGetUniform("Crop").set(x, y, width, height);
-            rimShader.safeGetUniform("SearchRadius").set(searchRadius);
+            rimShader.safeGetUniform("SearchRadius").set(powder ? searchRadius : 0);
+            rimShader.safeGetUniform("SurfaceTint").set(afterBase
+                    ? ItemOutlineRenderType.tintStrength() : 0.0F);
             rimShader.safeGetUniform("Reach").set(reach);
             rimShader.safeGetUniform("Tint").set((argb >> 16 & 255) / 255.0F, (argb >> 8 & 255) / 255.0F,
                     (argb & 255) / 255.0F, (argb >>> 24) / 255.0F);

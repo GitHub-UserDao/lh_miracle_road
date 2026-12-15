@@ -7,6 +7,7 @@ uniform sampler2D Sampler3;
 uniform ivec4 Crop;
 uniform int SearchRadius;
 uniform float Reach;
+uniform float SurfaceTint;
 uniform vec4 Tint;
 out vec4 fragColor;
 
@@ -27,7 +28,15 @@ vec2 sampleStroke(vec2 uv, ivec2 size) {
 
 void main() {
     ivec2 pixel = ivec2(gl_FragCoord.xy) - Crop.xy;
-    if (texelFetch(Sampler0, pixel, 0).a > 0.5) discard;
+    vec4 mask = texelFetch(Sampler0, pixel, 0);
+    if (mask.a > 0.5) {
+        if (SurfaceTint <= 0.0) discard;
+        // The pack may jitter depth on sloping faces while our post-composite tint stays still.
+        gl_FragDepth = max(0.0, texelFetch(Sampler2, pixel, 0).r - mask.b / 512.0 - 0.000002);
+        fragColor = vec4(Tint.rgb * mix(0.46, 1.0, mask.r), Tint.a * mask.g * SurfaceTint);
+        return;
+    }
+    if (SearchRadius == 0) discard;
 
     int best = SearchRadius * SearchRadius + 1;
     ivec2 seed = pixel;

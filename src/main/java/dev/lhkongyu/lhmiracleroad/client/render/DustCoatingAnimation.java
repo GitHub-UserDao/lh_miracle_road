@@ -46,9 +46,14 @@ import static dev.lhkongyu.lhmiracleroad.items.dust.HandAppliedDustItem.SWEEP_TI
 
 @Mod.EventBusSubscriber(modid = LHMiracleRoad.MODID, value = Dist.CLIENT)
 public final class DustCoatingAnimation {
+    // The flourish is cosmetic. Server settlement and skill availability keep their original ticks.
+    private static final int TURN_TICKS = 12;
+    private static final int CATCH_TICKS = 5;
+    static final int ANIMATION_TICKS = COATING_TICKS + TURN_TICKS + CATCH_TICKS;
     private static final int PARTICLES_PER_BURST = 5;
     private static final double GRIP_HEIGHT = 10.0 / 16.0;
     private static final Map<Integer, Animation> ACTIVE = new HashMap<>();
+    private static final Map<Integer, Vec3> RENDERED_CONTACTS = new HashMap<>();
     private static final Map<PlayerModel<?>, VanillaWeaponPose> VANILLA_WEAPON_POSES = new WeakHashMap<>();
     private static ClientLevel trackedLevel;
 
@@ -72,6 +77,7 @@ public final class DustCoatingAnimation {
     private static void switchLevel(@Nullable ClientLevel level) {
         if (trackedLevel == level) return;
         ACTIVE.clear();
+        RENDERED_CONTACTS.clear();
         VANILLA_WEAPON_POSES.clear();
         trackedLevel = level;
     }
@@ -81,6 +87,24 @@ public final class DustCoatingAnimation {
         if (trackedLevel == null || player.level() != trackedLevel) return null;
         Animation animation = ACTIVE.get(player.getId());
         return animation == null ? null : animation.frame(player, partialTick);
+    }
+
+    static boolean hasActiveCoatings() {
+        return !ACTIVE.isEmpty();
+    }
+
+    public static boolean blocksSkill(Player player) {
+        Frame frame = frame(player, 0);
+        return frame != null && frame.age() < COATING_TICKS;
+    }
+
+    public static void interruptFlourish(Player player) {
+        Frame frame = frame(player, 0);
+        if (frame != null && frame.age() >= COATING_TICKS) ACTIVE.remove(player.getId());
+    }
+
+    static void recordContact(Player player, Vec3 contact) {
+        RENDERED_CONTACTS.put(player.getId(), contact);
     }
 
     public static void poseModel(Player player, PlayerModel<?> model) {
@@ -97,11 +121,11 @@ public final class DustCoatingAnimation {
         model.leftSleeve.copyFrom(model.leftArm);
     }
 
-    public static Quaternionf weaponRotation(Player player, PlayerModel<?> model, HumanoidArm arm, float lift) {
+    public static Quaternionf weaponRotation(Player player, PlayerModel<?> model, HumanoidArm arm, Frame frame) {
         VanillaWeaponPose vanilla = VANILLA_WEAPON_POSES.get(model);
         Quaternionf rest = vanilla != null && vanilla.player() == player
                 ? new Quaternionf(vanilla.rotation()) : armRotation(model, arm);
-        return rest.slerp(Axis.YP.rotationDegrees(-side(arm) * 90.0F), lift);
+        return frame.turnRotation(arm).mul(rest.slerp(Axis.YP.rotationDegrees(-side(arm) * 90.0F), frame.poseWeight()));
     }
 
     private static Quaternionf armRotation(PlayerModel<?> model, HumanoidArm arm) {
@@ -111,9 +135,10 @@ public final class DustCoatingAnimation {
 
     private static void applyArm(ModelPart modelArm, Frame frame, HumanoidArm arm) {
         ArmPose pose = frame.armPose(arm);
-        modelArm.xRot = blendRotation(modelArm.xRot, pose.pitch(), frame.lift());
-        modelArm.yRot = blendRotation(modelArm.yRot, pose.yaw(), frame.lift());
-        modelArm.zRot = blendRotation(modelArm.zRot, pose.roll(), frame.lift());
+        float weight = frame.isPowderArm(arm) ? frame.lift() : frame.poseWeight();
+        modelArm.xRot = blendRotation(modelArm.xRot, pose.pitch(), weight);
+        modelArm.yRot = blendRotation(modelArm.yRot, pose.yaw(), weight);
+        modelArm.zRot = blendRotation(modelArm.zRot, pose.roll(), weight);
     }
 
     private static float blendRotation(float original, float target, float weight) {
@@ -173,7 +198,8 @@ public final class DustCoatingAnimation {
             } else {
                 // Counter the handheld model's first-person yaw so the blade's face points at the camera.
                 var flatWeapon = Axis.ZP.rotationDegrees(right ? 110.0F : -70.0F).rotateY(Mth.HALF_PI);
-                poses.mulPose(new Quaternionf().slerp(flatWeapon, frame.lift()));
+                poses.mulPose(frame.turnRotation(arm));
+                poses.mulPose(new Quaternionf().slerp(flatWeapon, frame.poseWeight()));
             }
             ItemDisplayContext context = right ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND
                     : ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
@@ -223,12 +249,22 @@ public final class DustCoatingAnimation {
                 emitDust(minecraft, player, frame, GemVisualRegistry.getColor(animation.gem()));
             }
         }
+        RENDERED_CONTACTS.clear();
     }
 
     private static void emitDust(Minecraft minecraft, Player player, Frame frame, int color) {
         if (color == 0) return;
-        Vec3 origin = player == minecraft.player && minecraft.options.getCameraType().isFirstPerson()
-                ? firstPersonWorldGrip(player, frame) : thirdPersonWorldGrip(player, frame);
+        Vec3 contact = RENDERED_CONTACTS.get(player.getId());
+        Vec3 origin;
+        if (player == minecraft.player && minecraft.options.getCameraType().isFirstPerson()) {
+            Vec3 grip = contact == null ? frame.firstPersonGrip(frame.powderArm())
+                    : contact.add(0, -player.getEyeHeight() - 0.05, 0);
+            origin = firstPersonWorldGrip(player, grip);
+        } else if (contact != null) {
+            origin = player.position().add(contact.yRot((180.0F - player.yBodyRot) * Mth.DEG_TO_RAD));
+        } else {
+            origin = thirdPersonWorldGrip(player, frame);
+        }
         var random = player.getRandom();
         var option = new PhotonParticleOption((color >> 16 & 255) / 255.0F, (color >> 8 & 255) / 255.0F,
                 (color & 255) / 255.0F, 0.1F, 0);
@@ -243,8 +279,7 @@ public final class DustCoatingAnimation {
         }
     }
 
-    private static Vec3 firstPersonWorldGrip(Player player, Frame frame) {
-        Vec3 grip = frame.firstPersonGrip(frame.powderArm());
+    private static Vec3 firstPersonWorldGrip(Player player, Vec3 grip) {
         Vec3 forward = player.getViewVector(1.0F);
         float yaw = player.getYRot() * Mth.DEG_TO_RAD;
         Vec3 right = new Vec3(-Mth.cos(yaw), 0.0, -Mth.sin(yaw));
@@ -278,7 +313,25 @@ public final class DustCoatingAnimation {
 
     private record VanillaWeaponPose(Player player, Quaternionf rotation) {}
 
-    public record Frame(HumanoidArm powderArm, ItemStack powder, ItemStack weapon, float lift, float stroke) {
+    public record Frame(HumanoidArm powderArm, ItemStack powder, ItemStack weapon, float lift, float stroke, float age) {
+        float poseWeight() {
+            return smooth(age / RAISE_TICKS) * smooth((ANIMATION_TICKS - age) / CATCH_TICKS);
+        }
+
+        private float drawBack() {
+            return smooth((age - RAISE_TICKS - SWEEP_TICKS) / LOWER_TICKS);
+        }
+
+        private float turn() {
+            return smooth((age - COATING_TICKS) / TURN_TICKS);
+        }
+
+        private Quaternionf turnRotation(HumanoidArm arm) {
+            // Rotate the blade around the grip, never the arm. Keep the unwrapped angle through the catch.
+            float angle = 62.0F * drawBack() * poseWeight() + 360.0F * turn();
+            return Axis.ZP.rotationDegrees(-side(arm) * angle);
+        }
+
         public boolean isPowderArm(HumanoidArm arm) {
             return arm == powderArm;
         }
@@ -298,7 +351,10 @@ public final class DustCoatingAnimation {
                 return new ArmPose((float) -Math.atan2(Math.hypot(x, forward), y),
                         (float) Math.atan2(-x, forward), 0.0F);
             }
-            return new ArmPose((float) Math.atan2(-forward, Math.hypot(x, y)), 0.0F, (float) Math.atan2(-x, y));
+            float retract = drawBack();
+            float flick = Mth.sin(turn() * Mth.PI);
+            return new ArmPose(Mth.lerp(retract, (float) Math.atan2(-forward, Math.hypot(x, y)), -0.83F - 0.22F * flick),
+                    side * 0.25F * retract, Mth.lerp(retract, (float) Math.atan2(-x, y), side * 0.12F));
         }
 
         private Vec3 firstPersonGrip(HumanoidArm arm) {
@@ -306,7 +362,11 @@ public final class DustCoatingAnimation {
             boolean powder = isPowderArm(arm);
             double x = side * (powder ? Mth.lerp(stroke, -0.15F, 0.54F) : 0.19);
             double y = powder ? Mth.lerp(stroke, 0.14F, 0.07F) : 0.12;
-            return new Vec3(side * 0.56, -0.52, -0.72).lerp(new Vec3(x, y, powder ? -0.79 : -0.9), lift);
+            Vec3 rest = new Vec3(side * 0.56, -0.52, -0.72);
+            if (powder) return rest.lerp(new Vec3(x, y, -0.79), lift);
+            float flick = Mth.sin(turn() * Mth.PI);
+            Vec3 ready = new Vec3(side * (0.40 + 0.045 * flick), -0.19 + 0.16 * flick, -1.02 - 0.12 * flick);
+            return rest.lerp(new Vec3(x, y, -0.9).lerp(ready, drawBack()), poseWeight());
         }
     }
 
@@ -314,7 +374,8 @@ public final class DustCoatingAnimation {
         @Nullable
         Frame frame(Player player, float partialTick) {
             float age = player.tickCount - startTick + partialTick;
-            if (!uuid.equals(player.getUUID()) || age < 0.0F || age >= COATING_TICKS || !player.isAlive()
+            if (!uuid.equals(player.getUUID()) || age < 0.0F || age >= ANIMATION_TICKS || !player.isAlive()
+                    || (age >= COATING_TICKS && player.swinging)
                     || player.isSpectator() || player.isUsingItem()) return null;
 
             InteractionHand weaponHand = powderHand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
@@ -325,7 +386,7 @@ public final class DustCoatingAnimation {
             HumanoidArm arm = powderHand == InteractionHand.MAIN_HAND ? player.getMainArm() : player.getMainArm().getOpposite();
             float lift = smooth(age / RAISE_TICKS) * smooth((COATING_TICKS - age) / LOWER_TICKS);
             float stroke = smooth((age - RAISE_TICKS) / SWEEP_TICKS);
-            return new Frame(arm, powder, heldWeapon, lift, stroke);
+            return new Frame(arm, age < COATING_TICKS ? powder : heldPowder, heldWeapon, lift, stroke, age);
         }
     }
 }

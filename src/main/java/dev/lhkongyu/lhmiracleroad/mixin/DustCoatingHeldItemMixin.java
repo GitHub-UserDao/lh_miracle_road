@@ -52,7 +52,7 @@ public abstract class DustCoatingHeldItemMixin {
                 grip.translate(-side / 16.0F, 0.625F, -0.125F);
                 Vector3f position = grip.last().pose().getTranslation(new Vector3f());
                 poses.translate(position.x(), position.y(), position.z());
-                poses.mulPose(DustCoatingAnimation.weaponRotation(player, model, arm, frame.lift()));
+                poses.mulPose(DustCoatingAnimation.weaponRotation(player, model, arm, frame));
             }
             poses.mulPose(Axis.XP.rotationDegrees(-90.0F));
             poses.mulPose(Axis.YP.rotationDegrees(180.0F));

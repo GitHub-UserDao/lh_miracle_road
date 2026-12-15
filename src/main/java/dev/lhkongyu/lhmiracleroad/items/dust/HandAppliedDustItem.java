@@ -1,19 +1,18 @@
 package dev.lhkongyu.lhmiracleroad.items.dust;
 
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
+import dev.lhkongyu.lhmiracleroad.items.skill.WeaponSkillItem;
 import dev.lhkongyu.lhmiracleroad.packet.DustCoatingAnimationMessage;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -39,29 +38,18 @@ public abstract class HandAppliedDustItem extends Item {
 
     protected abstract String animationColorKey();
 
-    @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        return new InteractionResultHolder<>(tryCoat(player, hand), player.getItemInHand(hand));
+    protected static Component skillKey() {
+        return Component.keybind(WeaponSkillItem.KEY_ID);
     }
 
-    @SubscribeEvent
-    public static void useOffhandDustFirst(PlayerInteractEvent.RightClickItem event) {
-        if (event.getHand() != InteractionHand.MAIN_HAND) return;
-        Player player = event.getEntity();
-        if (!(player.getOffhandItem().getItem() instanceof HandAppliedDustItem dust)) return;
-        // Bows, crossbows and staves can consume the main-hand interaction before vanilla tries the offhand.
-        InteractionResult result = dust.tryCoat(player, InteractionHand.OFF_HAND);
-        if (result.consumesAction()) {
-            event.setCancellationResult(result);
-            event.setCanceled(true);
-        }
+    public static boolean isCoating(ServerPlayer player) {
+        return COATINGS.containsKey(player);
     }
 
-    public static boolean canCoatOtherHand(Player player) {
-        ItemStack main = player.getMainHandItem();
-        ItemStack offhand = player.getOffhandItem();
-        return (main.getItem() instanceof HandAppliedDustItem mainDust && mainDust.canCoat(player, main, offhand))
-                || (offhand.getItem() instanceof HandAppliedDustItem offhandDust && offhandDust.canCoat(player, offhand, main));
+    public static boolean canCoat(Player player, InteractionHand hand) {
+        ItemStack powder = player.getItemInHand(hand);
+        return powder.getItem() instanceof HandAppliedDustItem dust
+                && dust.canCoat(player, powder, player.getItemInHand(otherHand(hand)));
     }
 
     private boolean canCoat(Player player, ItemStack powder, ItemStack target) {
@@ -70,16 +58,14 @@ public abstract class HandAppliedDustItem extends Item {
                 && canApply(target, player.level().getGameTime());
     }
 
-    private InteractionResult tryCoat(Player player, InteractionHand hand) {
+    public static void startCoating(ServerPlayer player, InteractionHand hand) {
+        if (isCoating(player) || !canCoat(player, hand)) return;
         ItemStack powder = player.getItemInHand(hand);
         ItemStack target = player.getItemInHand(otherHand(hand));
-        if (!canCoat(player, powder, target)) return InteractionResult.PASS;
-        if (player instanceof ServerPlayer serverPlayer && !COATINGS.containsKey(serverPlayer)) {
-            long endTick = player.level().getGameTime() + COATING_TICKS;
-            COATINGS.put(serverPlayer, new Coating(this, player.level(), hand, powder, target, endTick, false));
-            DustCoatingAnimationMessage.play(serverPlayer, hand, powder, target.getItem(), animationColorKey());
-        }
-        return InteractionResult.CONSUME;
+        var dust = (HandAppliedDustItem) powder.getItem();
+        long endTick = player.level().getGameTime() + COATING_TICKS;
+        COATINGS.put(player, new Coating(dust, player.level(), hand, powder, target, endTick, false));
+        DustCoatingAnimationMessage.play(player, hand, powder, target.getItem(), dust.animationColorKey());
     }
 
     @SubscribeEvent

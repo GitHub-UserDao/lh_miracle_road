@@ -28,7 +28,7 @@ public final class EnchantingDustItem extends HandAppliedDustItem {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable(getDescriptionId() + ".tooltip.details"));
+        tooltip.add(Component.translatable(getDescriptionId() + ".tooltip.details", skillKey()));
         super.appendHoverText(stack, level, tooltip, flag);
     }
 

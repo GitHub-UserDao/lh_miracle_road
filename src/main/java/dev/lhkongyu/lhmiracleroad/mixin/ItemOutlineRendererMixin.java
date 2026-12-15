@@ -3,9 +3,11 @@ package dev.lhkongyu.lhmiracleroad.mixin;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.lhkongyu.lhmiracleroad.client.shaders.LHInternalShaders;
+import dev.lhkongyu.lhmiracleroad.client.shaders.OutlineShaderPack;
 import dev.lhkongyu.lhmiracleroad.renderType.ItemOutlineColor;
 import dev.lhkongyu.lhmiracleroad.renderType.ItemOutlineRenderType;
 import dev.lhkongyu.lhmiracleroad.renderType.ItemOutlineVertexConsumer;
+import dev.lhkongyu.lhmiracleroad.renderType.DeferredItemOutlines;
 import dev.lhkongyu.lhmiracleroad.renderType.PowderOutline;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
@@ -17,6 +19,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.HalfTransparentBlock;
 import net.minecraft.world.level.block.StainedGlassPaneBlock;
+import java.util.List;
 import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -56,11 +59,11 @@ public abstract class ItemOutlineRendererMixin {
     private void lh_miracle_road$renderOutline(ItemStack stack, ItemDisplayContext context, boolean leftHand,
                                                PoseStack poseStack, MultiBufferSource buffers, int packedLight,
                                                int packedOverlay, BakedModel model, CallbackInfo ci) {
-        if (LHInternalShaders.getRenderTypeItemOutline() == null) return;
         var level = Minecraft.getInstance().level;
         int[] outlineColors = ItemOutlineColor.getColors(stack, level);
         if (!ItemOutlineColor.hasOutline(outlineColors)) return;
-        boolean powder = PowderOutline.isActive(stack, level);
+        var pack = OutlineShaderPack.current(context == ItemDisplayContext.GUI);
+        if (pack == OutlineShaderPack.SHADOW) return;
 
         boolean directBuffer = true;
         if (context != ItemDisplayContext.GUI && !context.firstPerson() && stack.getItem() instanceof BlockItem blockItem) {
@@ -71,16 +74,30 @@ public abstract class ItemOutlineRendererMixin {
         boolean direct = directBuffer;
         var visiblePasses = model.getRenderPasses(stack, direct).stream()
                 .filter(pass -> !pass.getRenderTypes(stack, direct).isEmpty()).toList();
-        if (powder && !visiblePasses.isEmpty()) {
-            PowderOutline.render(poseStack.last().pose(), buffers, false, outlineColors[0], vertices -> {
-                for (BakedModel pass : visiblePasses) {
-                    this.renderModelLists(pass, stack, LightTexture.FULL_BRIGHT, packedOverlay, poseStack, vertices);
-                }
-            });
+        if (visiblePasses.isEmpty() || LHInternalShaders.getRenderTypeItemOutline() == null) return;
+        boolean powder = PowderOutline.isActive(stack, level);
+        if (DeferredItemOutlines.shouldDefer(pack, context == ItemDisplayContext.GUI)) {
+            DeferredItemOutlines.enqueue(poseStack, context.firstPerson(), pack, (pose, output) ->
+                    lh_miracle_road$drawLayers(visiblePasses, stack, pose, output, packedOverlay, outlineColors, powder));
+            return;
         }
+        lh_miracle_road$drawLayers(visiblePasses, stack, poseStack, buffers, packedOverlay, outlineColors, powder);
+    }
+
+    @Unique
+    private void lh_miracle_road$drawLayers(List<BakedModel> visiblePasses, ItemStack stack, PoseStack poseStack,
+                                            MultiBufferSource buffers, int packedOverlay, int[] outlineColors,
+                                            boolean powder) {
+        boolean ready = PowderOutline.prepareOutline(poseStack.last().pose(), buffers, false, outlineColors[0], powder, vertices -> {
+            for (BakedModel pass : visiblePasses) {
+                this.renderModelLists(pass, stack, LightTexture.FULL_BRIGHT, packedOverlay, poseStack, vertices);
+            }
+        });
+        if (!ready) return;
 
         for (BakedModel pass : visiblePasses) {
             lh_miracle_road$renderGemOutline(pass, stack, poseStack, buffers, packedOverlay, outlineColors);
+            if (DeferredItemOutlines.drawing()) continue; // The silhouette pass already applied the tint.
             VertexConsumer tint = buffers.getBuffer(ItemOutlineRenderType.getTintRenderType());
             this.renderModelLists(pass, stack, LightTexture.FULL_BRIGHT, packedOverlay, poseStack,
                     new ItemOutlineVertexConsumer(tint, outlineColors[0]));

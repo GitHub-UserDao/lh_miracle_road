@@ -36,6 +36,11 @@ public class ItemOutlineRenderType extends RenderType {
     private static final RenderType TRIDENT_POWDER_OUTLINE = createPowderLayer("lh_trident_powder_outline", TridentModel.TEXTURE);
     static final RenderType POWDER_MASK = createPowderMask("lh_powder_mask", InventoryMenu.BLOCK_ATLAS);
     static final RenderType TRIDENT_POWDER_MASK = createPowderMask("lh_trident_powder_mask", TridentModel.TEXTURE);
+
+    // Skinned items use individual textures rather than the inventory atlas.
+    record MeshLayers(RenderType mask, RenderType outline) {}
+    static final java.util.function.Function<ResourceLocation, MeshLayers> MESH_LAYERS = Util.memoize(texture ->
+            new MeshLayers(createPowderMask("lh_mesh_mask", texture), createLayer("lh_mesh_outline", texture, false)));
     static final RenderType POWDER_DISTANCE = create("lh_powder_distance", DefaultVertexFormat.POSITION,
             VertexFormat.Mode.QUADS, 256, false, false, CompositeState.builder()
                     .setShaderState(new ShaderStateShard(LHInternalShaders::getPowderDistance))
@@ -127,6 +132,10 @@ public class ItemOutlineRenderType extends RenderType {
         return frames;
     }
 
+    static float tintStrength() {
+        return 0.24F * Minecraft.getInstance().options.glintStrength().get().floatValue();
+    }
+
     private static void setupLayer(boolean tint) {
         var shader = LHInternalShaders.getRenderTypeItemOutline();
         if (shader == null) return;
@@ -136,6 +145,7 @@ public class ItemOutlineRenderType extends RenderType {
         float phase = (float) ((Util.getMillis() * speed % SHIMMER_PERIOD_MILLIS) / SHIMMER_PERIOD_MILLIS);
         shader.safeGetUniform("OutlinePhase").set(phase);
         shader.safeGetUniform("OutlineStrength").set(speed > 0.0D ? strength : 0.0F);
-        shader.safeGetUniform("SurfaceTint").set(tint ? 0.24F * strength : -1.0F);
+        shader.safeGetUniform("SurfaceTint").set(tint ? tintStrength() : -1.0F);
+        PowderRimRenderer.setupOutlineMask(shader);
     }
 }

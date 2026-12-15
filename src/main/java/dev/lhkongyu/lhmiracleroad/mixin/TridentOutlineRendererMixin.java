@@ -2,9 +2,11 @@ package dev.lhkongyu.lhmiracleroad.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.lhkongyu.lhmiracleroad.client.shaders.LHInternalShaders;
+import dev.lhkongyu.lhmiracleroad.client.shaders.OutlineShaderPack;
 import dev.lhkongyu.lhmiracleroad.renderType.ItemOutlineColor;
 import dev.lhkongyu.lhmiracleroad.renderType.ItemOutlineRenderType;
 import dev.lhkongyu.lhmiracleroad.renderType.ItemOutlineVertexConsumer;
+import dev.lhkongyu.lhmiracleroad.renderType.DeferredItemOutlines;
 import dev.lhkongyu.lhmiracleroad.renderType.PowderOutline;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.TridentModel;
@@ -34,20 +36,31 @@ public abstract class TridentOutlineRendererMixin {
             require = 0)
     private void lh_miracle_road$renderTridentOutline(ItemStack stack, ItemDisplayContext context, PoseStack poses,
                                                      MultiBufferSource buffers, int light, int overlay, CallbackInfo ci) {
-        if (!stack.is(Items.TRIDENT) || LHInternalShaders.getRenderTypeItemOutline() == null) return;
+        if (!stack.is(Items.TRIDENT)) return;
         var level = Minecraft.getInstance().level;
         int[] colors = ItemOutlineColor.getColors(stack, level);
         if (!ItemOutlineColor.hasOutline(colors)) return;
+        var pack = OutlineShaderPack.current(context == ItemDisplayContext.GUI);
+        if (pack == OutlineShaderPack.SHADOW || LHInternalShaders.getRenderTypeItemOutline() == null) return;
+        boolean powder = PowderOutline.isActive(stack, level);
+        if (DeferredItemOutlines.shouldDefer(pack, context == ItemDisplayContext.GUI)) {
+            DeferredItemOutlines.enqueue(poses, context.firstPerson(), pack, (pose, output) ->
+                    lh_miracle_road$drawTridentLayers(pose, output, overlay, colors, powder));
+            return;
+        }
+        lh_miracle_road$drawTridentLayers(poses, buffers, overlay, colors, powder);
+    }
 
+    @Unique
+    private void lh_miracle_road$drawTridentLayers(PoseStack poses, MultiBufferSource buffers, int overlay,
+                                                  int[] colors, boolean powder) {
         Matrix4f modelToView = poses.last().pose();
         if (Math.abs(modelToView.determinant3x3()) < 1.0E-8F) return;
         Matrix4f viewToModel = new Matrix4f(modelToView).invert();
-        if (PowderOutline.isActive(stack, level)) {
-            PowderOutline.render(modelToView, buffers, true,
-                    colors[0], vertices -> tridentModel.renderToBuffer(poses, vertices, LightTexture.FULL_BRIGHT,
-                            overlay, 1, 1, 1, 1));
-        }
+        if (!PowderOutline.prepareOutline(modelToView, buffers, true, colors[0], powder,
+                vertices -> tridentModel.renderToBuffer(poses, vertices, LightTexture.FULL_BRIGHT, overlay, 1, 1, 1, 1))) return;
         lh_miracle_road$renderGemOutline(poses, buffers, overlay, colors, viewToModel);
+        if (DeferredItemOutlines.drawing()) return; // The silhouette pass already applied the tint.
         var tint = ItemOutlineVertexConsumer.forModel(buffers.getBuffer(ItemOutlineRenderType.getTridentTint()),
                 colors[0], viewToModel, 0.0F, 0.0F);
         tridentModel.renderToBuffer(poses, tint, LightTexture.FULL_BRIGHT, overlay, 1, 1, 1, 1);

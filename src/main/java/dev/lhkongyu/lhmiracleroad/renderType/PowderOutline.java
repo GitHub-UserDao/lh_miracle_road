@@ -29,12 +29,16 @@ public final class PowderOutline {
                 && DustInfusion.getActive(stack, level.getGameTime()) != null;
     }
 
-    public static void render(Matrix4f pose, MultiBufferSource buffers, boolean trident, int color,
-                              Consumer<VertexConsumer> emitModel) {
-        if (PowderRimRenderer.render(buffers, trident, color, emitModel)) return;
-        if (LHInternalShaders.getPowder() == null) return;
+    /** A deferred outline must never draw unmasked copies over a finished scene. */
+    public static boolean prepareOutline(Matrix4f pose, MultiBufferSource buffers, boolean trident, int color,
+                                         boolean powder, Consumer<VertexConsumer> emitModel) {
+        if (!powder && !DeferredItemOutlines.drawing()) return true;
+        boolean rendered = PowderRimRenderer.render(buffers, trident, color, powder, emitModel);
+        if (DeferredItemOutlines.drawing()) return PowderRimRenderer.hasOutlineMask();
+        if (rendered || LHInternalShaders.getPowder() == null) return true;
         var fallback = trident ? ItemOutlineRenderType.getTridentPowderOutline() : ItemOutlineRenderType.getPowderOutline();
         renderFallback(pose, buffers.getBuffer(fallback), color, emitModel);
+        return true;
     }
 
     private static void renderFallback(Matrix4f pose, VertexConsumer target, int color, Consumer<VertexConsumer> emitModel) {
