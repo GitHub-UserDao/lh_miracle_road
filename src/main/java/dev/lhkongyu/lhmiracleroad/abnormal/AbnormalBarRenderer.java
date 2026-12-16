@@ -43,20 +43,21 @@ public final class AbnormalBarRenderer implements IGuiOverlay {
     private static final double TARGET_RANGE = 24.0;
     private static final long TARGET_HOLD_MILLIS = 600;
     static final long TRIGGER_FLASH_MILLIS = 260;
-    private static final int TEXTURE_WIDTH = 117;
-    private static final int FRAME_HEIGHT = 13;
+    static final int TEXTURE_WIDTH = 117;
+    static final int FRAME_HEIGHT = 13;
     private static final int FILL_INSET = 3;
     private static final int FILL_HEIGHT = 7;
-    private static final int FILL_WIDTH = TEXTURE_WIDTH - 2 * FILL_INSET;
+    static final int FILL_WIDTH = TEXTURE_WIDTH - 2 * FILL_INSET;
     private static final int TEXTURE_HEIGHT = FRAME_HEIGHT + 6 * FILL_HEIGHT;
     static final int ICON_SIZE = 16;
     static final int ICON_FRAME_SIZE = 18;
     static final int ICON_INSET = (ICON_FRAME_SIZE - ICON_SIZE) / 2;
-    private static final int BAR_OFFSET_X = ICON_FRAME_SIZE + 3;
-    private static final int WIDTH = BAR_OFFSET_X + TEXTURE_WIDTH;
+    static final int BAR_OFFSET_X = ICON_FRAME_SIZE + 3;
+    static final int WIDTH = BAR_OFFSET_X + TEXTURE_WIDTH;
     private static final int HEADER_HEIGHT = 11;
     private static final int ROW_HEIGHT = ICON_FRAME_SIZE + 2;
     private static int bossBarBottom;
+    private static int playerLeft, playerRight, playerTop;
 
     private LivingEntity focused;
     private long lastAimMillis;
@@ -72,6 +73,13 @@ public final class AbnormalBarRenderer implements IGuiOverlay {
     @SubscribeEvent
     public static void onGuiFrame(RenderGuiEvent.Pre event) {
         bossBarBottom = 0;
+        playerTop = -1;
+    }
+
+    static void reservePlayerRow(int left, int right, int top) {
+        playerLeft = left;
+        playerRight = right;
+        playerTop = top;
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -188,8 +196,10 @@ public final class AbnormalBarRenderer implements IGuiOverlay {
         } else if (anchor == AbnormalHudAnchor.CROSSHAIR) {
             int below = screenHeight / 2 + 23;
             int above = screenHeight / 2 - 16 - height;
-            // Keep the default clear of the hotbar and status rows on short GUI scales.
-            y = below + height > screenHeight - 42 && above >= 4 ? above : below;
+            int top = below + offsetY;
+            boolean overlapsPlayer = playerTop >= 0 && x < playerRight && x + WIDTH > playerLeft
+                    && top < playerTop + ROW_HEIGHT + 4 && top + height > playerTop - 3;
+            y = (overlapsPlayer || below + height > screenHeight - 42) && above >= 4 ? above : below;
         }
         return new HudPosition(x, Mth.clamp(y + offsetY, 4, Math.max(4, screenHeight - height - 4)));
     }
@@ -206,10 +216,40 @@ public final class AbnormalBarRenderer implements IGuiOverlay {
         graphics.blit(ICON_FRAME, x, y, 0.0F, 0.0F, ICON_FRAME_SIZE, ICON_FRAME_SIZE, ICON_FRAME_SIZE, ICON_FRAME_SIZE);
         graphics.blit(icon(bar.type), x + ICON_INSET, y + ICON_INSET, 0.0F, 0.0F, ICON_SIZE, ICON_SIZE, ICON_SIZE, ICON_SIZE);
 
-        int barX = x + BAR_OFFSET_X;
-        int barY = y + (ICON_FRAME_SIZE - FRAME_HEIGHT) / 2;
-        graphics.blit(TEXTURE, barX, barY, 0.0F, 0.0F, TEXTURE_WIDTH, FRAME_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT);
-        int textureRow = switch (bar.type) {
+        drawMeter(graphics, x + BAR_OFFSET_X, y + (ICON_FRAME_SIZE - FRAME_HEIGHT) / 2,
+                bar.type, bar.progress, bar.flash, bar.showThreshold);
+    }
+
+    static void drawMeter(GuiGraphics graphics, int x, int y, AbnormalType type, float progress,
+                          boolean flash, boolean showThreshold) {
+        drawSlice(graphics, x, y, type, 0, 0, TEXTURE_WIDTH, FRAME_HEIGHT, flash ? FILL_WIDTH : fillWidth(progress));
+        int left = x + FILL_INSET + 1, right = x + TEXTURE_WIDTH - FILL_INSET - 1;
+        if (flash) graphics.fill(left, y + FILL_INSET, right, y + FILL_INSET + FILL_HEIGHT, 0xAAFFFFFF);
+        else if (showThreshold && progress >= 0.85F) graphics.fill(left, y + 2, right, y + 3, 0xC8FFDEA0);
+    }
+
+    // Frame and fill live on separate rows of the atlas. Clip both to the same shard.
+    static void drawSlice(GuiGraphics graphics, int x, int y, AbnormalType type, int left, int top,
+                          int right, int bottom, int fill) {
+        graphics.blit(TEXTURE, x + left, y + top, (float) left, top, right - left, bottom - top, TEXTURE_WIDTH, TEXTURE_HEIGHT);
+        left = Math.max(left, FILL_INSET);
+        top = Math.max(top, FILL_INSET);
+        right = Math.min(right, FILL_INSET + fill);
+        bottom = Math.min(bottom, FILL_INSET + FILL_HEIGHT);
+        if (left < right && top < bottom) {
+            graphics.blit(TEXTURE, x + left, y + top, (float) left, fillRow(type) + top - FILL_INSET,
+                    right - left, bottom - top, TEXTURE_WIDTH, TEXTURE_HEIGHT);
+        }
+    }
+
+    static void drawMiniMeter(GuiGraphics graphics, AbnormalType type, int lit) {
+        int y = ICON_FRAME_SIZE + 1;
+        graphics.fill(0, y, ICON_FRAME_SIZE, y + 2, 0xB0000000);
+        if (lit > 0) graphics.blit(TEXTURE, 0, y, (float) FILL_INSET, fillRow(type) + 2, lit, 2, TEXTURE_WIDTH, TEXTURE_HEIGHT);
+    }
+
+    private static int fillRow(AbnormalType type) {
+        int row = switch (type) {
             case FROST -> 0;
             case BLEED -> 1;
             case POISON -> 2;
@@ -217,15 +257,7 @@ public final class AbnormalBarRenderer implements IGuiOverlay {
             case BLACK_FLAME -> 4;
             case SAKURA_SLASH -> 5;
         };
-        int fillX = barX + FILL_INSET;
-        int fillY = barY + FILL_INSET;
-        int fill = bar.flash ? FILL_WIDTH : fillWidth(bar.progress);
-        graphics.blit(TEXTURE, fillX, fillY, (float) FILL_INSET, FRAME_HEIGHT + textureRow * FILL_HEIGHT,
-                fill, FILL_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT);
-        int insideLeft = fillX + 1;
-        int insideRight = fillX + FILL_WIDTH - 1;
-        if (bar.flash) graphics.fill(insideLeft, fillY, insideRight, fillY + FILL_HEIGHT, 0xAAFFFFFF);
-        else if (bar.showThreshold && bar.progress >= 0.85F) graphics.fill(insideLeft, barY + 2, insideRight, barY + 3, 0xC8FFDEA0);
+        return FRAME_HEIGHT + row * FILL_HEIGHT;
     }
 
     static int fillWidth(float progress) {

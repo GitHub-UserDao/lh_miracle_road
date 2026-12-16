@@ -24,6 +24,8 @@ public class AbnormalData {
     public double lastAttackDamage;
 
     // Client presentation only. Never change the gameplay flag used by damage events.
+    private static long clientOrder;
+    long lastGainOrder;
     public long lastTriggerMillis = Long.MIN_VALUE;
     long lastEndMillis = Long.MIN_VALUE;
     boolean iconActive;
@@ -37,6 +39,11 @@ public class AbnormalData {
     // Client snapshots carry an explicit trigger even when the effect has already consumed all buildup.
     public void syncClient(int max, float amount, long until, boolean triggered, long now) {
         boolean wasActive = iconActive;
+        // Full snapshots include every type. Decay and repeated snapshots must not steal focus.
+        // A sequence also distinguishes two hits delivered in the same client millisecond.
+        if (triggered || amount > 0 && amount > buildup || until > activeUntilTick) {
+            lastGainOrder = ++clientOrder;
+        }
         if (triggered) {
             lastTriggerMillis = now;
             lastEndMillis = Long.MIN_VALUE;

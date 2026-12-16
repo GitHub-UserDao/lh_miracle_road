@@ -29,6 +29,9 @@ public class LHMiracleRoadConfig {
         public final ForgeConfigSpec.EnumValue<AbnormalHudAnchor> ABNORMAL_HUD_ANCHOR;
         public final ForgeConfigSpec.IntValue ABNORMAL_HUD_OFFSET_X;
         public final ForgeConfigSpec.IntValue ABNORMAL_HUD_OFFSET_Y;
+        public final ForgeConfigSpec.BooleanValue PLAYER_ABNORMAL_HUD_ENABLED;
+        public final ForgeConfigSpec.IntValue PLAYER_ABNORMAL_HUD_OFFSET_X;
+        public final ForgeConfigSpec.IntValue PLAYER_ABNORMAL_HUD_OFFSET_Y;
         public final ForgeConfigSpec.EnumValue<SoulHudAnchor> SOUL_HUD_ANCHOR;
         public final ForgeConfigSpec.IntValue SOUL_HUD_OFFSET_X;
         public final ForgeConfigSpec.IntValue SOUL_HUD_OFFSET_Y;
@@ -42,6 +45,15 @@ public class LHMiracleRoadConfig {
             ABNORMAL_HUD_OFFSET_X = builder.comment("Horizontal offset in GUI pixels; positive moves right.")
                     .defineInRange("offset_x", 0, -2048, 2048);
             ABNORMAL_HUD_OFFSET_Y = builder.comment("Vertical offset in GUI pixels; positive moves down.")
+                    .defineInRange("offset_y", 0, -2048, 2048);
+            builder.pop();
+
+            builder.push("player_abnormal_hud");
+            PLAYER_ABNORMAL_HUD_ENABLED = builder.comment("Show your own buildup, active status icons and trigger messages.")
+                    .define("enabled", true);
+            PLAYER_ABNORMAL_HUD_OFFSET_X = builder.comment("Horizontal offset of your status bar in GUI pixels.")
+                    .defineInRange("offset_x", 0, -2048, 2048);
+            PLAYER_ABNORMAL_HUD_OFFSET_Y = builder.comment("Vertical offset of your status bar in GUI pixels.")
                     .defineInRange("offset_y", 0, -2048, 2048);
             builder.pop();
 

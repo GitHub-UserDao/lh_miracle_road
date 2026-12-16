@@ -28,7 +28,7 @@ import static dev.lhkongyu.lhmiracleroad.abnormal.AbnormalBarRenderer.TRIGGER_FL
 public final class AbnormalTargetIcons {
     private static final float DIM = 0.30F;
     private static final int SPACING = ICON_FRAME_SIZE + 2;
-    private static final int SHATTER_MILLIS = 300;
+    static final int SHATTER_MILLIS = 300;
     private static final AbnormalType[] TYPES = AbnormalType.values();
     private static final Set<LivingEntity> TRACKED = Collections.newSetFromMap(new WeakHashMap<>());
     private static final Matrix4f VIEW_PROJECTION = new Matrix4f();
@@ -148,7 +148,7 @@ public final class AbnormalTargetIcons {
         return new Anchor(Math.max(2, Math.round(columnX)), Math.round(top));
     }
 
-    private static void drawIcon(GuiGraphics graphics, Icon state) {
+    static void drawIcon(GuiGraphics graphics, Icon state) {
         ResourceLocation texture = AbnormalBarRenderer.icon(state.type);
         if (state.pulse >= 0) {
             float t = state.pulse;
