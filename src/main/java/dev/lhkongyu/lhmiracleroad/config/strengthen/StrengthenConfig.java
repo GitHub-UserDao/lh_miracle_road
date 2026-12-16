@@ -297,6 +297,26 @@ public class StrengthenConfig {
         return list;
     }
 
+    public record ExtraAttribute(String attribute_id, String operation, double value) {}
+
+    public enum Category { MELEE, RANGED, MAGIC_STAFF, TOOL, ARMOR }
+
+    public static abstract class StrengthenLevel {
+        private List<ExtraAttribute> extra_attributes = List.of();
+    }
+
+    public static List<ExtraAttribute> extraAttributes(Category type, int level) {
+        Tables data = current();
+        StrengthenLevel row = switch (type) {
+            case MELEE -> data.weapons().get(level);
+            case RANGED -> data.ranged().get(level);
+            case MAGIC_STAFF -> data.magic().get(level);
+            case TOOL -> data.tools().get(level);
+            case ARMOR -> data.armor().get(level);
+        };
+        return row == null || row.extra_attributes == null ? List.of() : row.extra_attributes;
+    }
+
     public static ItemWeapons getWeapon(int lv) {
         return atLevel(current().weapons(), lv);
     }

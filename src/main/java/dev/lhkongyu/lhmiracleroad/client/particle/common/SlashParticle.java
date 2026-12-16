@@ -9,6 +9,7 @@ import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -42,20 +43,32 @@ public final class SlashParticle extends GradientParticle {
     public void tick() {
         super.tick();
         if (this.petals && this.age == 1) {
-            Minecraft minecraft = Minecraft.getInstance();
-            Vector3f axis = new Vector3f(1.0F, -1.0F, 0.0F).normalize()
-                    .rotate(rotation(minecraft.gameRenderer.getMainCamera()));
-            for (int i = 0; i < 3; i++) {
-                float side = i == 0 ? -1.0F : i == 1 ? 1.0F : (this.random.nextBoolean() ? 1.0F : -1.0F);
-                float distance = side * (0.08F + this.random.nextFloat() * 0.12F);
-                float speed = side * (0.035F + this.random.nextFloat() * 0.04F);
-                Particle petal = minecraft.particleEngine.createParticle(ParticleTypes.CHERRY_LEAVES,
-                        this.x + axis.x * distance, this.y + axis.y * distance, this.z + axis.z * distance,
-                        0.0, 0.0, 0.0);
-                if (petal != null) {
-                    petal.setParticleSpeed(axis.x * speed, axis.y * speed + 0.02F, axis.z * speed);
-                    petal.setLifetime(16 + this.random.nextInt(8));
-                }
+            scatterPetals(x, y, z, random, rotation(Minecraft.getInstance().gameRenderer.getMainCamera()));
+        }
+    }
+
+    public static void spawnPetals(ClientLevel level, double x, double y, double z) {
+        RandomSource random = level.random;
+        float yaw = (random.nextFloat() * 2 - 1) * MAX_YAW;
+        Quaternionf rotation = new Quaternionf().rotationY(yaw)
+                .mul(Minecraft.getInstance().gameRenderer.getMainCamera().rotation())
+                .rotateZ(random.nextFloat() * Mth.TWO_PI);
+        scatterPetals(x, y, z, random, rotation);
+    }
+
+    private static void scatterPetals(double x, double y, double z, RandomSource random, Quaternionf rotation) {
+        Minecraft minecraft = Minecraft.getInstance();
+        Vector3f axis = new Vector3f(1.0F, -1.0F, 0.0F).normalize().rotate(rotation);
+        for (int i = 0; i < 3; i++) {
+            float side = i == 0 ? -1.0F : i == 1 ? 1.0F : (random.nextBoolean() ? 1.0F : -1.0F);
+            float distance = side * (0.08F + random.nextFloat() * 0.12F);
+            float speed = side * (0.035F + random.nextFloat() * 0.04F);
+            Particle petal = minecraft.particleEngine.createParticle(ParticleTypes.CHERRY_LEAVES,
+                    x + axis.x * distance, y + axis.y * distance, z + axis.z * distance,
+                    0.0, 0.0, 0.0);
+            if (petal != null) {
+                petal.setParticleSpeed(axis.x * speed, axis.y * speed + 0.02F, axis.z * speed);
+                petal.setLifetime(16 + random.nextInt(8));
             }
         }
     }

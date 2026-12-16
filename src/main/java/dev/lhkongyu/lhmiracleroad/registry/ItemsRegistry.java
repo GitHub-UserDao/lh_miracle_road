@@ -187,6 +187,7 @@ public class ItemsRegistry {
 
     public static final RegistryObject<Item> SHARP_GEM = ITEMS.register("sharp_gem", () -> new CommonItem(new Item.Properties().rarity(Rarity.EPIC)));
 
+    public static final RegistryObject<Item> MYSTERIOUS_RUNESTONE = ITEMS.register("mysterious_runestone", () -> new CommonItem(new Item.Properties().rarity(Rarity.EPIC)));
     public static final RegistryObject<Item> WHETSTONE = ITEMS.register("whetstone", () -> new CommonItem(new Item.Properties().rarity(Rarity.RARE)));
 
     public static final RegistryObject<Item> METEORITE_DISK = ITEMS.register("meteorite_disk", () -> new CommonItem(new Item.Properties().rarity(Rarity.UNCOMMON)));

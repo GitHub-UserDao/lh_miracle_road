@@ -1,6 +1,7 @@
 package dev.lhkongyu.lhmiracleroad.items.dust;
 
 import dev.lhkongyu.lhmiracleroad.attributes.AttributeInstanceAccess;
+import dev.lhkongyu.lhmiracleroad.items.gem.AttributeGem;
 import dev.lhkongyu.lhmiracleroad.attributes.LHMiracleRoadAttributes;
 import dev.lhkongyu.lhmiracleroad.config.LHMiracleRoadConfig;
 import dev.lhkongyu.lhmiracleroad.tool.GemTool;
@@ -9,6 +10,8 @@ import dev.lhkongyu.lhmiracleroad.tool.NameTool;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -175,10 +178,27 @@ public final class DustInfusion {
 
     public static double attackAttribute(LivingEntity attacker, Attribute attribute, Coating coating) {
         var instance = attacker.getAttribute(attribute);
-        if (instance == null) return 0.0;
+        double gemBonus = 0;
+        if (!(attacker instanceof Player)) {
+            // 生物刚换装时，主手宝石修饰符可能还没有写入实体属性。
+            ItemStack weapon = attacker.getMainHandItem();
+            Type gem = Type.byGem(GemTool.getInfusion(weapon));
+            if (gem != null && gem.attribute.get() == attribute && !GemTool.hasFixedInfusion(weapon)
+                    && (instance == null || (instance.getModifier(AttributeGem.DAMAGE_MODIFIER_ID) == null
+                    && instance.getModifier(AttributeGem.BUILDUP_MODIFIER_ID) == null))) {
+                for (AttributeModifier modifier : weapon.getAttributeModifiers(EquipmentSlot.MAINHAND).get(attribute)) {
+                    if (modifier.getId().equals(AttributeGem.DAMAGE_MODIFIER_ID)
+                            || modifier.getId().equals(AttributeGem.BUILDUP_MODIFIER_ID)) {
+                        gemBonus = modifier.getAmount();
+                        break;
+                    }
+                }
+            }
+        }
+        if (instance == null) return gemBonus;
         var heldModifier = instance.getModifier(MODIFIER_ID);
         double actualBonus = coating != null && coating.type().attribute.get() == attribute ? coating.amount() : 0;
-        double adjustment = actualBonus - (heldModifier == null ? 0 : heldModifier.getAmount());
+        double adjustment = gemBonus + actualBonus - (heldModifier == null ? 0 : heldModifier.getAmount());
         return adjustment == 0 ? instance.getValue()
                 : ((AttributeInstanceAccess) instance).lh_miracle_road$computeIncreasedValueForInitial(adjustment);
     }

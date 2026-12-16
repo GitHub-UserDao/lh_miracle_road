@@ -3,6 +3,7 @@ package dev.lhkongyu.lhmiracleroad.abnormal.capability;
 import dev.lhkongyu.lhmiracleroad.abnormal.AbnormalData;
 import dev.lhkongyu.lhmiracleroad.abnormal.AbnormalTool;
 import dev.lhkongyu.lhmiracleroad.abnormal.AbnormalType;
+import dev.lhkongyu.lhmiracleroad.attributes.DamageResistance;
 import dev.lhkongyu.lhmiracleroad.generator.SpellDamageTypes;
 import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
 import dev.lhkongyu.lhmiracleroad.tool.NameTool;
@@ -57,7 +58,8 @@ public class AbnormalCapability implements IAbnormalCapability {
             return false;
 
         long gameTime = target.level().getGameTime();
-        data.buildup += data.applyFatigue(value, gameTime);
+        float resisted = DamageResistance.reduceBuildup(target, type, value);
+        data.buildup += data.applyFatigue(resisted, gameTime);
 
         data.lastAttacker = source.getUUID();
         data.lastAttackTime = System.currentTimeMillis();

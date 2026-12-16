@@ -5,6 +5,7 @@ import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
 import dev.lhkongyu.lhmiracleroad.abnormal.AbnormalTool;
 import dev.lhkongyu.lhmiracleroad.abnormal.BlackFlameDamageSource;
 import dev.lhkongyu.lhmiracleroad.attributes.AttributeInstanceAccess;
+import dev.lhkongyu.lhmiracleroad.attributes.DamageResistance;
 import dev.lhkongyu.lhmiracleroad.attributes.LHMiracleRoadAttributes;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerCurioProvider;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttribute;
@@ -68,6 +69,7 @@ public class PlayerForgeEvent {
 
         event.getEntity().getCapability(PlayerOccupationAttributeProvider.PLAYER_OCCUPATION_ATTRIBUTE_PROVIDER).ifPresent(playerOccupationAttribute -> {
             playerOccupationAttribute.setOccupationLevel(optional.getOccupationLevel());
+            playerOccupationAttribute.setInitialOccupationLevel(optional.getInitialOccupationLevel());
             playerOccupationAttribute.setOccupationExperience(optional.getOccupationExperience());
             playerOccupationAttribute.setOccupationId(optional.getOccupationId());
             playerOccupationAttribute.setAttributeModifier(optional.getAttributeModifier());
@@ -269,6 +271,8 @@ public class PlayerForgeEvent {
                 }
             }
         }
+
+        event.setAmount(DamageResistance.reduce(target, event.getSource(), event.getAmount()));
 
         //玩家受到伤害最后计算
         if (target instanceof ServerPlayer player) {

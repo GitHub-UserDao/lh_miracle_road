@@ -43,6 +43,32 @@ public class OccupationConfig {
     private static final Map<String, Occupation> OCCUPATION_BY_ID = new HashMap<>();
     private static JsonObject outcastTemplate;
 
+    // level 为空时按升级后的等级判断奇偶；指定 level 时只奖励一次。
+    public record LevelReward(String attribute_id, String operation, double value, String parity, Integer level) {
+        public long count(int initial, int current) {
+            if (level != null) return level > 0 && current >= level ? 1 : 0;
+            long from = initial;
+            long to = Math.max(from, current);
+            long even = Math.floorDiv(to, 2) - Math.floorDiv(from, 2);
+            if (parity == null || parity.isBlank()) return to - from;
+            return switch (parity) {
+                case "odd" -> to - from - even;
+                case "even" -> even;
+                default -> 0;
+            };
+        }
+    }
+
+    public static List<LevelReward> defaultLevelRewards() {
+        return List.of(
+                new LevelReward(LHMiracleRoad.MODID + ":attribute_damage_resistance", "addition", 1, "odd", null),
+                new LevelReward(LHMiracleRoad.MODID + ":abnormal_buildup_resistance", "addition", 1, "even", null));
+    }
+
+    public static JsonArray defaultLevelRewardJson() {
+        return GSON.toJsonTree(defaultLevelRewards()).getAsJsonArray();
+    }
+
     public static void load() {
         try {
             Files.createDirectories(PATH);

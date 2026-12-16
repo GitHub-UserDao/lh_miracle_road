@@ -41,6 +41,9 @@ import java.util.Optional;
 import java.util.UUID;
 
 public class AttributeGem {
+    public static final UUID DAMAGE_MODIFIER_ID = UUID.fromString("4f45d87b-87c7-a2e3-8a92-7647175709c8");
+    public static final UUID BUILDUP_MODIFIER_ID = UUID.fromString("4f57bcf7-9775-4176-984b-b59786d16b10");
+
 
     public static ItemStack attributeStrengthen(ItemStack baseItemStack, ItemStack gemItemStack){
         if (GemTool.hasFixedInfusion(baseItemStack)) return ItemStack.EMPTY;
@@ -127,9 +130,9 @@ public class AttributeGem {
         if (GemTool.hasFixedInfusion(event.getItemStack())) return;
         String type = gemTag.getString("type");
         if (type.isEmpty()) return;
-        UUID attributeUUID = UUID.fromString("4f45d87b-87c7-a2e3-8a92-7647175709c8");
+        UUID attributeUUID = DAMAGE_MODIFIER_ID;
         UUID attackUUID = UUID.fromString("c074f091-6cf0-4540-8e3f-ffb1571e0adf");
-        UUID abnormalUUID = UUID.fromString("4f57bcf7-9775-4176-984b-b59786d16b10");
+        UUID abnormalUUID = BUILDUP_MODIFIER_ID;
 
         double convertValue = 1;
         double bonusAttack =  2;

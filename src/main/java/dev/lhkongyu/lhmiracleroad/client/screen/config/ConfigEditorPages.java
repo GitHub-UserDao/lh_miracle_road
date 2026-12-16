@@ -59,6 +59,9 @@ final class ConfigEditorPages {
         if (section == ConfigSection.COMMON && path.size() == 3 && isMobList(path.subList(0, 2))) {
             return new Field(local("实体路径", "Entity path"), Kind.RESOURCE, entityPaths());
         }
+        if (section == ConfigSection.STRENGTHEN && "value".equals(key) && path.contains("extra_attributes")) {
+            return new Field(local("数值（0.05 = 5%）", "Value (0.05 = 5%)"), Kind.DEFAULT, List.of());
+        }
         if (section == ConfigSection.STRENGTHEN && "lv".equals(key)) {
             return new Field(label(key), Kind.READ_ONLY, List.of());
         }
@@ -79,6 +82,15 @@ final class ConfigEditorPages {
             return new Field(quantity, Kind.DEFAULT, List.of());
         }
         return new Field(label(section, key), Kind.DEFAULT, List.of());
+    }
+
+    static Component operationName(String key) {
+        return switch (key) {
+            case "addition" -> local("加法", "Add");
+            case "multiply_base" -> local("乘基础", "Multiply base");
+            case "multiply_total" -> local("乘总值", "Multiply total");
+            default -> Component.literal(key);
+        };
     }
 
     static Component hudAnchorLabel(String anchor) {
@@ -106,7 +118,8 @@ final class ConfigEditorPages {
     static boolean canAddEntry(ConfigSection section, List<String> path) {
         String key = last(path);
         return switch (section) {
-            case OCCUPATION, STRENGTHEN, SHOW_GUI_ATTRIBUTE, SOUL, CURIO, CLIENT -> false;
+            case STRENGTHEN -> path.size() == 3 && "extra_attributes".equals(key);
+            case OCCUPATION, SHOW_GUI_ATTRIBUTE, SOUL, CURIO, CLIENT -> false;
             case WEAPON_TYPES -> path.size() == 1 && WEAPON_LISTS.contains(key);
             case EQUIPMENT -> Set.of("items", "presets", "attribute_need", "punishments").contains(key);
             case TROPHY -> path.size() == 1 || "entries".equals(key);
@@ -163,7 +176,8 @@ final class ConfigEditorPages {
                     ? object("item", "minecraft:iron_ingot", "weight", 1, "min", 1, "max", 1, "nbt", "", "luckWeight", 0.0)
                     : object("name", nextName(array, "name", "group_"), "weight", 1, "luckWeight", 0.0,
                     "roll_count_min", 1, "roll_count_max", 1, "allowRepeat", true, "entries", new JsonArray());
-            case OCCUPATION, STRENGTHEN, SHOW_GUI_ATTRIBUTE, SOUL, CURIO, CLIENT -> null;
+            case STRENGTHEN -> object("attribute_id", "", "operation", "addition", "value", 0.0);
+            case OCCUPATION, SHOW_GUI_ATTRIBUTE, SOUL, CURIO, CLIENT -> null;
             case COMMON -> newMobEntry(key, array);
         };
     }
@@ -260,6 +274,12 @@ final class ConfigEditorPages {
         if (section == ConfigSection.STRENGTHEN && path.size() == 2) {
             return Component.literal("+" + string(object, "lv", key));
         }
+        if (section == ConfigSection.STRENGTHEN && path.size() == 4 && "extra_attributes".equals(path.get(2))) {
+            String id = string(object, "attribute_id", "");
+            String operation = string(object, "operation", "addition");
+            String amount = string(object, "value", "0");
+            return ConfigEditorPickerScreen.namedChoice(id).label().copy().append("  " + operationName(operation).getString() + " " + amount);
+        }
         if (section == ConfigSection.TROPHY && path.size() == 4) {
             return itemLabel(string(object, "item", ""));
         }
@@ -311,6 +331,7 @@ final class ConfigEditorPages {
             case "magic_staffs", "magic_staff" -> local("法杖", "Magic staffs");
             case "tool" -> local("工具", "Tools");
             case "armor" -> local("护甲", "Armor");
+            case "extra_attributes" -> local("额外属性", "Extra attributes");
             case "lv" -> local("强化等级", "Upgrade level");
             case "durability_magnification" -> local("本级耐久倍率", "Durability multiplier");
             case "attack" -> local("攻击伤害", "Attack damage");
@@ -369,7 +390,19 @@ final class ConfigEditorPages {
             case "items loot probability" -> local("宝箱掉落概率", "Chest loot probabilities");
             case "mob loot" -> local("生物掉落", "Mob loot");
             case "irons_spellbooks", "fire_buildup_multiplier", "ice_buildup_multiplier",
-                    "nature_buildup_multiplier", "blood_buildup_multiplier", "enable_loot_equipment_upgrades" ->
+                    "nature_buildup_multiplier", "blood_buildup_multiplier", "enable_loot_equipment_upgrades",
+                    "enable_loot_occupation_bonus",
+                    "enable_loot_strengthen",
+                    "enable_loot_infusion",
+                    "loot_weapon_strengthen_chance",
+                    "loot_equipment_strengthen_chance",
+                    "loot_infusion_chance",
+                    "loot_occupation_bonus_chance",
+                    "loot_occupation_bonus_count",
+                    "loot_occupation_bonus_min",
+                    "loot_occupation_bonus_max",
+                    "loot_strengthen_min",
+                    "loot_strengthen_max" ->
                     Component.translatable("lhmiracleroad.config_editor.label." + key);
             case "init_burden" -> local("初始负重上限", "Initial carrying capacity");
             case "level_base" -> local("职业成长等级基准", "Occupation growth baseline");

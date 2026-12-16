@@ -8,6 +8,7 @@ import dev.lhkongyu.lhmiracleroad.config.LHMiracleRoadConfig;
 import dev.lhkongyu.lhmiracleroad.generator.SpellDamageTypes;
 import dev.lhkongyu.lhmiracleroad.items.dust.DustInfusion;
 import dev.lhkongyu.lhmiracleroad.registry.ParticleRegistry;
+import dev.lhkongyu.lhmiracleroad.tool.GemTool;
 import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
 import dev.lhkongyu.lhmiracleroad.tool.NameTool;
 import dev.lhkongyu.lhmiracleroad.tool.SyncTool;
@@ -15,10 +16,12 @@ import dev.lhkongyu.lhmiracleroad.tool.particle.ParticleTool;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.player.Player;
@@ -28,6 +31,9 @@ import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import org.joml.Vector3f;
 
 public class AbnormalTool {
+    private static final float INFUSED_MOB_BASE_BUILDUP = 32.0F;
+    private static final float INFUSED_MOB_BUILDUP_MULTIPLIER = 1.5F;
+
     public static final double DEFAULT_BLEED_BASE_DAMAGE = 4.0;
     public static final double DEFAULT_BLEED_MAX_HEALTH_FACTOR = 0.044;
     public static final double DEFAULT_BLEED_CURRENT_HEALTH_FACTOR = 0.1;
@@ -123,6 +129,8 @@ public class AbnormalTool {
             if (abnormalAttributeInstance != null) {
                 damage = (float) (damage * abnormalAttributeInstance.getValue());
             }
+        } else if (damage > 0 && source instanceof Mob mob && !GemTool.getInfusion(mob.getMainHandItem()).isEmpty()) {
+            damage = INFUSED_MOB_BASE_BUILDUP * INFUSED_MOB_BUILDUP_MULTIPLIER;
         }
 
         return damage;
@@ -192,6 +200,9 @@ public class AbnormalTool {
             return;
         }
 
+        if (type == AbnormalType.SAKURA_SLASH && target.level() instanceof ServerLevel level) {
+            ParticleTool.spawnSakuraPetals(level, target);
+        }
         float buildup = abnormalBuildupRaise(amount, source);
         int maximum = getMaxBuildup(target.getMaxHealth(), target.getArmorValue());
         setAbnormalBuildup(type, buildup, maximum, target, source);

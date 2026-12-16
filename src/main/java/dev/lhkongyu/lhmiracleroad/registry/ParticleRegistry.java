@@ -24,6 +24,7 @@ public class ParticleRegistry {
     public static final RegistryObject<ParticleType<SimpleParticleType>> COLD_FIRE_PARTICLE;
     public static final RegistryObject<ParticleType<SimpleParticleType>> FIRE_BOTTOM_PARTICLE;
     public static final RegistryObject<SimpleParticleType> BLOCK_FIRE;
+    public static final RegistryObject<SimpleParticleType> SAKURA_PETALS;
     public static final RegistryObject<ParticleType<SimpleParticleType>> BLEED;
     public static final RegistryObject<ParticleType<SimpleParticleType>> BLEED_GROUND;
     public static final RegistryObject<ParticleType<PhotonParticleOption>> PHOTON;
@@ -90,6 +91,7 @@ public class ParticleRegistry {
         SLASH = registerGradientParticle("slash");
         DIAGONAL_SLASH = registerGradientParticle("diagonal_slash");
         SAKURA_SLASH = registerGradientParticle("sakura_slash");
+        SAKURA_PETALS = PARTICLE_TYPES.register("sakura_petals", () -> new SimpleParticleType(false));
     }
 
     private static RegistryObject<ParticleType<GradientParticleOption>> registerGradientParticle(String name) {

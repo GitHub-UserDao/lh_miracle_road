@@ -215,7 +215,12 @@ public final class ItemPunishmentTool {
     private static void collectPenalties(ItemStack stack, PlayerOccupationAttribute attributes, String slot,
                                          Map<UUID, ActivePenalty> desired) {
         for (Requirement need : requirements(stack, false)) {
-            if (need.isMet(attributes)) continue;
+            int own = 0;
+            if (stack.getTagElement(EquipmentLevelBonus.TAG) != null && !slot.startsWith("curio/")) {
+                EquipmentSlot equipped = EquipmentSlot.byName(slot);
+                if (EquipmentLevelBonus.validSlot(stack, equipped)) own = EquipmentLevelBonus.amount(stack, need.attributeType());
+            }
+            if (need.isMet(attributes, own)) continue;
             var effects = PunishmentConfig.getPunishment(need.preset());
             if (effects == null || effects.isEmpty()) continue;
             for (JsonElement effect : effects) {
@@ -278,7 +283,7 @@ public final class ItemPunishmentTool {
     }
 
     public record Requirement(String attributeType, int minimumLevel, String preset) {
-        public boolean isMet(PlayerOccupationAttribute attributes) {
+        public boolean isMet(PlayerOccupationAttribute attributes, int ownBonus) {
             long baseLevel = attributes.getOccupationAttributeLevel().getOrDefault(attributeType, 0);
             String jobId = attributes.getOccupationId();
             if (jobId != null) {
@@ -287,7 +292,7 @@ public final class ItemPunishmentTool {
                 if (job != null && job.getOccupationAttributes() != null && job.getOccupationAttributes().stream()
                         .noneMatch(attribute -> attributeType.equals(attribute.getType_id()))) baseLevel = 0;
             }
-            return baseLevel + attributes.getCurioAttributeLevelValue(attributeType) >= minimumLevel;
+            return baseLevel + Math.max(0, attributes.getCurioAttributeLevelValue(attributeType) - ownBonus) >= minimumLevel;
         }
     }
 

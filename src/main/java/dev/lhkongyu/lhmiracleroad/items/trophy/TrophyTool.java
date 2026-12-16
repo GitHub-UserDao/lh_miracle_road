@@ -198,6 +198,7 @@ public class TrophyTool {
         add(attribute_gem,"lhmiracleroad:dark_gem",5, 1, 1,1);
         add(attribute_gem,"lhmiracleroad:holy_gem",5, 1, 1,1);
         add(attribute_gem,"lhmiracleroad:soul_gem",5, 1, 1,1);
+        add(attribute_gem,"lhmiracleroad:mysterious_runestone",5, 1, 1,1);
         dataList.add(attribute_gem);
 
         //稀有饰品
@@ -294,6 +295,7 @@ public class TrophyTool {
         add(attribute_gem,"lhmiracleroad:dark_gem",5, 1, 1,1);
         add(attribute_gem,"lhmiracleroad:holy_gem",5, 1, 1,1);
         add(attribute_gem,"lhmiracleroad:soul_gem",5, 1, 1,1);
+        add(attribute_gem,"lhmiracleroad:mysterious_runestone",5, 1, 1,1);
         dataList.add(attribute_gem);
 
         //灵魂（受幸运影响）

@@ -6,6 +6,8 @@ import dev.lhkongyu.lhmiracleroad.abnormal.sync.AbnormalNetwork;
 import dev.lhkongyu.lhmiracleroad.attributes.LHMiracleRoadAttributes;
 import dev.lhkongyu.lhmiracleroad.client.screen.weaponPodium.WeaponPodiumScreen;
 import dev.lhkongyu.lhmiracleroad.config.LHMiracleRoadConfig;
+import dev.lhkongyu.lhmiracleroad.config.editor.ForgeTomlConfigEditor;
+import net.minecraftforge.fml.loading.FMLPaths;
 import dev.lhkongyu.lhmiracleroad.generator.RegistryDataGenerator;
 import dev.lhkongyu.lhmiracleroad.registry.*;
 import dev.lhkongyu.lhmiracleroad.packet.PlayerChannel;
@@ -43,6 +45,7 @@ public class LHMiracleRoad
 
     public LHMiracleRoad()
     {
+        ForgeTomlConfigEditor.migrateLootSettings(FMLPaths.CONFIGDIR.get());
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, LHMiracleRoadConfig.COMMON_SPEC);
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, LHMiracleRoadConfig.CLIENT_SPEC);
         PlayerChannel.register();

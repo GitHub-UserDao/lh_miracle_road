@@ -1,6 +1,6 @@
 package dev.lhkongyu.lhmiracleroad.config.strengthen;
 
-public class ItemMagicStaff {
+public class ItemMagicStaff extends StrengthenConfig.StrengthenLevel {
     int lv;
     double durability_magnification;
     double magic_damage;

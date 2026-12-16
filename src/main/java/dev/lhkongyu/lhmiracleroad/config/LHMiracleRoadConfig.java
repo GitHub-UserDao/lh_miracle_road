@@ -63,6 +63,18 @@ public class LHMiracleRoadConfig {
 
         public final ForgeConfigSpec.BooleanValue ENABLE_EQUIPMENT_WEIGHT;
         public final ForgeConfigSpec.BooleanValue ENABLE_LOOT_EQUIPMENT_UPGRADES;
+        public final ForgeConfigSpec.BooleanValue ENABLE_LOOT_OCCUPATION_BONUS;
+        public final ForgeConfigSpec.BooleanValue ENABLE_LOOT_STRENGTHEN;
+        public final ForgeConfigSpec.BooleanValue ENABLE_LOOT_INFUSION;
+        public final ForgeConfigSpec.DoubleValue LOOT_WEAPON_STRENGTHEN_CHANCE;
+        public final ForgeConfigSpec.DoubleValue LOOT_EQUIPMENT_STRENGTHEN_CHANCE;
+        public final ForgeConfigSpec.DoubleValue LOOT_INFUSION_CHANCE;
+        public final ForgeConfigSpec.DoubleValue LOOT_OCCUPATION_BONUS_CHANCE;
+        public final ForgeConfigSpec.IntValue LOOT_OCCUPATION_BONUS_COUNT;
+        public final ForgeConfigSpec.IntValue LOOT_OCCUPATION_BONUS_MIN;
+        public final ForgeConfigSpec.IntValue LOOT_OCCUPATION_BONUS_MAX;
+        public final ForgeConfigSpec.IntValue LOOT_STRENGTHEN_MIN;
+        public final ForgeConfigSpec.IntValue LOOT_STRENGTHEN_MAX;
 
         public final ForgeConfigSpec.BooleanValue IS_OFFHAND_CALCULATE_HEAVY;
 
@@ -171,8 +183,6 @@ public class LHMiracleRoadConfig {
             LEVEL_BASE =  builder.comment("level base").defineInRange("level_base",10,1,100);
             ENABLE_EQUIPMENT_WEIGHT = builder.comment("Enable equipment weight and load-based movement bonuses and penalties.")
                     .worldRestart().define("enable_equipment_weight", true);
-            ENABLE_LOOT_EQUIPMENT_UPGRADES = builder.comment("Allow generated loot equipment to receive +1 to +9 upgrades and weapons to receive gem infusions.")
-                    .define("enable_loot_equipment_upgrades", true);
             IS_OFFHAND_CALCULATE_HEAVY = builder.comment("is open offhand heavy").define("is_offhand_calculate_heavy",true);
             PUNISHMENT_LIGHT = builder.comment("light").defineInRange("punishment_light",0.1,-0.99,1);
             PUNISHMENT_NORMAL = builder.comment("normal").defineInRange("punishment_normal",0.0,-0.99,1);
@@ -189,6 +199,35 @@ public class LHMiracleRoadConfig {
             DARK_SOUL = builder.comment("When Dark Soul mode is enabled, dying will always erase the soul remnant from your previous death.").define("dark_soul",false);
             IS_EXP_SHARING = builder.comment("Allow nearby players to share souls?").define("is_exp_sharing",true);
             EXP_SHARING_PERCENTAGE = builder.comment("Percentage of souls gained by other players.").defineInRange("exp_sharing_percentage",0.3,0,1);
+            builder.pop();
+
+            builder.push("loot_equipment");
+            ENABLE_LOOT_EQUIPMENT_UPGRADES = builder.comment("Master switch for random bonuses, strengthening and gem infusions in chests and loot bags. Existing items are unaffected.")
+                    .define("enable_loot_equipment_upgrades", true);
+            ENABLE_LOOT_OCCUPATION_BONUS = builder.comment("Roll occupation bonuses on loot.")
+                    .define("enable_loot_occupation_bonus", true);
+            ENABLE_LOOT_STRENGTHEN = builder.comment("Roll strengthening on loot.")
+                    .define("enable_loot_strengthen", true);
+            ENABLE_LOOT_INFUSION = builder.comment("Roll gem infusions on loot.")
+                    .define("enable_loot_infusion", true);
+            LOOT_WEAPON_STRENGTHEN_CHANCE = builder.comment("Base weapon strengthening chance before luck (0 to 1).")
+                    .defineInRange("loot_weapon_strengthen_chance", 0.15, 0.0, 1.0);
+            LOOT_EQUIPMENT_STRENGTHEN_CHANCE = builder.comment("Base equipment strengthening chance before luck (0 to 1).")
+                    .defineInRange("loot_equipment_strengthen_chance", 0.10, 0.0, 1.0);
+            LOOT_INFUSION_CHANCE = builder.comment("Base gem infusion chance before luck (0 to 1).")
+                    .defineInRange("loot_infusion_chance", 0.06, 0.0, 1.0);
+            LOOT_OCCUPATION_BONUS_CHANCE = builder.comment("Base occupation bonus chance.")
+                    .defineInRange("loot_occupation_bonus_chance", 0.15, 0.0, 1.0);
+            LOOT_OCCUPATION_BONUS_COUNT = builder.comment("Occupation bonuses per item.")
+                    .defineInRange("loot_occupation_bonus_count", 1, 1, 3);
+            LOOT_OCCUPATION_BONUS_MIN = builder.comment("Minimum occupation bonus level.")
+                    .defineInRange("loot_occupation_bonus_min", 1, 1, 10000);
+            LOOT_OCCUPATION_BONUS_MAX = builder.comment("Maximum occupation bonus level.")
+                    .defineInRange("loot_occupation_bonus_max", 4, 1, 10000);
+            LOOT_STRENGTHEN_MIN = builder.comment("Minimum loot strengthening level.")
+                    .defineInRange("loot_strengthen_min", 1, 1, 10);
+            LOOT_STRENGTHEN_MAX = builder.comment("Maximum loot strengthening level.")
+                    .defineInRange("loot_strengthen_max", 9, 1, 10);
             builder.pop();
 
             builder.push("items loot probability");

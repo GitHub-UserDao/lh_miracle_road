@@ -1,6 +1,6 @@
 package dev.lhkongyu.lhmiracleroad.config.strengthen;
 
-public class ItemTool {
+public class ItemTool extends StrengthenConfig.StrengthenLevel {
     int lv;
     double durability_magnification;
     double mining_speed;

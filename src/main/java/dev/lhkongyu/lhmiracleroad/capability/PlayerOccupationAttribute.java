@@ -21,6 +21,15 @@ import java.util.UUID;
 public class PlayerOccupationAttribute {
 
     private int occupationLevel;
+    private Integer initialOccupationLevel;
+
+    public Integer getInitialOccupationLevel() {
+        return initialOccupationLevel;
+    }
+
+    public void setInitialOccupationLevel(Integer level) {
+        initialOccupationLevel = level;
+    }
 
     private long occupationExperience;
 
@@ -33,6 +42,7 @@ public class PlayerOccupationAttribute {
 
     private Map<String, Integer> occupationAttributeLevel = Maps.newHashMap();
 
+    // 保留存档与网络字段名，数值包含饰品和装备词条。
     private Map<String, Integer> curioAttributeLevel = Maps.newHashMap();
 
     private String empiricalCalculationFormula;
@@ -188,6 +198,7 @@ public class PlayerOccupationAttribute {
 
     public void saveNBTData(CompoundTag compoundTag){
         compoundTag.putInt("occupationLevel",occupationLevel);
+        if (initialOccupationLevel != null) compoundTag.putInt("initialOccupationLevel", initialOccupationLevel);
         compoundTag.putLong("occupationExperience",occupationExperience);
         compoundTag.putInt("points",points);
         compoundTag.putInt("attributeMaxLevel",attributeMaxLevel);
@@ -223,6 +234,7 @@ public class PlayerOccupationAttribute {
 
     public void loadNBTData(CompoundTag compoundTag){
         occupationLevel = compoundTag.getInt("occupationLevel");
+        initialOccupationLevel = compoundTag.contains("initialOccupationLevel") ? compoundTag.getInt("initialOccupationLevel") : null;
         occupationExperience = SoulAmounts.readSaved(compoundTag, "occupationExperience");
         points = compoundTag.getInt("points");
         attributeMaxLevel = compoundTag.getInt("attributeMaxLevel");

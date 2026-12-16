@@ -59,7 +59,7 @@ public class PlayerAttributeTool {
                 levels.computeIfAbsent(id, key -> type.getInit_lv());
             }
         }
-        attributes.setCurioAttributeLevel(CurioEquipmentTool.equippedLevels(player, levels.keySet()));
+        attributes.setCurioAttributeLevel(CurioEquipmentTool.equippedLevels(player, occupation));
         if (occupation.getOccupationAttributes() != null) {
             for (OccupationAttribute type : occupation.getOccupationAttributes()) {
                 String id = type.getType_id();
@@ -68,13 +68,24 @@ public class PlayerAttributeTool {
             }
         }
 
-        if (!recoverHealth && player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
         attributes.setOccupationId(occupation.getId());
         attributes.setOccupationAttributeLevel(levels);
         if (resetLevels) {
             int total = levels.values().stream().mapToInt(Integer::intValue).sum();
             attributes.setOccupationLevel(total - levels.size() * LHMiracleRoadConfig.COMMON.LEVEL_BASE.get() + 1);
+            attributes.setInitialOccupationLevel(attributes.getOccupationLevel());
+        } else if (attributes.getInitialOccupationLevel() == null) {
+            // 旧存档没有记录起点，按该职业的初始属性推算一次。
+            int initial = 1;
+            if (occupation.getOccupationAttributes() != null) {
+                for (OccupationAttribute type : occupation.getOccupationAttributes()) {
+                    initial += type.getInit_lv() - LHMiracleRoadConfig.COMMON.LEVEL_BASE.get();
+                }
+            }
+            attributes.setInitialOccupationLevel(Math.min(initial, attributes.getOccupationLevel()));
         }
+        applyLevelRewards(player, occupation, attributes, recoverHealth);
+        if (!recoverHealth && player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
         attributes.setEmpiricalCalculationFormula(LHMiracleRoadConfig.COMMON.EMPIRICAL_CALCULATION_FORMULA.get());
         if (attributes.getAttributeMaxLevel() < 1) {
             attributes.setAttributeMaxLevel(LHMiracleRoadConfig.COMMON.ATTRIBUTE_MAX_LEVEL.get());
@@ -127,6 +138,36 @@ public class PlayerAttributeTool {
         }
     }
 
+    private static void applyLevelRewards(ServerPlayer player, Occupation occupation,
+                                          PlayerOccupationAttribute data, boolean recoverHealth) {
+        int initial = data.getInitialOccupationLevel() == null ? data.getOccupationLevel() : data.getInitialOccupationLevel();
+        int index = 0;
+        for (OccupationConfig.LevelReward reward : occupation.getLevelRewards()) {
+            int row = index++;
+            if (reward == null || reward.attribute_id() == null) continue;
+            Attribute attribute = LHMiracleRoadTool.stringConversionAttribute(reward.attribute_id());
+            AttributeModifier.Operation operation = LHMiracleRoadTool.stringConversionOperation(reward.operation());
+            if (attribute == null || operation == null) continue;
+            AttributeInstance instance = player.getAttribute(attribute);
+            if (instance == null) continue;
+            double amount = reward.value() * reward.count(initial, data.getOccupationLevel());
+            if (!Double.isFinite(amount)) continue;
+            // 同一属性可以在多个等级重复出现，独立于普通加点奖励。
+            String key = ForgeRegistries.ATTRIBUTES.getKey(attribute) + "#level:" + row;
+            AttributeModifier old = data.getAttributeModifier().get(key);
+            if (old != null && old.getAmount() == amount && old.getOperation() == operation) continue;
+            if (old != null) {
+                instance.removeModifier(old);
+                data.getAttributeModifier().remove(key);
+            }
+            if (amount == 0) continue;
+            AttributeModifier modifier = new AttributeModifier(UUID.randomUUID(), "Occupation level reward", amount, operation);
+            instance.addTransientModifier(modifier);
+            data.addAttributeModifier(key, modifier);
+            if (recoverHealth && attribute == Attributes.MAX_HEALTH) player.setHealth(player.getMaxHealth());
+        }
+    }
+
     private static void clearOccupationModifiers(ServerPlayer player, PlayerOccupationAttribute attributes) {
         attributes.getAttributeModifier().forEach((key, modifier) -> {
             Attribute attribute = LHMiracleRoadTool.stringConversionAttribute(key);
@@ -173,6 +214,7 @@ public class PlayerAttributeTool {
         playerOccupationAttribute.setPoints(payment.remainingPoints());
         playerOccupationAttribute.setOccupationExperience(payment.remainingSouls());
         playerOccupationAttribute.setOccupationLevel(playerOccupationAttribute.getOccupationLevel() + count);
+        applyLevelRewards(player, occupation, playerOccupationAttribute, true);
         ItemPunishmentTool.refreshPenalties(player, playerOccupationAttribute);
     }
 

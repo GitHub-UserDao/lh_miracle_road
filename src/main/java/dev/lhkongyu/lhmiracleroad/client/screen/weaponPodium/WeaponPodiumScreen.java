@@ -29,6 +29,14 @@ public class WeaponPodiumScreen extends ItemCombinerScreen<WeaponPodiumMenu> {
             graphics.blit(TEXTURE, leftPos + 99, topPos + 38, this.imageWidth, 0, 28, 21);
         }
 
+        if (menu.isRunestoneReady()) {
+            graphics.pose().pushPose();
+            graphics.pose().translate(leftPos + 141, topPos + 41, 0);
+            graphics.pose().scale(1.75F, 1.75F, 1F);
+            graphics.drawCenteredString(font, "?", 0, 0, 0xB9F6FF);
+            graphics.pose().popPose();
+        }
+
         // 武器槽空时
         if (menu.getSlot(0).getItem().isEmpty()) {
             graphics.blit(TEXTURE, leftPos + 26, topPos + 40,
@@ -53,6 +61,11 @@ public class WeaponPodiumScreen extends ItemCombinerScreen<WeaponPodiumMenu> {
 
     @Override
     protected void renderTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+
+        if (menu.isRunestoneReady() && isHovering(133, 40, 16, 16, mouseX, mouseY)) {
+            graphics.renderTooltip(font, Component.translatable("tooltip.hint.lhmiracleroad.weapon_podium.runestone"), mouseX, mouseY);
+            return;
+        }
 
         super.renderTooltip(graphics, mouseX, mouseY);
 
@@ -90,6 +103,8 @@ public class WeaponPodiumScreen extends ItemCombinerScreen<WeaponPodiumMenu> {
             case REPEAT_METAMORPHOSIS -> msg = Component.translatable("tooltip.lhmiracleroad.weapon_podium.repeat_metamorphosis");
             case SOUL_NOT_SUFFICIENT -> msg = Component.translatable("tooltip.lhmiracleroad.weapon_podium.soul_not_sufficient");
             case HAMMER_NETHERITE -> msg = Component.translatable("tooltip.lhmiracleroad.weapon_podium.hammer_netherite");
+            case HAS_OCCUPATION_BONUS -> msg = Component.translatable("tooltip.lhmiracleroad.weapon_podium.has_occupation_bonus");
+            case NOTHING_TO_CLEAR -> msg = Component.translatable("tooltip.lhmiracleroad.weapon_podium.nothing_to_clear");
             case NONE -> {
                 return;
             }

@@ -11,6 +11,7 @@ import dev.lhkongyu.lhmiracleroad.attributes.LHMiracleRoadAttributes;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerCurioProvider;
 import dev.lhkongyu.lhmiracleroad.compat.IronsSpellbooksCompat;
 import dev.lhkongyu.lhmiracleroad.config.LHMiracleRoadConfig;
+import dev.lhkongyu.lhmiracleroad.data.loot.LootEquipmentUpgrades;
 import dev.lhkongyu.lhmiracleroad.entity.player.PlayerSoulEntity;
 import dev.lhkongyu.lhmiracleroad.generator.SpellDamageTypes;
 import dev.lhkongyu.lhmiracleroad.items.curio.bracelet.AbyssbindBracelet;
@@ -34,11 +35,15 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.event.entity.EntityAttributeModificationEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.living.*;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -49,6 +54,31 @@ import java.util.List;
 
 @Mod.EventBusSubscriber(modid = LHMiracleRoad.MODID,bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class EntityEvent {
+
+    private static final String SPAWN_WEAPONS_HANDLED = LHMiracleRoad.MODID + ":spawn_weapons_handled";
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onMobJoin(EntityJoinLevelEvent event) {
+        if (event.getLevel().isClientSide || !(event.getEntity() instanceof Mob mob)) return;
+        // 包括空手出生的生物，避免以后跨维度时把捡来的武器当作出生装备。
+        CompoundTag data = mob.getPersistentData();
+        if (data.getBoolean(SPAWN_WEAPONS_HANDLED)) return;
+        data.putBoolean(SPAWN_WEAPONS_HANDLED, true);
+        if (event.loadedFromDisk() || mob.getSpawnType() == MobSpawnType.CONVERSION) return;
+
+        prepareSpawnWeapon(mob, EquipmentSlot.MAINHAND);
+        prepareSpawnWeapon(mob, EquipmentSlot.OFFHAND);
+    }
+
+    private static void prepareSpawnWeapon(Mob mob, EquipmentSlot slot) {
+        ItemStack weapon = mob.getItemBySlot(slot);
+        if (weapon.isEmpty() || !LHMiracleRoadTool.itemIsWeaponsAll(weapon)) return;
+        ItemStack result = LootEquipmentUpgrades.rollSpawnWeapon(weapon, mob.getRandom());
+        if (result != weapon) mob.setItemSlot(slot, result);
+        // 原版捡起新装备时调用 setGuaranteedDrop，自动覆盖该槽位的出生掉率。
+        mob.setDropChance(slot, 0.0F);
+    }
+
 
     /**
      * 生物死亡时触发
@@ -142,7 +172,8 @@ public class EntityEvent {
 //        entity.invulnerableTime = 0;
         if (event.getSource().getEntity() instanceof LivingEntity source){
             if (!(event.getSource() instanceof BlackFlameDamageSource) && !AbnormalTool.isTimedDamage(event.getSource())
-                    && (event.getSource().is(DamageTypes.MOB_ATTACK) || event.getSource().is(DamageTypes.PLAYER_ATTACK)
+                    && (event.getSource().is(DamageTypes.MOB_ATTACK) || event.getSource().is(DamageTypes.MOB_ATTACK_NO_AGGRO)
+                    || event.getSource().is(DamageTypes.PLAYER_ATTACK)
                     || event.getSource().is(DamageTypeTags.IS_PROJECTILE))) {
                 DustInfusion.Coating dust = DustInfusion.getAttackCoating(source, event.getSource().getDirectEntity());
                 AttributeGem.getAttributeDamage(source, target, dust, event.getAmount());

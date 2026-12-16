@@ -63,14 +63,22 @@ public class ParticleTool {
     }
 
     public static void spawnSakuraSlash(ServerLevel level, LivingEntity target) {
-        AABB bounds = target.getBoundingBox();
-        Vec3 center = bounds.getCenter();
         GradientParticleOption slash = new GradientParticleOption(ParticleRegistry.SAKURA_SLASH.get(),
                 1.0F, 190.0F / 255.0F, 218.0F / 255.0F, COMBAT_SLASH_SIZE, 0xEB679B);
+        sendSakuraEffect(level, target, slash);
+    }
+
+    public static void spawnSakuraPetals(ServerLevel level, LivingEntity target) {
+        sendSakuraEffect(level, target, ParticleRegistry.SAKURA_PETALS.get());
+    }
+
+    private static void sendSakuraEffect(ServerLevel level, LivingEntity target, net.minecraft.core.particles.ParticleOptions effect) {
+        AABB bounds = target.getBoundingBox();
+        Vec3 center = bounds.getCenter();
         for (ServerPlayer viewer : level.players()) {
             if (viewer.distanceToSqr(center) > 32.0 * 32.0) continue;
             Vec3 position = inFrontOfTarget(bounds, center, viewer.getEyePosition());
-            level.sendParticles(viewer, slash, true, position.x, position.y, position.z, 1, 0.0, 0.0, 0.0, 0.0);
+            level.sendParticles(viewer, effect, true, position.x, position.y, position.z, 1, 0.0, 0.0, 0.0, 0.0);
         }
     }
 

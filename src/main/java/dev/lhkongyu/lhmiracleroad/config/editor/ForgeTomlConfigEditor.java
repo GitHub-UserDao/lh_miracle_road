@@ -20,13 +20,16 @@ import java.io.StringWriter;
 import java.math.BigDecimal;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-final class ForgeTomlConfigEditor {
+public final class ForgeTomlConfigEditor {
     static final String COMMON_FILE = "lhmiracleroad-common.toml";
     static final String CLIENT_FILE = "lhmiracleroad-client.toml";
     static final ForgeTomlConfigEditor COMMON = new ForgeTomlConfigEditor(COMMON_FILE, LHMiracleRoadConfig.COMMON_SPEC);
@@ -98,6 +101,10 @@ final class ForgeTomlConfigEditor {
                 config.setComment(option.path(), option.spec().getComment());
             }
         }
+        return encode(config);
+    }
+
+    private byte[] encode(CommentedConfig config) {
         StringWriter writer = new StringWriter();
         new TomlWriter().write(config, writer);
         String toml = writer.toString();
@@ -110,6 +117,38 @@ final class ForgeTomlConfigEditor {
             });
         }
         return toml.getBytes(StandardCharsets.UTF_8);
+    }
+
+    // Forge removes unknown keys during correction, so move the old base entries before loading.
+    public static void migrateLootSettings(Path directory) {
+        Path file = directory.resolve(COMMON_FILE);
+        if (!Files.isRegularFile(file)) return;
+        try {
+            CommentedConfig data = COMMON.read(Files.readAllBytes(file));
+            boolean changed = false;
+            for (Option option : COMMON.options) {
+                if (!option.group().equals("loot_equipment")) continue;
+                List<String> old = List.of("base", option.key());
+                if (!data.contains(old)) continue;
+                Object value = data.remove(old);
+                data.removeComment(old);
+                if (!data.contains(option.path())) {
+                    data.set(option.path(), value);
+                    data.setComment(option.path(), option.spec().getComment());
+                }
+                changed = true;
+            }
+            if (!changed) return;
+            Path temp = Files.createTempFile(directory, COMMON_FILE, ".tmp");
+            try {
+                Files.write(temp, COMMON.encode(data));
+                Files.move(temp, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } finally {
+                Files.deleteIfExists(temp);
+            }
+        } catch (IOException | RuntimeException failure) {
+            dev.lhkongyu.lhmiracleroad.LHMiracleRoad.LOGGER.warn("Could not migrate loot settings in {}", file, failure);
+        }
     }
 
     private static void validateChangedFormulas(JsonObject previous, JsonObject edited) {

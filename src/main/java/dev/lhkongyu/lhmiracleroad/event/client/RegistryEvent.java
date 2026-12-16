@@ -63,6 +63,10 @@ public class RegistryEvent {
         event.registerSpriteSet(ParticleRegistry.SLASH.get(), sprites -> new SlashParticle.Provider(sprites, 4));
         event.registerSpriteSet(ParticleRegistry.DIAGONAL_SLASH.get(), sprites -> new SlashParticle.Provider(sprites, 8));
         event.registerSpriteSet(ParticleRegistry.SAKURA_SLASH.get(), sprites -> new SlashParticle.Provider(sprites, 4, true));
+        event.registerSpecial(ParticleRegistry.SAKURA_PETALS.get(), (option, level, x, y, z, dx, dy, dz) -> {
+            SlashParticle.spawnPetals(level, x, y, z);
+            return null;
+        });
     }
 
     /**

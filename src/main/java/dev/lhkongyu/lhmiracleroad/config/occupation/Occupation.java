@@ -7,6 +7,11 @@ public class Occupation {
     String name;
     String description;
     List<OccupationAttribute> occupationAttributes;
+    List<OccupationConfig.LevelReward> levelRewards = OccupationConfig.defaultLevelRewards();
+
+    public List<OccupationConfig.LevelReward> getLevelRewards() {
+        return levelRewards == null ? OccupationConfig.defaultLevelRewards() : levelRewards;
+    }
 
     public String getId() {
         return id;

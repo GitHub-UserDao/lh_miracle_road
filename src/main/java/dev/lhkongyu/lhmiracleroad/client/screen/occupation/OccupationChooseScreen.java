@@ -85,6 +85,12 @@ public class OccupationChooseScreen extends OccupationTextureScreen {
         return displayedOccupation() != null;
     }
 
+    @Override
+    public boolean isPauseScreen() {
+        var server = minecraft == null ? null : minecraft.getSingleplayerServer();
+        return server != null && !server.isPublished();
+    }
+
     private void confirmOccupation() {
         Occupation occupation = displayedOccupation();
         if (occupation == null) return;
@@ -101,7 +107,7 @@ public class OccupationChooseScreen extends OccupationTextureScreen {
                 Component.translatable("lhmiracleroad.gui.text.select"), CommonComponents.GUI_CANCEL) {
             @Override
             public boolean isPauseScreen() {
-                return false;
+                return OccupationChooseScreen.this.isPauseScreen();
             }
         });
     }
@@ -138,7 +144,7 @@ public class OccupationChooseScreen extends OccupationTextureScreen {
 
             @Override
             public boolean isPauseScreen() {
-                return false;
+                return OccupationChooseScreen.this.isPauseScreen();
             }
         });
     }

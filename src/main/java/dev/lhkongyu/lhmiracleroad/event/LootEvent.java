@@ -10,6 +10,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraftforge.event.LootTableLoadEvent;
@@ -30,81 +31,27 @@ public class LootEvent {
         //配置实体战利品掉落
         entityLoot(event);
 
-        //铁匠铺
-        if (event.getName().equals(BuiltInLootTables.VILLAGE_WEAPONSMITH)) {
+        // 优先依据战利品表类型识别，兼容未声明类型的常规宝箱路径。
+        var params = event.getTable().getParamSet();
+        String path = "/" + event.getName().getPath() + "/";
+        if (params == LootContextParamSets.CHEST || (params == LootContextParamSets.ALL_PARAMS
+                && (path.contains("/chests/") || path.contains("/chest/")))) {
             commonLootTable(event);
-
             commonCuriosLoot(event);
         }
 
-        //沙漠金字塔
-        if (event.getName().equals(BuiltInLootTables.DESERT_PYRAMID)) {
-            commonLootTable(event);
-
+        if (event.getName().equals(BuiltInLootTables.DESERT_PYRAMID)
+                || event.getName().equals(BuiltInLootTables.SHIPWRECK_MAP)
+                || event.getName().equals(BuiltInLootTables.SHIPWRECK_SUPPLY)
+                || event.getName().equals(BuiltInLootTables.SHIPWRECK_TREASURE)
+                || event.getName().equals(BuiltInLootTables.BURIED_TREASURE)
+                || event.getName().equals(BuiltInLootTables.WOODLAND_MANSION)) {
             rareLootTable(event);
-
-            commonCuriosLoot(event);
-        }
-
-        //地牢加前哨站
-        if (event.getName().equals(BuiltInLootTables.SIMPLE_DUNGEON) || event.getName().equals(BuiltInLootTables.PILLAGER_OUTPOST)) {
-            commonLootTable(event);
-
-            commonCuriosLoot(event);
-        }
-
-        //废弃矿井
-        if (event.getName().equals(BuiltInLootTables.ABANDONED_MINESHAFT)) {
-            commonLootTable(event);
-
-            commonCuriosLoot(event);
-        }
-
-        //水下废弃 大/小
-        if (event.getName().equals(BuiltInLootTables.UNDERWATER_RUIN_BIG) || event.getName().equals(BuiltInLootTables.UNDERWATER_RUIN_SMALL)){
-            commonLootTable(event);
-
-            //避水戒指
-//            event.getTable().addPool(LootPool.lootPool()
-//                    .when(LootItemRandomChanceCondition.randomChance(0.0125f))
-//                    .add(LootItem.lootTableItem(ItemsRegistry.WATER_AVOIDANCE_RING.get()))
-//                    .build());
-
-            commonCuriosLoot(event);
-        }
-
-        //沉船系列
-        if (event.getName().equals(BuiltInLootTables.SHIPWRECK_MAP) || event.getName().equals(BuiltInLootTables.SHIPWRECK_SUPPLY) || event.getName().equals(BuiltInLootTables.SHIPWRECK_TREASURE) || event.getName().equals(BuiltInLootTables.BURIED_TREASURE)){
-            rareLootTable(event);
-            //避水戒指
-//            event.getTable().addPool(LootPool.lootPool()
-//                    .when(LootItemRandomChanceCondition.randomChance(0.05f))
-//                    .add(LootItem.lootTableItem(ItemsRegistry.WATER_AVOIDANCE_RING.get()))
-//                    .build());
-
-            commonCuriosLoot(event);
-        }
-
-        //林地府邸
-        if (event.getName().equals(BuiltInLootTables.WOODLAND_MANSION)) {
-            commonLootTable(event);
-            rareLootTable(event);
-
-            commonCuriosLoot(event);
-        }
-
-        //末地要塞系列
-        if (event.getName().equals(BuiltInLootTables.STRONGHOLD_LIBRARY) || event.getName().equals(BuiltInLootTables.STRONGHOLD_CORRIDOR) || event.getName().equals(BuiltInLootTables.STRONGHOLD_CROSSING)) {
-            commonLootTable(event);
-
-            commonCuriosLoot(event);
         }
 
         //堡垒系列
         if (event.getName().equals(BuiltInLootTables.BASTION_OTHER) || event.getName().equals(BuiltInLootTables.BASTION_BRIDGE)
                 || event.getName().equals(BuiltInLootTables.BASTION_HOGLIN_STABLE) || event.getName().equals(BuiltInLootTables.BASTION_TREASURE)) {
-            commonLootTable(event);
-
             //贪婪银蛇戒指
             event.getTable().addPool(LootPool.lootPool()
                     .when(LootItemRandomChanceCondition.randomChance(0.05f))
@@ -128,28 +75,20 @@ public class LootEvent {
                     .add(LootItem.lootTableItem(ItemsRegistry.METEORIC_IRON_BLOCK.get()))
                     .apply(CurioFunction.builder())
                     .build());
-
-            commonCuriosLoot(event);
         }
 
         //丛林神庙
         if (event.getName().equals(BuiltInLootTables.JUNGLE_TEMPLE) || event.getName().equals(BuiltInLootTables.JUNGLE_TEMPLE_DISPENSER)) {
-            commonLootTable(event);
-
             rareLootTable(event);
 
             event.getTable().addPool(LootPool.lootPool()
                     .when(LootItemRandomChanceCondition.randomChance(0.05f))
                     .add(LootItem.lootTableItem(ItemsRegistry.HUNTERS_MARK.get()))
                     .build());
-
-            commonCuriosLoot(event);
         }
 
         //下界要塞系列
         if (event.getName().equals(BuiltInLootTables.NETHER_BRIDGE) || event.getName().equals(BuiltInLootTables.BASTION_BRIDGE)) {
-            commonLootTable(event);
-
             rareLootTable(event);
 
             //贪婪银蛇戒指
@@ -163,19 +102,6 @@ public class LootEvent {
                     .add(LootItem.lootTableItem(ItemsRegistry.EPIC_TROPHY.get()))
                     .apply(CurioFunction.builder())
                     .build());
-
-            commonCuriosLoot(event);
-        }
-
-        //雪屋
-        if (event.getName().equals(BuiltInLootTables.IGLOO_CHEST)) {
-            commonLootTable(event);
-
-            //冰霜戒指
-//            event.getTable().addPool(LootPool.lootPool()
-//                    .when(LootItemRandomChanceCondition.randomChance(0.167f))
-//                    .add(LootItem.lootTableItem(ItemsRegistry.FROST_RING.get()))
-//                    .build());
         }
 
         //古城
@@ -225,12 +151,12 @@ public class LootEvent {
                 .add(LootItem.lootTableItem(ItemsRegistry.UNKNOWN_SOLDIER_SOUL.get()))
                 .build());
 
-        addItemDrops(event, LHMiracleRoadConfig.COMMON.COMMON_CURIO_CHANCE.get().floatValue(), List.of(
+        addItemDrops(event, LHMiracleRoadConfig.COMMON.COMMON_CURIO_CHANCE.get().floatValue() * 1.5f, List.of(
                 ItemsRegistry.FLAME_DUST, ItemsRegistry.LIGHTNING_DUST, ItemsRegistry.DARK_DUST,
                 ItemsRegistry.BLOOD_DUST, ItemsRegistry.ICE_DUST, ItemsRegistry.POISON_DUST,
                 ItemsRegistry.HOLY_DUST, ItemsRegistry.SOUL_DUST, ItemsRegistry.SAKURA_DUST));
         addItemDrops(event, 0.03f, List.of(ItemsRegistry.REPAIR_LIGHT_DUST));
-        addItemDrops(event, 0.01f, List.of(ItemsRegistry.BLACK_FLAME_DUST));
+        addItemDrops(event, 0.015f, List.of(ItemsRegistry.BLACK_FLAME_DUST));
     }
 
     private static void commonCuriosLoot(final LootTableLoadEvent event){
@@ -381,11 +307,11 @@ public class LootEvent {
                 .apply(CurioFunction.builder())
                 .build());
 
-        addItemDrops(event, 0.015f, List.of(
+        addItemDrops(event, 0.025f, List.of(
                 ItemsRegistry.FLAME_GEM, ItemsRegistry.LIGHTNING_GEM, ItemsRegistry.DARK_GEM,
                 ItemsRegistry.BLOOD_GEM, ItemsRegistry.ICE_GEM, ItemsRegistry.HOLY_GEM,
                 ItemsRegistry.SOUL_GEM, ItemsRegistry.HEAVY_GEM, ItemsRegistry.POISON_GEM,
-                ItemsRegistry.SHARP_GEM));
+                ItemsRegistry.SHARP_GEM, ItemsRegistry.MYSTERIOUS_RUNESTONE));
     }
 
     private static void entityLoot(final  LootTableLoadEvent event){

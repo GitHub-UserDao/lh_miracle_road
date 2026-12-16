@@ -508,6 +508,14 @@ public final class ConfigEditorScreen extends Screen {
                     });
             return;
         }
+        if (section == ConfigSection.STRENGTHEN && row.key.equals("operation")) {
+            Component label = ConfigEditorPages.operationName(value.getAsString());
+            bodyButton(fit(label, controls - editX - 8), row.label, editX, y, controls - editX - 2, mutable,
+                    () -> choose(row.field.label(), row.field.choices().stream()
+                                    .map(key -> new ConfigEditorPickerScreen.Choice(key, ConfigEditorPages.operationName(key))).toList(),
+                            answer -> replace.accept(new JsonPrimitive(answer))));
+            return;
+        }
         if (section == ConfigSection.CLIENT && row.field.kind() == ConfigEditorPages.Kind.ENUM) {
             Component label = ConfigEditorPages.hudAnchorLabel(value.getAsString());
             bodyButton(fit(label, controls - editX - 8), row.label, editX, y, controls - editX - 2, mutable,
@@ -607,6 +615,18 @@ public final class ConfigEditorScreen extends Screen {
         if (node.isJsonArray()) {
             JsonArray array = node.getAsJsonArray();
             JsonElement entry = ConfigEditorPages.newElement(section, page.path, array);
+            if (section == ConfigSection.STRENGTHEN && entry instanceof JsonObject bonus) {
+                List<String> path = childPath(page.path, Integer.toString(array.size()));
+                var field = ConfigEditorPages.field(section, childPath(path, "attribute_id"), bonus.get("attribute_id"));
+                choose(field.label(), field.choices().stream().map(ConfigEditorPickerScreen::namedChoice).toList(), id -> {
+                    bonus.addProperty("attribute_id", id);
+                    array.add(bonus);
+                    page.search = "";
+                    page.offset = 0;
+                    page.path = List.copyOf(path);
+                });
+                return;
+            }
             if (entry != null && entry.isJsonPrimitive()
                     && ConfigEditorPages.field(section, childPath(page.path, Integer.toString(array.size())), entry)
                     .kind() == ConfigEditorPages.Kind.ITEM) {

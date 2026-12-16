@@ -1,6 +1,8 @@
 package dev.lhkongyu.lhmiracleroad.data.loot;
 
 import dev.lhkongyu.lhmiracleroad.config.LHMiracleRoadConfig;
+import dev.lhkongyu.lhmiracleroad.config.occupation.OccupationConfig;
+import dev.lhkongyu.lhmiracleroad.tool.EquipmentLevelBonus;
 import dev.lhkongyu.lhmiracleroad.items.gem.AttributeGem;
 import dev.lhkongyu.lhmiracleroad.items.gem.StrengthenGem;
 import dev.lhkongyu.lhmiracleroad.registry.TagsRegistry;
@@ -13,11 +15,9 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
+
 public final class LootEquipmentUpgrades {
-    private static final double WEAPON_STRENGTHEN_CHANCE = 0.12;
-    private static final double EQUIPMENT_STRENGTHEN_CHANCE = 0.08;
-    private static final double INFUSION_CHANCE = 0.05;
-    private static final int MAX_LOOT_LEVEL = 9;
 
     private LootEquipmentUpgrades() {}
 
@@ -25,14 +25,31 @@ public final class LootEquipmentUpgrades {
         if (stack.isEmpty() || !LHMiracleRoadConfig.COMMON.ENABLE_LOOT_EQUIPMENT_UPGRADES.get()
                 || !LHMiracleRoadTool.itemIsWeaponsAndEquipmentAll(stack)) return stack;
 
-        boolean weapon = LHMiracleRoadTool.itemIsWeaponsAll(stack);
-        var gemTag = stack.getTagElement("lh_gem");
-        boolean strengthen = (gemTag == null || gemTag.getInt("strengthen_lv") <= 0)
-                && random.nextDouble() < chance(weapon ? WEAPON_STRENGTHEN_CHANCE : EQUIPMENT_STRENGTHEN_CHANCE, luck);
-        boolean infuse = weapon && GemTool.getInfusion(stack).isEmpty()
-                && random.nextDouble() < chance(INFUSION_CHANCE, luck);
+        var config = LHMiracleRoadConfig.COMMON;
+        ItemStack result = rollUpgrades(stack, random, luck, LHMiracleRoadTool.itemIsWeaponsAll(stack));
+        if (config.ENABLE_LOOT_OCCUPATION_BONUS.get() && result.getTagElement(EquipmentLevelBonus.TAG) == null
+                && random.nextDouble() < chance(config.LOOT_OCCUPATION_BONUS_CHANCE.get(), luck)) {
+            return rollOccupationBonus(result, random, luck);
+        }
+        return result;
+    }
 
-        ItemStack result = strengthen ? StrengthenGem.strengthenTo(stack, rollLevel(random)) : stack;
+    public static ItemStack rollSpawnWeapon(ItemStack stack, RandomSource random) {
+        // 出生武器只抽强化和质变，不抽职业词条。
+        return rollUpgrades(stack, random, 0.0F, true);
+    }
+
+    private static ItemStack rollUpgrades(ItemStack stack, RandomSource random, float luck, boolean weapon) {
+        var config = LHMiracleRoadConfig.COMMON;
+        var gemTag = stack.getTagElement("lh_gem");
+        boolean strengthen = config.ENABLE_LOOT_STRENGTHEN.get() && (gemTag == null || gemTag.getInt("strengthen_lv") <= 0)
+                && random.nextDouble() < chance(weapon ? config.LOOT_WEAPON_STRENGTHEN_CHANCE.get()
+                        : config.LOOT_EQUIPMENT_STRENGTHEN_CHANCE.get(), luck);
+        boolean infuse = config.ENABLE_LOOT_INFUSION.get() && weapon && GemTool.getInfusion(stack).isEmpty()
+                && random.nextDouble() < chance(config.LOOT_INFUSION_CHANCE.get(), luck);
+
+        ItemStack result = strengthen ? StrengthenGem.strengthenTo(stack,
+                rollLevel(random, config.LOOT_STRENGTHEN_MIN.get(), config.LOOT_STRENGTHEN_MAX.get())) : stack;
         if (infuse) {
             var gems = BuiltInRegistries.ITEM.getTag(TagsRegistry.GEM).stream()
                     .flatMap(group -> group.stream()).map(Holder::value).map(Item::getDefaultInstance)
@@ -45,15 +62,36 @@ public final class LootEquipmentUpgrades {
         return result;
     }
 
+    public static ItemStack rollOccupationBonus(ItemStack result, RandomSource random, float luck) {
+        var config = LHMiracleRoadConfig.COMMON;
+        var pool = new ArrayList<>(OccupationConfig.getAttributeTypeIds());
+        if (pool.isEmpty()) return result;
+        result = result.copy();
+        var bonus = result.getOrCreateTagElement(EquipmentLevelBonus.TAG);
+        int count = Math.min(pool.size(), config.LOOT_OCCUPATION_BONUS_COUNT.get());
+        int low = Math.min(config.LOOT_OCCUPATION_BONUS_MIN.get(), config.LOOT_OCCUPATION_BONUS_MAX.get());
+        int high = Math.max(config.LOOT_OCCUPATION_BONUS_MIN.get(), config.LOOT_OCCUPATION_BONUS_MAX.get());
+        double luckBonus = Float.isFinite(luck) ? LHMiracleRoadTool.getLuckBonus(1, Math.max(0, luck)) : 0;
+        for (int i = 0; i < count; i++) {
+            String type = pool.remove(random.nextInt(pool.size()));
+            // 幸运越高，越有机会从递减权重切换为均匀抽取。
+            int level = random.nextDouble() < luckBonus ? low + random.nextInt(high - low + 1)
+                    : rollLevel(random, low, high);
+            bonus.putInt(type, level);
+        }
+        return result;
+    }
+
     static double chance(double base, float luck) {
         float finiteLuck = Float.isFinite(luck) ? luck : 0.0F;
         return Mth.clamp(base + LHMiracleRoadTool.getLuckBonus(2 * base, finiteLuck), 0.0, 1.0);
     }
 
-    static int rollLevel(RandomSource random) {
-        int roll = random.nextInt(MAX_LOOT_LEVEL * (MAX_LOOT_LEVEL + 1) / 2);
-        int level = 1;
-        for (int weight = MAX_LOOT_LEVEL; roll >= weight; weight--) {
+    static int rollLevel(RandomSource random, int first, int second) {
+        int size = Math.abs(first - second) + 1;
+        int roll = random.nextInt(size * (size + 1) / 2);
+        int level = Math.min(first, second);
+        for (int weight = size; roll >= weight; weight--) {
             roll -= weight;
             level++;
         }

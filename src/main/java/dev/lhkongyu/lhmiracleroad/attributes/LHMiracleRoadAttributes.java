@@ -316,6 +316,7 @@ public class LHMiracleRoadAttributes {
 	}
 
 	public static void register() {
+		DamageResistance.register();
 		ForgeRegistries.ATTRIBUTES.register(NameTool.BURDEN, BURDEN);
 		ForgeRegistries.ATTRIBUTES.register(NameTool.HEAVY, HEAVY);
 		ForgeRegistries.ATTRIBUTES.register(NameTool.RANGED_DAMAGE, RANGED_DAMAGE);

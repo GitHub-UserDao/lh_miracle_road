@@ -1,6 +1,6 @@
 package dev.lhkongyu.lhmiracleroad.config.strengthen;
 
-public class ItemWeapons {
+public class ItemWeapons extends StrengthenConfig.StrengthenLevel {
     int lv;
     double durability_magnification;
     double attack;

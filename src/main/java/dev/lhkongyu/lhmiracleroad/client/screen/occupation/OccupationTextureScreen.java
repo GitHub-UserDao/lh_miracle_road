@@ -231,18 +231,31 @@ public abstract class OccupationTextureScreen extends Screen {
 
     protected final void drawAttributeNameAndLevel(GuiGraphics graphics, Component name, int level, int maxLevel,
                                                   int y, int mouseX, int mouseY) {
-        String expandedLevel = level + "/" + maxLevel;
-        int expandedWidth = font.width(expandedLevel);
-        int expandedX = attributeLevelLeft(expandedWidth);
-        boolean hovered = isTextHovered(mouseX, mouseY, expandedX, y, expandedWidth);
-        String levelText = hovered ? expandedLevel : Integer.toString(level);
-        int levelX = hovered ? expandedX : attributeLevelLeft(font.width(levelText));
-        graphics.drawString(font, name, screenX(ATTRIBUTE_LEFT_X), y, TEXT_COLOR, false);
-        graphics.drawString(font, levelText, levelX, y, TEXT_COLOR, false);
+        drawAttributeNameAndLevel(graphics, name, level, maxLevel, y, mouseX, mouseY, 0);
     }
 
-    private int attributeLevelLeft(int width) {
-        return screenX(ATTRIBUTE_CENTER_X) - width / 2;
+    protected final void drawAttributeNameAndLevel(GuiGraphics graphics, Component name, int level, int maxLevel,
+                                                  int y, int mouseX, int mouseY, int bonus) {
+        String normal = level + (bonus > 0 ? "(+" + bonus + ")" : "");
+        String expandedLevel = normal + "/" + maxLevel;
+        int center = screenX(ATTRIBUTE_CENTER_X);
+        int maxWidth = 2 * (screenX(ATTRIBUTE_CENTER_X + 24) - center);
+        int expandedWidth = Math.min(maxWidth, font.width(expandedLevel));
+        boolean hovered = isTextHovered(mouseX, mouseY, center - expandedWidth / 2, y, expandedWidth);
+        String levelText = hovered ? expandedLevel : normal;
+        int width = font.width(levelText);
+        float scale = Math.min(1F, maxWidth / (float) Math.max(1, width));
+        int levelX = center - Math.round(width * scale) / 2;
+        int nameX = screenX(ATTRIBUTE_LEFT_X);
+        int nameWidth = levelX - nameX - 3;
+        Component visibleName = font.width(name) <= nameWidth ? name
+                : Component.literal(font.plainSubstrByWidth(name.getString(), nameWidth - font.width("…")) + "…");
+        graphics.drawString(font, visibleName, nameX, y, TEXT_COLOR, false);
+        graphics.pose().pushPose();
+        graphics.pose().translate(levelX, y + font.lineHeight * (1 - scale) / 2, 0);
+        graphics.pose().scale(scale, scale, 1);
+        graphics.drawString(font, levelText, 0, 0, TEXT_COLOR, false);
+        graphics.pose().popPose();
     }
 
     @Override

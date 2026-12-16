@@ -5,9 +5,11 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
 import dev.lhkongyu.lhmiracleroad.client.screen.occupation.OccupationText;
 import dev.lhkongyu.lhmiracleroad.config.editor.ConfigEditorPackets;
 import dev.lhkongyu.lhmiracleroad.config.editor.ConfigSection;
+import dev.lhkongyu.lhmiracleroad.config.occupation.OccupationConfig;
 import dev.lhkongyu.lhmiracleroad.tool.ResourceLocationTool;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -71,6 +73,13 @@ public final class OccupationEditorScreen extends Screen {
     private int right;
     private int divider;
     private int displayTop;
+    private int sectionHeight;
+    private Button levelRewardButton;
+    private boolean editingLevels;
+    private boolean milestones;
+    private Button perLevelTab;
+    private Button milestoneTab;
+    private Button addLevelReward;
     private int panelBottom;
     private Pane draggingPane;
 
@@ -141,14 +150,21 @@ public final class OccupationEditorScreen extends Screen {
         panelBottom = height - 52;
         draggingPane = null;
         editor.addSectionTabs(width, font, SECTION, this::addRenderableWidget);
-        int jobRows = height >= 235 ? 2 : 1;
+        int jobRows = panelBottom - TOP >= 28 + 2 * ROW + 48 ? 2 : 1;
         displayTop = TOP + 28 + jobRows * ROW;
         jobPane.layout(left + 5, divider - 7, TOP + 26, displayTop - 2);
-        button(words("Edit", "编辑"), words("Edit GUI attributes", "编辑界面属性"),
-                left + 5, displayTop + 20, divider - left - 12, 19, () -> {
-                    minecraft.setScreen(guiAttributes);
-                    guiAttributes.loadIfNeeded();
-                });
+        sectionHeight = Math.min(46, (panelBottom - displayTop) / 2);
+        sectionButton(displayTop, words("Edit GUI attributes", "编辑界面属性"), () -> {
+            minecraft.setScreen(guiAttributes);
+            guiAttributes.loadIfNeeded();
+        });
+        levelRewardButton = sectionButton(displayTop + sectionHeight, levelTitle(), () -> {
+            resetRewardEdit();
+            editingLevels = true;
+            milestones = false;
+            attributePane.offset = 0;
+            refresh();
+        });
         attributePane.layout(divider + 9, right - 5, TOP + 26, panelBottom - 5);
         Component create = words("+ Job", "新增职业");
         int createWidth = Math.max(54, font.width(create) + 12);
@@ -159,9 +175,20 @@ public final class OccupationEditorScreen extends Screen {
         int actionWidth = Math.max(font.width(addTypeLabel()), font.width(backLabel())) + 14;
         attributeAction = button(addTypeLabel(), addTypeLabel(), right - actionWidth - 5, TOP + 4, actionWidth, 19,
                 () -> {
-                    if (rewardEdit == null) addAttribute();
+                    if (rewardEdit == null && !editingLevels) addAttribute();
                     else closeRewardEdit();
                 });
+
+        Component add = words("+ Add", "+ 新增");
+        int addWidth = font.width(add) + 10;
+        addLevelReward = button(add, add, attributeAction.getX() - GAP - addWidth, TOP + 4, addWidth, 19,
+                () -> pickLevelAttribute(ensureArray(selectedOccupation(), "levelRewards"), null, milestones));
+        int tabLeft = divider + 9;
+        int tabWidth = (right - 5 - tabLeft - GAP) / 2;
+        perLevelTab = button(words("Per level", "升级奖励"), words("Every, odd or even level", "每级、单数级或双数级"),
+                tabLeft, TOP + 26, tabWidth, 19, () -> switchLevelTab(false));
+        milestoneTab = button(words("Milestones", "阶段奖励"), words("Once at a specific level", "达到指定等级时获得一次"),
+                tabLeft + tabWidth + GAP, TOP + 26, tabWidth, 19, () -> switchLevelTab(true));
 
         int footerX = left + 5;
         int footerY = height - 29;
@@ -177,6 +204,24 @@ public final class OccupationEditorScreen extends Screen {
         close = footer(words("Close", "关闭"), words("Close the editor", "关闭编辑器"),
                 footerX + 4 * stride, footerY, stride, this::requestCloseEditor);
         refresh();
+    }
+
+    private Component levelTitle() {
+        return words("Level bonuses", "额外升级奖励");
+    }
+
+    private Button sectionButton(int top, Component tooltip, Runnable action) {
+        boolean compact = sectionHeight < 42;
+        int w = compact ? 38 : divider - left - 12;
+        return button(words("Edit", "编辑"), tooltip, divider - 7 - w,
+                top + (compact ? (sectionHeight - 20) / 2 : 19), w, 18, action);
+    }
+
+    private void sectionTitle(GuiGraphics graphics, int top, Component label) {
+        ConfigEditorScreen.panel(graphics, left, divider - 2, top, top + sectionHeight - 2);
+        boolean compact = sectionHeight < 42;
+        graphics.drawString(font, fit(label, divider - left - (compact ? 53 : 12)),
+                left + 6, top + (compact ? (sectionHeight - 10) / 2 : 6), GOLD, false);
     }
 
     private Button footer(Component label, Component tooltip, int x, int y, int stride, Runnable action) {
@@ -214,6 +259,7 @@ public final class OccupationEditorScreen extends Screen {
     private void createOccupation() {
         JsonObject occupations = draft.document;
         minecraft.setScreen(new OccupationEditorCreateScreen(this, occupations::has, (id, occupation) -> {
+            occupation.add("levelRewards", OccupationConfig.defaultLevelRewardJson());
             occupations.add(id, occupation);
             selectOccupation(id);
         }));
@@ -293,9 +339,16 @@ public final class OccupationEditorScreen extends Screen {
 
     private void refreshAttributes() {
         attributePane.rows.clear();
-        Component action = rewardEdit == null ? addTypeLabel() : backLabel();
+        Component action = rewardEdit == null && !editingLevels ? addTypeLabel() : backLabel();
         attributeAction.setMessage(action);
         attributeAction.setTooltip(Tooltip.create(action));
+        perLevelTab.visible = milestoneTab.visible = addLevelReward.visible = editingLevels;
+        attributePane.top = TOP + (editingLevels ? 48 : 26);
+        if (editingLevels && selectedOccupation() != null) {
+            levelRewardRows(ensureArray(selectedOccupation(), "levelRewards"));
+            attributePane.showRows();
+            return;
+        }
         if (rewardEdit != null) {
             rewardEditorRows(rewardEdit);
             attributePane.showRows();
@@ -311,6 +364,123 @@ public final class OccupationEditorScreen extends Screen {
             }
         }
         attributePane.showRows();
+    }
+
+    private void switchLevelTab(boolean milestone) {
+        milestones = milestone;
+        attributePane.offset = 0;
+        refreshAttributes();
+        updateActions();
+    }
+
+    private void levelRewardRows(JsonArray rewards) {
+        for (JsonElement element : rewards) {
+            if (!(element instanceof JsonObject reward)) continue;
+            boolean milestone = reward.has("level") && !reward.get("level").isJsonNull();
+            if (milestone != milestones) continue;
+            int color = attributePane.rows.size() % 2 == 0 ? REWARD_ROW : NORMAL_ROW;
+            attributePane.add(reward, color, (x, y, w) -> levelRewardRow(rewards, reward, milestone, x, y, w));
+        }
+        if (attributePane.rows.isEmpty()) {
+            attributePane.add(null, DETAIL_ROW, (x, y, w) ->
+                    attributePane.line(words("No rewards. Click + Add.", "暂无奖励，点击上方新增"), x, y + 9, w, MUTED));
+        }
+    }
+
+    private void levelRewardRow(JsonArray rewards, JsonObject reward, boolean milestone, int x, int y, int w) {
+        boolean compact = w < 280;
+        int deleteWidth = compact ? 18 : 46;
+        int available = w - deleteWidth - 4 * GAP;
+        int conditionWidth = Math.min(82, available / 4);
+        int operationWidth = Math.min(92, available / 4);
+        int valueWidth = Math.min(92, available / 5);
+        int nameWidth = available - conditionWidth - operationWidth - valueWidth;
+        String id = string(reward, "attribute_id", "");
+        attributePane.action(rewardName(id), withValue(rewardName(id), id), x, y + 4, nameWidth, 19,
+                () -> pickLevelAttribute(rewards, reward, milestone));
+        x += nameWidth + GAP;
+        if (milestone) {
+            attributePane.labelled(reward, "level", compact ? words("Lv.", "等级") : words("Level", "目标等级"),
+                    "30", x, y, conditionWidth, NumberKind.INTEGER);
+        } else {
+            String mode = string(reward, "parity", "");
+            Component timing = words("When to grant", "奖励时机");
+            Component current = levelMode(mode);
+            if (font.width(current) > conditionWidth - 6) {
+                current = switch (mode) {
+                    case "odd" -> words("Odd", "单数");
+                    case "even" -> words("Even", "双数");
+                    default -> words("All", "每级");
+                };
+            }
+            attributePane.action(current, levelMode(mode), x, y + 4, conditionWidth, 19, () ->
+                    choose(timing, List.of("all", "odd", "even").stream()
+                            .map(key -> new ConfigEditorPickerScreen.Choice(key, levelMode(key))).toList(), key -> {
+                        if ("all".equals(key)) reward.remove("parity");
+                        else reward.addProperty("parity", key);
+                    }));
+        }
+        x += conditionWidth + GAP;
+        String operation = string(reward, "operation", "addition");
+        Component label = words("Operation", "运算方式");
+        Component op = operationLabel(operation);
+        if (font.width(op) > operationWidth - 6) {
+            op = switch (operation) {
+                case "multiply_base" -> words("Base", "乘基");
+                case "multiply_total" -> words("Total", "乘总");
+                default -> Component.literal("+");
+            };
+        }
+        attributePane.action(op, operationLabel(operation), x, y + 4, operationWidth, 19, () ->
+            choose(label, OPERATIONS.stream().map(key ->
+                    new ConfigEditorPickerScreen.Choice(key, operationLabel(key))).toList(),
+                    key -> {
+                        boolean wasFlat = "addition".equals(operation);
+                        if (wasFlat != "addition".equals(key) && reward.get("value") instanceof JsonPrimitive value
+                                && value.isNumber()) {
+                            BigDecimal amount = value.getAsBigDecimal();
+                            reward.addProperty("value", wasFlat ? amount.movePointLeft(2) : amount.movePointRight(2));
+                        }
+                        reward.addProperty("operation", key);
+                    }));
+        x += operationWidth + GAP;
+        boolean percent = !"addition".equals(operation);
+        Component valueLabel = percent ? words("Bonus (%)", "加成 (%)") : words("Amount", "奖励值");
+        if (font.width(valueLabel) > valueWidth) valueLabel = percent ? Component.literal("%") : words("Val", "数值");
+        attributePane.labelled(reward, "value", valueLabel, "0", x, y, valueWidth,
+                percent ? NumberKind.PERCENT : NumberKind.DECIMAL);
+        Component delete = words("Delete", "删除");
+        attributePane.action(compact ? Component.literal("×") : delete, delete, x + valueWidth + GAP, y + 4, deleteWidth, 19,
+                () -> confirm(words("Remove this level bonus?", "删除此升级奖励？"), rewardName(id), () -> {
+                    remove(rewards, reward);
+                    refresh();
+                }));
+    }
+
+    private Component levelMode(String key) {
+        return switch (key) {
+            case "odd" -> words("Odd levels", "单数级");
+            case "even" -> words("Even levels", "双数级");
+            default -> words("Every level", "每级");
+        };
+    }
+
+    private void pickLevelAttribute(JsonArray rewards, JsonObject reward, boolean milestone) {
+        var choices = ForgeRegistries.ATTRIBUTES.getKeys().stream().map(ResourceLocation::toString).sorted()
+                .map(ConfigEditorPickerScreen::namedChoice).toList();
+        choose(words("Select reward attribute", "选择奖励属性"), choices, id -> {
+            if (reward != null) {
+                reward.addProperty("attribute_id", id);
+                return;
+            }
+            JsonObject added = new JsonObject();
+            added.addProperty("attribute_id", id);
+            added.addProperty("operation", "addition");
+            added.addProperty("value", 1);
+            if (milestone) added.addProperty("level", 30);
+            rewards.add(added);
+            attributePane.offset = rewards.size(); // showRows clamps to the last visible row of this tab.
+        });
     }
 
     private void addAttribute() {
@@ -401,6 +571,10 @@ public final class OccupationEditorScreen extends Screen {
     }
 
     private void resetRewardEdit() {
+        if (editingLevels) {
+            editingLevels = false;
+            attributePane.offset = 0;
+        }
         if (rewardEdit == null) return;
         attributePane.offset = rewardEdit.listOffset();
         rewardEdit = null;
@@ -514,6 +688,7 @@ public final class OccupationEditorScreen extends Screen {
                 owner.addProperty(key, Integer.parseInt(input));
             } else {
                 BigDecimal number = new BigDecimal(input);
+                if (type == NumberKind.PERCENT) number = number.movePointLeft(2);
                 if (!Double.isFinite(number.doubleValue())) throw new NumberFormatException();
                 owner.addProperty(key, number);
             }
@@ -619,6 +794,10 @@ public final class OccupationEditorScreen extends Screen {
         selectJob.active = ready && selectedId != null;
         createJob.active = ready && loaded;
         attributeAction.active = ready && selectedId != null;
+        levelRewardButton.active = attributeAction.active && !editingLevels;
+        addLevelReward.active = attributeAction.active && editingLevels;
+        perLevelTab.active = addLevelReward.active && milestones;
+        milestoneTab.active = addLevelReward.active && !milestones;
         reload.active = ready && !guiAttributes.isBusy();
         discard.active = ready && dirty;
         restore.active = ready && loaded && !conflicted;
@@ -713,7 +892,8 @@ public final class OccupationEditorScreen extends Screen {
         int headerRight = headerLeft + headerWidth;
         ConfigEditorScreen.panel(graphics, headerLeft, headerRight, 8, ConfigEditorScreen.HEADER_BOTTOM);
         ConfigEditorScreen.panel(graphics, left, divider - 2, TOP, displayTop - 2);
-        ConfigEditorScreen.panel(graphics, left, divider - 2, displayTop, displayTop + 44);
+        sectionTitle(graphics, displayTop, words("GUI attributes", "界面属性"));
+        sectionTitle(graphics, displayTop + sectionHeight, levelTitle());
         ConfigEditorScreen.panel(graphics, divider + 3, right, TOP, panelBottom);
         ConfigEditorScreen.panel(graphics, left, right, panelBottom + 4, height - 5);
         graphics.drawString(font, title, headerLeft + 10, 17, GOLD, false);
@@ -721,11 +901,10 @@ public final class OccupationEditorScreen extends Screen {
             Component draftLabel = words("Unsaved", "未保存");
             graphics.drawString(font, draftLabel, headerRight - 10 - font.width(draftLabel), 17, WARNING, false);
         }
-        Component attributes = rewardEdit == null ? words("Types and rewards", "属性类型与奖励")
+        Component attributes = editingLevels ? levelTitle() : rewardEdit == null ? words("Types and rewards", "属性类型与奖励")
                 : words("Edit reward", "编辑属性奖励");
-        graphics.drawString(font, fit(attributes, attributeAction.getX() - divider - 12), divider + 9, TOP + 10, GOLD, false);
-        graphics.drawString(font, fit(words("GUI attributes", "界面属性"), divider - left - 12),
-                left + 6, displayTop + 7, GOLD, false);
+        int titleEnd = editingLevels ? addLevelReward.getX() : attributeAction.getX();
+        graphics.drawString(font, fit(attributes, titleEnd - divider - 12), divider + 9, TOP + 10, GOLD, false);
         jobPane.render(graphics);
         attributePane.render(graphics);
         Component status = status();
@@ -755,7 +934,7 @@ public final class OccupationEditorScreen extends Screen {
         return value.isBlank() ? label : Component.literal(label.getString() + "\n" + value);
     }
 
-    private enum NumberKind { TEXT, INTEGER, DECIMAL }
+    private enum NumberKind { TEXT, INTEGER, DECIMAL, PERCENT }
 
     private enum Operation { NONE, LOAD, SAVE, RESTORE }
 
@@ -930,6 +1109,10 @@ public final class OccupationEditorScreen extends Screen {
                 edit.setHeight(h);
             } else {
                 String value = string(owner, key, fallback);
+                if (kind == NumberKind.PERCENT && owner.get(key) instanceof JsonPrimitive number && number.isNumber()) {
+                    value = number.getAsBigDecimal().scale() > 64 ? number.getAsBigDecimal().movePointRight(2).toString()
+                            : number.getAsBigDecimal().movePointRight(2).stripTrailingZeros().toPlainString();
+                }
                 edit = new EditBox(font, x, y, w, h, label);
                 edit.setTooltip(Tooltip.create(withValue(label, value)));
                 edit.setMaxLength(Math.max(kind == NumberKind.TEXT ? 256 : 32, value.length()));

@@ -5,6 +5,7 @@ import com.google.gson.JsonParser;
 import dev.lhkongyu.lhmiracleroad.attributes.LHMiracleRoadAttributes;
 import dev.lhkongyu.lhmiracleroad.config.LHMiracleRoadConfig;
 import dev.lhkongyu.lhmiracleroad.config.strengthen.StrengthenConfig;
+import dev.lhkongyu.lhmiracleroad.config.strengthen.StrengthenConfig.Category;
 import dev.lhkongyu.lhmiracleroad.registry.ItemsRegistry;
 import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
 import net.minecraft.nbt.CompoundTag;
@@ -17,6 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.ItemAttributeModifierEvent;
 import net.minecraftforge.registries.ForgeRegistries;
 
+import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
 public class StrengthenGem {
@@ -190,6 +192,40 @@ public class StrengthenGem {
                                 new AttributeModifier(magicDamageUUID, "lh_gem_magic_staff", magicDamage, AttributeModifier.Operation.MULTIPLY_TOTAL));
                     }
                 }
+            }
+        }
+    }
+
+    public static void addExtraAttributes(ItemAttributeModifierEvent event, int level) {
+        if (level <= 0) return;
+        if (event.getSlotType().getType() == EquipmentSlot.Type.ARMOR) {
+            applyExtraAttributes(event, level, Category.ARMOR);
+            return;
+        }
+        if (event.getSlotType() != EquipmentSlot.MAINHAND) return;
+        ItemStack stack = event.getItemStack();
+        if (LHMiracleRoadTool.itemIsMagicStaff(stack)) applyExtraAttributes(event, level, Category.MAGIC_STAFF);
+        else if (LHMiracleRoadTool.itemIsRangedWeapons(stack)) applyExtraAttributes(event, level, Category.RANGED);
+        else if (LHMiracleRoadTool.itemIsWeapons(stack)) applyExtraAttributes(event, level, Category.MELEE);
+        // 斧头与原有强化逻辑一致，同时享受工具加成。
+        if (LHMiracleRoadTool.itemIsTool(stack)) applyExtraAttributes(event, level, Category.TOOL);
+    }
+
+    private static void applyExtraAttributes(ItemAttributeModifierEvent event, int level, Category type) {
+
+        // 每一级的奖励只应用一次，稳定的 UUID 便于换装和配置刷新时移除。
+        for (int lv = 1; lv <= Math.min(level, 10); lv++) {
+            var entries = StrengthenConfig.extraAttributes(type, lv);
+            for (int i = 0; i < entries.size(); i++) {
+                var entry = entries.get(i);
+                if (entry == null || entry.attribute_id() == null || !Double.isFinite(entry.value()) || entry.value() == 0) continue;
+                Attribute attribute = LHMiracleRoadTool.stringConversionAttribute(entry.attribute_id());
+                AttributeModifier.Operation operation = LHMiracleRoadTool.stringConversionOperation(entry.operation());
+                if (attribute == null || operation == null) continue;
+                String key = "lhmiracleroad/strengthen/" + type + "/" + lv + "/" + i + "/" + entry.attribute_id();
+                if (type == Category.ARMOR) key += "/" + event.getSlotType().getName();
+                UUID id = UUID.nameUUIDFromBytes(key.getBytes(StandardCharsets.UTF_8));
+                event.addModifier(attribute, new AttributeModifier(id, "lh_gem_extra", entry.value(), operation));
             }
         }
     }

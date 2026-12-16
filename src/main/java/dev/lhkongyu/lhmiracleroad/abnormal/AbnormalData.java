@@ -5,7 +5,7 @@ import java.util.UUID;
 public class AbnormalData {
     private static final int DAMAGE_INTERVAL = 2;
     private static final int FATIGUE_DECAY_TICKS = 6 * 20;
-    private static final float[] BUILDUP_EFFICIENCY = {1.0F, 0.8F, 0.6F, 0.4F, 0.2F, 0.1F};
+    private static final float[] BUILDUP_EFFICIENCY = {1.0F, 0.75F, 0.5F, 0.35F, 0.2F, 0.1F};
 
     private int fatigueStacks;
     private long nextFatigueDecayTick;

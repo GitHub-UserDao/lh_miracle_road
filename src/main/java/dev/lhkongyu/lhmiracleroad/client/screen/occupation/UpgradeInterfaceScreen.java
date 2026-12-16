@@ -146,10 +146,8 @@ public class UpgradeInterfaceScreen extends OccupationTextureScreen {
         }
 
         int level = playerAttributes.getOccupationLevel();
-        for (String typeId : playerAttributes.getCurioAttributeLevel().keySet()) {
-            level += playerAttributes.getCurioAttributeLevelValue(typeId);
-        }
-        return Component.literal("LV:" + level);
+        int bonus = playerAttributes.getCurioAttributeLevel().values().stream().mapToInt(Integer::intValue).sum();
+        return Component.literal("LV:" + (level + bonus));
     }
 
     @Override
@@ -171,14 +169,14 @@ public class UpgradeInterfaceScreen extends OccupationTextureScreen {
         for (int i = 0; i < rows.size(); i++) {
             OccupationAttribute attribute = rows.get(i).attribute();
             String typeId = attribute.getType_id();
-            int level = playerAttributes.getOccupationAttributeLevel().getOrDefault(typeId, attribute.getInit_lv())
-                    + playerAttributes.getCurioAttributeLevelValue(typeId);
+            int level = playerAttributes.getOccupationAttributeLevel().getOrDefault(typeId, attribute.getInit_lv());
+            int bonus = playerAttributes.getCurioAttributeLevelValue(typeId);
             int maxLevel = PlayerAttributeTool.attributeLevelLimit(playerAttributes, attribute.getMax_lv());
             int y = attributeRowY(i);
             Component name = attribute.displayName();
-            drawAttributeNameAndLevel(graphics, name, level, maxLevel, y, mouseX, mouseY);
+            drawAttributeNameAndLevel(graphics, name, level, maxLevel, y, mouseX, mouseY, bonus);
             if (isTextHovered(mouseX, mouseY, screenX(ATTRIBUTE_LEFT_X), y, font.width(name))) {
-                setAttributeHover(attribute, level);
+                setAttributeHover(attribute, level + bonus);
             }
         }
     }

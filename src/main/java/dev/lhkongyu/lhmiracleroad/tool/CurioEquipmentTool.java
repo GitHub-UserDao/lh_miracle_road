@@ -2,6 +2,8 @@ package dev.lhkongyu.lhmiracleroad.tool;
 
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttribute;
 import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig.Stat;
+import dev.lhkongyu.lhmiracleroad.config.occupation.Occupation;
+import dev.lhkongyu.lhmiracleroad.config.occupation.OccupationConfig;
 import dev.lhkongyu.lhmiracleroad.data.loot.nbt.CreedTalismanData;
 import dev.lhkongyu.lhmiracleroad.data.loot.nbt.MiraculousTalismanData;
 import dev.lhkongyu.lhmiracleroad.items.curio.CreedTalismanItem;
@@ -19,8 +21,13 @@ import java.util.Set;
 public final class CurioEquipmentTool {
     private CurioEquipmentTool() {}
 
-    public static Map<String, Integer> equippedLevels(ServerPlayer player, Set<String> occupationTypes) {
+    // 合并装备与饰品的临时加成，沿用原有加成同步字段。
+    public static Map<String, Integer> equippedLevels(ServerPlayer player, Occupation job) {
         Map<String, Integer> levels = new HashMap<>();
+        if (job == null || job.getOccupationAttributes() == null) return levels;
+        Set<String> occupationTypes = new HashSet<>();
+        for (var type : job.getOccupationAttributes()) occupationTypes.add(type.getType_id());
+        EquipmentLevelBonus.collect(player, occupationTypes, levels);
         CuriosApi.getCuriosInventory(player).ifPresent(inventory -> {
             var slots = inventory.findCurios(stack -> stack.getItem() instanceof CreedTalismanItem
                     || stack.getItem() instanceof MiraculousTalismanItem);
@@ -51,7 +58,7 @@ public final class CurioEquipmentTool {
     public static boolean refreshLevels(ServerPlayer player, PlayerOccupationAttribute data) {
         var levels = data.getOccupationAttributeLevel();
         var previous = data.getCurioAttributeLevel();
-        var current = equippedLevels(player, levels.keySet());
+        var current = equippedLevels(player, OccupationConfig.getOccupation(data.getOccupationId()));
         if (previous.equals(current)) return false;
 
         data.setCurioAttributeLevel(current);

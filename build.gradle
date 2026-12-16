@@ -163,7 +163,7 @@ dependencies {
     //mixin
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 //    // lhmobdifficultyincrease
-//    implementation fg.deobf("curse.maven:mob-difficulty-increase-999584:6924054")
+    implementation fg.deobf("curse.maven:mob-difficulty-increase-999584:6924054")
 //    // irons_spellbooks
 //    implementation fg.deobf("curse.maven:irons-spells-n-spellbooks-855414:5341949")
 //    // caelus

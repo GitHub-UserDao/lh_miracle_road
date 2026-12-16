@@ -8,6 +8,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import dev.lhkongyu.lhmiracleroad.config.ShowGuiAttributeConfig;
+import dev.lhkongyu.lhmiracleroad.config.occupation.OccupationConfig;
 import dev.lhkongyu.lhmiracleroad.config.SoulItemConfig;
 import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig;
 
@@ -237,10 +238,22 @@ final class ConfigEditorStorage {
         return root.getAsJsonArray();
     }
 
+    private static JsonArray editorArray(Map<Path, byte[]> files, Path directory, String key) throws IOException {
+        Path file = directory.resolve(key + ".json");
+        JsonArray rows = array(parse(files, file), file);
+        if (directory.equals(STRENGTHEN)) {
+            for (JsonElement element : rows) {
+                if (element instanceof JsonObject row && (!row.has("extra_attributes") || row.get("extra_attributes").isJsonNull())) {
+                    row.add("extra_attributes", new JsonArray());
+                }
+            }
+        }
+        return rows;
+    }
+
     private static void readArrays(JsonObject document, Map<Path, byte[]> files, Path directory, List<String> keys) throws IOException {
         for (String key : keys) {
-            Path file = directory.resolve(key + ".json");
-            document.add(key, array(parse(files, file), file));
+            document.add(key, editorArray(files, directory, key));
         }
     }
 
@@ -248,7 +261,7 @@ final class ConfigEditorStorage {
                                     Path directory, List<String> keys) throws IOException {
         for (String key : keys) {
             Path file = directory.resolve(key + ".json");
-            replaceJson(desired, file, array(parse(current, file), file), array(document.get(key), file));
+            replaceJson(desired, file, editorArray(current, directory, key), array(document.get(key), file));
         }
     }
 
@@ -267,7 +280,12 @@ final class ConfigEditorStorage {
 
     private static void addOccupation(JsonObject document, JsonElement entry) {
         String id = occupationId(entry);
-        if (id != null) document.add(id, entry);
+        if (id == null) return;
+        JsonObject job = entry.getAsJsonObject();
+        if (!job.has("levelRewards") || job.get("levelRewards").isJsonNull()) {
+            job.add("levelRewards", OccupationConfig.defaultLevelRewardJson());
+        }
+        document.add(id, job);
     }
 
     private static String occupationId(JsonElement entry) {

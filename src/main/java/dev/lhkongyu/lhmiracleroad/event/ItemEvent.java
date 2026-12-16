@@ -1,6 +1,7 @@
 package dev.lhkongyu.lhmiracleroad.event;
 
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
+import dev.lhkongyu.lhmiracleroad.data.ClientData;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttributeProvider;
 import dev.lhkongyu.lhmiracleroad.items.dust.DustInfusion;
 import dev.lhkongyu.lhmiracleroad.items.gem.AttributeGem;
@@ -45,11 +46,27 @@ public class ItemEvent {
                 for (ItemPunishmentTool.Requirement need : ItemPunishmentTool.requirements(stack, player.level().isClientSide)) {
                     String key = ResourceLocationTool.ATTRIBUTE_TOOLTIP_DETAILS_PREFIX + need.attributeType();
                     event.getToolTip().add(Component.translatable(key, need.minimumLevel())
-                            .withStyle(need.isMet(attributes) ? ChatFormatting.GREEN : ChatFormatting.RED));
+                            .withStyle(need.isMet(attributes, equippedBonus(player, stack, need.attributeType())) ? ChatFormatting.GREEN : ChatFormatting.RED));
                 }
             });
         }
+        if (player != null && player.level().isClientSide && stack.getTagElement(EquipmentLevelBonus.TAG) != null) {
+            player.getCapability(PlayerOccupationAttributeProvider.PLAYER_OCCUPATION_ATTRIBUTE_PROVIDER).ifPresent(data -> {
+                String job = data.getOccupationId();
+                if (job != null) EquipmentLevelBonus.tooltip(stack, ClientData.OCCUPATION_CATALOG.get(job), event.getToolTip());
+            });
+        }
         updateShowName(event, stack);
+    }
+
+    private static int equippedBonus(Player player, ItemStack stack, String type) {
+        int amount = EquipmentLevelBonus.amount(stack, type);
+        if (amount > 0) {
+            for (EquipmentSlot slot : EquipmentSlot.values()) {
+                if (player.getItemBySlot(slot) == stack && EquipmentLevelBonus.validSlot(stack, slot)) return amount;
+            }
+        }
+        return 0;
     }
 
     private static void updateShowName(ItemTooltipEvent event,ItemStack stack){
@@ -81,12 +98,12 @@ public class ItemEvent {
         ItemStack stack = event.getItemStack();
         CompoundTag gemTag = stack.getTagElement("lh_gem");
         if (LHMiracleRoadTool.itemIsArmors(stack)) {
-            if (stack.getItem() instanceof ArmorItem armorItem) if (armorItem.getType().getSlot() != event.getSlotType()) return;
-            else if (stack.getItem() instanceof ElytraItem elytraItem) if (elytraItem.getEquipmentSlot() != event.getSlotType()) return;
+            if (LivingEntity.getEquipmentSlotForItem(stack) != event.getSlotType()) return;
             //宝石强化 盔甲
             if (gemTag != null) {
                 int strengthenLV = gemTag.getInt("strengthen_lv");
                 StrengthenGem.setGemStrengthenArmorAttribute(strengthenLV,event);
+                StrengthenGem.addExtraAttributes(event, strengthenLV);
             }
         } else if (event.getSlotType() == EquipmentSlot.MAINHAND){
             //宝石强化 近战武器
@@ -116,6 +133,7 @@ public class ItemEvent {
             //武器质变
             if (gemTag != null) {
                 AttributeGem.setAttributeStrengthen(gemTag, event);
+                StrengthenGem.addExtraAttributes(event, gemTag.getInt("strengthen_lv"));
             }
             DustInfusion.addModifier(event);
         }
@@ -148,7 +166,12 @@ public class ItemEvent {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onEquipmentChange(LivingEquipmentChangeEvent event) {
-        refreshEquipmentPenalties(event.getEntity());
+        if (event.getFrom().getTagElement(EquipmentLevelBonus.TAG) != null
+                || event.getTo().getTagElement(EquipmentLevelBonus.TAG) != null) {
+            queueCurioPenaltyRefresh(event.getEntity());
+        } else {
+            refreshEquipmentPenalties(event.getEntity());
+        }
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

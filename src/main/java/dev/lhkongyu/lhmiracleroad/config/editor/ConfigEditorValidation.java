@@ -37,7 +37,7 @@ final class ConfigEditorValidation {
         switch (section) {
             case OCCUPATION -> occupations(original, edited, rules);
             case SHOW_GUI_ATTRIBUTE -> displayedAttributes(original, edited);
-            case STRENGTHEN -> strengthen(original, edited);
+            case STRENGTHEN -> strengthen(original, edited, rules);
             case WEAPON_TYPES -> weaponTypes(original, edited, rules);
             case EQUIPMENT -> equipment(original, edited, rules);
             case TROPHY -> trophies(original, edited, rules);
@@ -101,6 +101,22 @@ final class ConfigEditorValidation {
             require(id.equals(text(job, "id")), "Occupation ID differs from entry key: " + id);
             require(!text(job, "name").isBlank(), id + ": empty name");
             optionalText(job, "description");
+            if (job.has("levelRewards") && !job.get("levelRewards").isJsonNull()) {
+                for (JsonElement element : array(job, "levelRewards")) {
+                    JsonObject reward = object(element, id + " level reward");
+                    if (contains(previous, "levelRewards", reward)) continue;
+                    String target = text(reward, "attribute_id");
+                    require(rules.knownAttribute().test(target), "Unknown player attribute: " + target);
+                    operation(reward);
+                    number(reward, "value", -1000000, 1000000);
+                    String parity = optionalText(reward, "parity");
+                    require(parity.isBlank() || parity.equals("odd") || parity.equals("even"), "Invalid level parity");
+                    if (reward.has("level") && !reward.get("level").isJsonNull()) {
+                        integer(reward, "level", 1, Integer.MAX_VALUE);
+                        require(parity.isBlank(), "A milestone cannot also use level parity");
+                    }
+                }
+            }
             JsonArray attributes = array(job, "occupationAttributes");
             Set<String> types = new HashSet<>();
             for (JsonElement element : attributes) {
@@ -152,7 +168,7 @@ final class ConfigEditorValidation {
         return false;
     }
 
-    private static void strengthen(JsonObject original, JsonObject edited) {
+    private static void strengthen(JsonObject original, JsonObject edited, Rules rules) {
         require(edited.keySet().equals(STRENGTHEN_FIELDS.keySet()), "Missing or unknown strengthen category");
         STRENGTHEN_FIELDS.forEach((key, fields) -> {
             JsonArray levels = array(edited, key);
@@ -164,6 +180,15 @@ final class ConfigEditorValidation {
                 require(seen.add(integer(level, "lv", 1, 10)), key + ": duplicate level");
                 number(level, "durability_magnification", 0.000001, 1000);
                 for (String field : fields) number(level, field, -1000000, 1000000);
+                if (!level.has("extra_attributes")) continue;
+                for (JsonElement element : array(level, "extra_attributes")) {
+                    if (contains(original, key, "extra_attributes", element)) continue;
+                    JsonObject bonus = object(element, "Extra attribute");
+                    String id = text(bonus, "attribute_id");
+                    require(rules.knownAttribute().test(id), "Unknown attribute: " + id);
+                    operation(bonus);
+                    number(bonus, "value", -1000000, 1000000);
+                }
             }
         });
     }

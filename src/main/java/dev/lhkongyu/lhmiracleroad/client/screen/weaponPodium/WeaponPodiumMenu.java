@@ -8,6 +8,9 @@ import dev.lhkongyu.lhmiracleroad.registry.ItemsRegistry;
 import dev.lhkongyu.lhmiracleroad.registry.MenuRegistry;
 import dev.lhkongyu.lhmiracleroad.registry.TagsRegistry;
 import dev.lhkongyu.lhmiracleroad.tool.GemTool;
+import dev.lhkongyu.lhmiracleroad.tool.EquipmentLevelBonus;
+import dev.lhkongyu.lhmiracleroad.data.loot.LootEquipmentUpgrades;
+import net.minecraft.world.inventory.ClickType;
 import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
@@ -29,6 +32,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class WeaponPodiumMenu extends ItemCombinerMenu {
+    private boolean runestoneReady;
     public WeaponPodiumMenu(int pContainerId, Inventory inventory, ContainerLevelAccess containerLevelAccess) {
         super(MenuRegistry.WEAPON_PODIUM_MENU.get(), pContainerId, inventory, containerLevelAccess);
     }
@@ -63,7 +67,9 @@ public class WeaponPodiumMenu extends ItemCombinerMenu {
 
         ItemStack gem = inputSlots.getItem(1);
 
-        if (gem.is(TagsRegistry.STRENGTHEN_GEM)) {
+        if (gem.is(ItemsRegistry.MYSTERIOUS_RUNESTONE.get())) {
+            gem.shrink(1);
+        } else if (gem.is(TagsRegistry.STRENGTHEN_GEM)) {
             CompoundTag tag = sword.getOrCreateTag().getCompound("lh_gem");
             int strengthenLV = tag.getInt("strengthen_lv");
 
@@ -100,6 +106,7 @@ public class WeaponPodiumMenu extends ItemCombinerMenu {
 
     @Override
     public void createResult() {
+        runestoneReady = false;
         ItemStack result = ItemStack.EMPTY;
         this.additionalDrops.clear();
         ItemStack baseItemStack = inputSlots.getItem(0);
@@ -109,6 +116,10 @@ public class WeaponPodiumMenu extends ItemCombinerMenu {
         soutCount = 0;
         if (baseItemStack.isEmpty() || gemItemStack.isEmpty() || hammerItemStack.isEmpty()){
             resultSlots.setItem(0, ItemStack.EMPTY);
+            return;
+        }
+        if (gemItemStack.is(ItemsRegistry.MYSTERIOUS_RUNESTONE.get()) || gemItemStack.is(ItemsRegistry.WHETSTONE.get())) {
+            createStoneResult(baseItemStack, gemItemStack, hammerItemStack);
             return;
         }
         if (gemItemStack.is(TagsRegistry.GEM) && GemTool.hasFixedInfusion(baseItemStack)) {
@@ -176,9 +187,9 @@ public class WeaponPodiumMenu extends ItemCombinerMenu {
                 return;
             }
 
-            //判断是否已质变如果已质变并且不为砥石（消除质变） 时将无法进行质变。
+            // 已质变的武器不能再次质变。
             CompoundTag tag = baseItemStack.getOrCreateTag().getCompound("lh_gem");
-            if (tag.contains("type") && !gemItemStack.is(ItemsRegistry.WHETSTONE.get())){
+            if (tag.contains("type")){
                 error = WeaponPodiumError.REPEAT_METAMORPHOSIS;
                 resultSlots.setItem(0, ItemStack.EMPTY);
                 return;
@@ -217,11 +228,88 @@ public class WeaponPodiumMenu extends ItemCombinerMenu {
     }
 
 
+    private void createStoneResult(ItemStack base, ItemStack stone, ItemStack hammer) {
+        if (!LHMiracleRoadTool.itemIsWeaponsAndEquipmentAll(base)) {
+            rejectStone(WeaponPodiumError.NOT_STRENGTHEN);
+            return;
+        }
+        if (!hammer.is(ItemsRegistry.HAMMER_NETHERITE.get()) && !hammer.is(ItemsRegistry.HAMMER_ANCIENT.get())) {
+            rejectStone(WeaponPodiumError.HAMMER_LEVEL_LOW);
+            return;
+        }
+        boolean hasBonus = base.getTagElement(EquipmentLevelBonus.TAG) != null;
+        if (stone.is(ItemsRegistry.MYSTERIOUS_RUNESTONE.get())) {
+            if (hasBonus) {
+                rejectStone(WeaponPodiumError.HAS_OCCUPATION_BONUS);
+                return;
+            }
+            soutCount = 5000;
+            if (GemTool.isSoulSufficient(player, soutCount)) {
+                rejectStone(WeaponPodiumError.SOUL_NOT_SUFFICIENT);
+                return;
+            }
+            // 等待点击时不在结果栏存放物品，客户端也不会收到真实词条。
+            runestoneReady = true;
+            resultSlots.setItem(0, ItemStack.EMPTY);
+            return;
+        }
+
+        boolean removableInfusion = !GemTool.hasFixedInfusion(base) && !GemTool.getInfusion(base).isEmpty();
+        if (!hasBonus && !removableInfusion) {
+            rejectStone(WeaponPodiumError.NOTHING_TO_CLEAR);
+            return;
+        }
+        ItemStack cleaned = base.copyWithCount(1);
+        if (hasBonus) cleaned.removeTagKey(EquipmentLevelBonus.TAG);
+        if (removableInfusion) cleaned.getOrCreateTagElement("lh_gem").remove("type");
+        soutCount = GemTool.getAttributeGemSoulCount(stone);
+        if (GemTool.isSoulSufficient(player, soutCount)) {
+            rejectStone(WeaponPodiumError.SOUL_NOT_SUFFICIENT);
+            return;
+        }
+        resultSlots.setItem(0, cleaned);
+    }
+
+    public boolean isRunestoneReady() {
+        return runestoneReady;
+    }
+
+    @Override
+    public void clicked(int slot, int button, ClickType type, Player actor) {
+        if (slot != getResultSlot() || !inputSlots.getItem(1).is(ItemsRegistry.MYSTERIOUS_RUNESTONE.get())) {
+            super.clicked(slot, button, type, actor);
+            return;
+        }
+        if (actor.level().isClientSide || !getCarried().isEmpty() || (button != 0 && button != 1)
+                || (type != ClickType.PICKUP && type != ClickType.QUICK_MOVE)) return;
+
+        // 服务端重新核对装备、重锤和符石。仅本次取出操作能看到抽取结果。
+        createResult();
+        if (!runestoneReady) return;
+        ItemStack rolled = LootEquipmentUpgrades.rollOccupationBonus(inputSlots.getItem(0).copyWithCount(1),
+                actor.getRandom(), actor.getLuck());
+        if (rolled.getTagElement(EquipmentLevelBonus.TAG) == null) return;
+        resultSlots.setItem(0, rolled);
+        try {
+            // 沿用原版取出和快速移动流程，只有成功取出才会调用 onTake。
+            super.clicked(slot, button, type, actor);
+        } finally {
+            // 背包已满等情况下也不能留下可查看的词条。
+            resultSlots.setItem(0, ItemStack.EMPTY);
+        }
+    }
+
+    private void rejectStone(WeaponPodiumError reason) {
+        error = reason;
+        resultSlots.setItem(0, ItemStack.EMPTY);
+    }
+
     @Override
     protected ItemCombinerMenuSlotDefinition createInputSlotDefinitions() {
         return ItemCombinerMenuSlotDefinition.create()
                 .withSlot(0, 26, 40, LHMiracleRoadTool::itemIsWeaponsAndEquipmentAll)
-                .withSlot(1, 75, 40,  stack -> stack.is(TagsRegistry.GEM) || stack.is(TagsRegistry.STRENGTHEN_GEM) || stack.is(ItemsRegistry.ANCIENT_CORE.get()))
+                .withSlot(1, 75, 40,  stack -> stack.is(TagsRegistry.GEM) || stack.is(TagsRegistry.STRENGTHEN_GEM)
+                        || stack.is(ItemsRegistry.MYSTERIOUS_RUNESTONE.get()) || stack.is(ItemsRegistry.ANCIENT_CORE.get()))
                 .withSlot(2, 51, 20, stack -> stack.is(TagsRegistry.HAMMERS))
                 .withResultSlot(3, 133, 40).build();
     }
