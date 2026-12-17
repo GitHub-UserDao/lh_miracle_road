@@ -1,21 +1,89 @@
 package dev.lhkongyu.lhmiracleroad.registry;
 
 import dev.lhkongyu.lhmiracleroad.abnormal.BlackFlameDamageSource;
+import dev.lhkongyu.lhmiracleroad.client.particle.soul.SoulParticleOption;
 import dev.lhkongyu.lhmiracleroad.compat.IronsSpellbooksCompat;
 import dev.lhkongyu.lhmiracleroad.generator.SpellDamageTypeTagGenerator;
 import dev.lhkongyu.lhmiracleroad.generator.SpellDamageTypes;
 import dev.lhkongyu.lhmiracleroad.tool.NameTool;
 import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 
 public final class GemVisualRegistry {
     public static final Map<String, Integer> EXTRA_COLORS = new ConcurrentHashMap<>();
     private static final Map<String, ParticleOptions> EXTRA_TRAIL_PARTICLES = new ConcurrentHashMap<>();
+    private static final Map<String, BladePattern> BLADE_PARTICLES = new ConcurrentHashMap<>();
+    private static final SoulParticleOption FREE_SOUL = new SoulParticleOption(-1);
+
+    public enum BladeMode { SINGLE, SPARSE, PAIRED, ALTERNATING, SPRAY }
+
+    public record BladePattern(BladeMode mode, Supplier<? extends ParticleOptions> first,
+                               Supplier<? extends ParticleOptions> second, int maxSamples, double spacing) {
+        public BladePattern {
+            if (mode == null || first == null || (mode != BladeMode.SINGLE && mode != BladeMode.SPARSE && second == null)
+                    || maxSamples < 1 || !Double.isFinite(spacing) || spacing <= 0) {
+                throw new IllegalArgumentException("Invalid blade particle pattern");
+            }
+        }
+
+        public ParticleOptions particleAt(int index) {
+            return mode == BladeMode.ALTERNATING && (index & 1) != 0 ? second.get() : first.get();
+        }
+    }
+
+    static {
+        registerBladeParticle(NameTool.FLAME, () -> ParticleRegistry.BLADE_FIRE.get());
+        registerBladeParticle(NameTool.BLACK_FLAME, () -> ParticleRegistry.BLADE_BLOCK_FIRE.get());
+        registerBladePattern(NameTool.BLOOD, new BladePattern(BladeMode.SPRAY,
+                () -> ParticleRegistry.BLOOD_FLAME.get(), () -> (SimpleParticleType) ParticleRegistry.BLEED.get(), 4, 0.20));
+        registerAlternatingBlade(NameTool.ICE, () -> ParticleRegistry.DARK_FROST.get(), () -> ParticleRegistry.FROST.get());
+        registerAlternatingBlade(NameTool.HOLY, () -> ParticleRegistry.DARK_HOLY.get(), () -> ParticleRegistry.HOLY.get());
+        registerBladePattern(NameTool.LIGHTNING, new BladePattern(BladeMode.SINGLE,
+                () -> ParticleRegistry.LIGHTNING_BRANCH.get(), null, 2, 0.36));
+        registerAlternatingBlade(NameTool.POISON, () -> ParticleRegistry.POISON_SPEW.get(),
+                () -> (SimpleParticleType) ParticleRegistry.POISON.get());
+        registerAlternatingBlade(NameTool.SOUL, () -> ParticleRegistry.DARK_SOUL.get(), () -> FREE_SOUL);
+        registerBladeParticle(NameTool.DARK, () -> (SimpleParticleType) ParticleRegistry.DARK.get());
+        // 每次散花本身会生成三片花瓣。
+        registerBladePattern(NameTool.SAKURA, new BladePattern(BladeMode.SPARSE,
+                () -> ParticleRegistry.SAKURA_PETALS.get(), null, 2, 0.65));
+    }
+
+    /** 刀光单独注册，延迟到生成粒子时再访问 Forge 注册表。 */
+    public static void registerBladeParticle(String gem, Supplier<? extends ParticleOptions> particle) {
+        registerBladePattern(gem, new BladePattern(BladeMode.SINGLE, particle, null, 6, 0.14));
+    }
+
+    public static void registerPairedBlade(String gem, Supplier<? extends ParticleOptions> tip,
+                                           Supplier<? extends ParticleOptions> inner) {
+        registerBladePattern(gem, new BladePattern(BladeMode.PAIRED, tip, inner, 3, 0.28));
+    }
+
+    public static void registerAlternatingBlade(String gem, Supplier<? extends ParticleOptions> first,
+                                                Supplier<? extends ParticleOptions> second) {
+        registerBladePattern(gem, new BladePattern(BladeMode.ALTERNATING, first, second, 6, 0.14));
+    }
+
+    public static void registerBladePattern(String gem, BladePattern pattern) {
+        if (gem == null || gem.isBlank()) throw new IllegalArgumentException("Gem ID must not be blank");
+        BLADE_PARTICLES.put(gem, pattern);
+    }
+
+    public static BladePattern getBladePattern(String gem) {
+        return gem == null ? null : BLADE_PARTICLES.get(gem);
+    }
+
+    public static ParticleOptions getBladeParticle(String gem) {
+        var pattern = getBladePattern(gem);
+        return pattern == null ? null : pattern.particleAt(0);
+    }
 
     private GemVisualRegistry() {}
 

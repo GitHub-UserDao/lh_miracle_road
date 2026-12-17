@@ -3,7 +3,12 @@ package dev.lhkongyu.lhmiracleroad.abnormal;
 import java.util.UUID;
 
 public class AbnormalData {
-    private static final int DAMAGE_INTERVAL = 2;
+    private final AbnormalType type;
+
+    public AbnormalData(AbnormalType type) {
+        this.type = type;
+    }
+
     private static final int FATIGUE_DECAY_TICKS = 6 * 20;
     private static final float[] BUILDUP_EFFICIENCY = {1.0F, 0.75F, 0.5F, 0.35F, 0.2F, 0.1F};
 
@@ -68,10 +73,10 @@ public class AbnormalData {
     float barProgress(long gameTick, float partialTick) {
         if (activeUntilTick <= 0) return buildupFraction();
         float remaining = activeUntilTick - gameTick - partialTick;
-        return Math.max(0.0F, Math.min(1.0F, remaining / AbnormalType.TIMED_DURATION_TICKS));
+        return Math.max(0.0F, Math.min(1.0F, remaining / type.durationTicks));
     }
 
-    // Ease between the server's periodic depletion updates for frost, poison and burn.
+    // Ease between the server's periodic depletion updates for frost and poison.
     float remainingFraction(long now) {
         float t = Math.max(0.0F, Math.min(1.0F, (now - fadeStartMillis) / 200.0F));
         return fadeFrom + (buildupFraction() - fadeFrom) * t;
@@ -99,19 +104,19 @@ public class AbnormalData {
     public void startTimedDamage(long now) {
         active = true;
         buildup = 0;
-        activeUntilTick = now + AbnormalType.TIMED_DURATION_TICKS;
-        nextDamageTick = now + DAMAGE_INTERVAL;
+        activeUntilTick = now + type.durationTicks;
+        nextDamageTick = now + type.intervalTicks;
     }
 
     public boolean refreshTimedDamage(long now) {
         if (!active || activeUntilTick < now) return false;
-        activeUntilTick = now + AbnormalType.TIMED_DURATION_TICKS;
+        activeUntilTick = now + type.durationTicks;
         return true;
     }
 
     public boolean takeDamageTick(long now) {
         if (!active || now > activeUntilTick || now < nextDamageTick) return false;
-        nextDamageTick = now + DAMAGE_INTERVAL;
+        nextDamageTick = now + type.intervalTicks;
         return true;
     }
 }

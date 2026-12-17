@@ -15,10 +15,8 @@ import dev.lhkongyu.lhmiracleroad.tool.SyncTool;
 import dev.lhkongyu.lhmiracleroad.tool.particle.ParticleTool;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -27,7 +25,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import org.joml.Vector3f;
 
 public class AbnormalTool {
@@ -42,7 +39,7 @@ public class AbnormalTool {
     public static final double DEFAULT_FROST_BASE_DAMAGE = 10.0;
     public static final double DEFAULT_FROST_MAX_HEALTH_FACTOR = 0.07;
 
-    public static final double DEFAULT_BURN_DAMAGE_PER_PULSE = 2.0;
+    public static final double DEFAULT_BURN_DAMAGE_PER_PULSE = 1.0;
 
     public static final double DEFAULT_POISON_BASE_DAMAGE_PER_PULSE = 1.0;
     public static final double DEFAULT_POISON_MAX_HEALTH_FACTOR = 0.005;
@@ -72,8 +69,8 @@ public class AbnormalTool {
                 + maxHealth * config.FROST_MAX_HEALTH_FACTOR.get().floatValue();
     }
 
-    public static float burnDamagePerPulse() {
-        return LHMiracleRoadConfig.COMMON.BURN_DAMAGE_PER_PULSE.get().floatValue();
+    public static float burnDamagePerPulse(double flameDamage) {
+        return (float) (LHMiracleRoadConfig.COMMON.BURN_DAMAGE_PER_PULSE.get() + flameDamage * 0.1);
     }
 
     public static float poisonDamagePerPulse(float maxHealth) {
@@ -228,35 +225,25 @@ public class AbnormalTool {
         return damageSource.is(SpellDamageTypes.ABNORMAL_BLEED)
                 || damageSource.is(SpellDamageTypes.ABNORMAL_FROST)
                 || damageSource.is(SpellDamageTypes.ABNORMAL_POISON)
-                || damageSource.is(SpellDamageTypes.ABNORMAL_BURN)
                 || isTimedDamage(damageSource);
     }
 
     public static boolean isTimedDamage(DamageSource source) {
-        return source.is(SpellDamageTypes.ABNORMAL_BLACK_FLAME) || source.is(SpellDamageTypes.ABNORMAL_SAKURA_SLASH);
+        return source.is(SpellDamageTypes.ABNORMAL_BURN) || source.is(SpellDamageTypes.ABNORMAL_BLACK_FLAME)
+                || source.is(SpellDamageTypes.ABNORMAL_SAKURA_SLASH);
     }
 
-    private static void applyDamageMultiplier(LivingDamageEvent event, Player player, Attribute attribute) {
-        AttributeInstance modifier = player.getAttribute(attribute);
-        if (modifier != null) {
-            event.setAmount((float) (event.getAmount() * modifier.getValue()));
-        }
-    }
+    public static double damageMultiplier(Player player, DamageSource source) {
+        if (!isAbnormalDamageTypes(source)) return 1.0;
 
-    private static void applySpecificDamageMultiplier(LivingDamageEvent event, Player player, Attribute attribute,
-                                                      DamageSource source, ResourceKey<DamageType> type) {
-        if (source.is(type)) applyDamageMultiplier(event, player, attribute);
-    }
+        Attribute specific = null;
+        if (source.is(SpellDamageTypes.ABNORMAL_BLEED)) specific = LHMiracleRoadAttributes.ABNORMAL_BLEED_DAMAGE;
+        else if (source.is(SpellDamageTypes.ABNORMAL_FROST)) specific = LHMiracleRoadAttributes.ABNORMAL_FROST_DAMAGE;
+        else if (source.is(SpellDamageTypes.ABNORMAL_POISON)) specific = LHMiracleRoadAttributes.ABNORMAL_POISON_DAMAGE;
+        else if (source.is(SpellDamageTypes.ABNORMAL_BURN)) specific = LHMiracleRoadAttributes.ABNORMAL_BURN_DAMAGE;
 
-    public static void setAbnormalDamage(LivingDamageEvent event, Player player) {
-        DamageSource source = event.getSource();
-        if (!isAbnormalDamageTypes(source)) return;
-
-        applySpecificDamageMultiplier(event, player, LHMiracleRoadAttributes.ABNORMAL_BLEED_DAMAGE, source, SpellDamageTypes.ABNORMAL_BLEED);
-        applySpecificDamageMultiplier(event, player, LHMiracleRoadAttributes.ABNORMAL_FROST_DAMAGE, source, SpellDamageTypes.ABNORMAL_FROST);
-        applySpecificDamageMultiplier(event, player, LHMiracleRoadAttributes.ABNORMAL_POISON_DAMAGE, source, SpellDamageTypes.ABNORMAL_POISON);
-        applySpecificDamageMultiplier(event, player, LHMiracleRoadAttributes.ABNORMAL_BURN_DAMAGE, source, SpellDamageTypes.ABNORMAL_BURN);
-        applyDamageMultiplier(event, player, LHMiracleRoadAttributes.ABNORMAL_DAMAGE);
+        double general = player.getAttributeValue(LHMiracleRoadAttributes.ABNORMAL_DAMAGE);
+        return specific == null ? general : general * player.getAttributeValue(specific);
     }
 
     public static void abnormalAddParticle(LivingEntity target, float damage, String abnormal) {

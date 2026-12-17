@@ -13,7 +13,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
-import net.minecraftforge.event.entity.living.LivingDamageEvent;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -45,12 +44,12 @@ public class HuntingBowTalisman {
         Optional<PlayerCurio> playerCurioOptional = player.getCapability(PlayerCurioProvider.PLAYER_CURIO_PROVIDER).resolve();
         return playerCurioOptional.map(PlayerCurio::isEquipHuntingBowTalisman).orElse(false);
     }
-    public static void damageCount(LivingEntity source, LivingEntity target, LivingDamageEvent event){
-        float maxDamageAddition = (float) Stat.HUNTING_BOW_TALISMAN_DISTANCE_MAX_DAMAGE_ADDITION.amount(source.level().isClientSide);
+    public static double damageMultiplier(LivingEntity source, LivingEntity target) {
+        double maxDamageAddition = Stat.HUNTING_BOW_TALISMAN_DISTANCE_MAX_DAMAGE_ADDITION.amount(source.level().isClientSide);
         double distance = Stat.HUNTING_BOW_TALISMAN_DISTANCE.amount(source.level().isClientSide);
         double distanceSqr = source.distanceToSqr(target.getPosition(0));
-        float damage = (float) (Math.min(distanceSqr / distance,maxDamageAddition) * Stat.HUNTING_BOW_TALISMAN_DISTANCE_DAMAGE_ADDITION.amount(source.level().isClientSide) + 1);
-        event.setAmount(event.getAmount() * damage);
+        return 1.0 + Math.min(distanceSqr / distance, maxDamageAddition)
+                * Stat.HUNTING_BOW_TALISMAN_DISTANCE_DAMAGE_ADDITION.amount(source.level().isClientSide);
     }
 
 }

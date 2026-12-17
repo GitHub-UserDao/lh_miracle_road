@@ -34,6 +34,7 @@ public class SynchronizationData {
         var config = LHMiracleRoadConfig.COMMON;
         equipment.addProperty("occupationLevelBase", config.LEVEL_BASE.get());
         equipment.addProperty("weightEnabled", config.ENABLE_EQUIPMENT_WEIGHT.get());
+        equipment.addProperty("bladeTrailParticlesEnabled", config.ENABLE_BLADE_TRAIL_PARTICLES.get());
         equipment.addProperty("offhandWeightEnabled", config.IS_OFFHAND_CALCULATE_HEAVY.get());
         equipment.addProperty("attributePenaltiesEnabled", config.IS_SKILL_POINTS_RESTRICT.get());
         ConfigEditorPackets.syncGameplay(player, ConfigSection.EQUIPMENT, equipment);

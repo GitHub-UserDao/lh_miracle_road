@@ -15,7 +15,9 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
 
 final class ConfigEditorPickerScreen extends Screen {
@@ -28,6 +30,12 @@ final class ConfigEditorPickerScreen extends Screen {
     private final Runnable useHeld;
     private final List<Button> buttons = new ArrayList<>();
     private final List<Choice> visible = new ArrayList<>();
+    private final Set<String> selected = new LinkedHashSet<>();
+    private Consumer<List<String>> addItems;
+    private Set<String> existingItems = Set.of();
+    private List<Choice> filtered = List.of();
+    private Button selectAll;
+    private Button confirm;
     private String query = "";
     private EditBox search;
     private Button previous;
@@ -63,12 +71,25 @@ final class ConfigEditorPickerScreen extends Screen {
     }
 
     static ConfigEditorPickerScreen forItems(Screen parent, Consumer<String> accept, Runnable useHeld) {
-        List<Choice> choices = BuiltInRegistries.ITEM.keySet().stream()
+        return new ConfigEditorPickerScreen(parent, words("Select item", "选择物品"), itemChoices(Set.of()), true, accept, useHeld);
+    }
+
+    static ConfigEditorPickerScreen forWeaponItems(ConfigEditorScreen parent, Set<String> existing,
+                                                    Consumer<List<String>> addItems) {
+        var picker = new ConfigEditorPickerScreen(parent, words("Select items", "多选物品"),
+                itemChoices(existing), true, null, null);
+        picker.addItems = addItems;
+        picker.existingItems = existing;
+        return picker;
+    }
+
+    private static List<Choice> itemChoices(Set<String> existing) {
+        return BuiltInRegistries.ITEM.keySet().stream()
+                .filter(id -> !existing.contains(id.toString()))
                 .filter(id -> BuiltInRegistries.ITEM.get(id) != Items.AIR)
                 .map(id -> new Choice(id.toString(), BuiltInRegistries.ITEM.get(id).getDescription()))
                 .sorted(Comparator.comparing(choice -> choice.value))
                 .toList();
-        return new ConfigEditorPickerScreen(parent, words("Select item", "选择物品"), choices, true, accept, useHeld);
     }
 
     static Component words(String english, String chinese) {
@@ -94,7 +115,7 @@ final class ConfigEditorPickerScreen extends Screen {
         int panelWidth = Math.min(width - 16, 560);
         left = (width - panelWidth) / 2;
         right = left + panelWidth;
-        top = 60;
+        top = addItems == null ? 60 : 85;
         bottom = height - 33;
         int reserved = useHeld == null ? 0 : 132;
         search = addRenderableWidget(new EditBox(font, left + 9, 31, panelWidth - 18 - reserved, 20,
@@ -105,8 +126,28 @@ final class ConfigEditorPickerScreen extends Screen {
         search.setResponder(text -> {
             query = text;
             offset = 0;
-            refreshRows();
+            filterChoices();
         });
+        if (addItems != null) {
+            selectAll = addRenderableWidget(Button.builder(Component.empty(), button -> {
+                boolean remove = allSelected();
+                for (Choice choice : filtered) {
+                    if (remove) selected.remove(choice.value);
+                    else selected.add(choice.value);
+                }
+                refreshRows();
+            }).bounds(left + 9, 56, 110, 20).build());
+            held = addRenderableWidget(Button.builder(words("Main hand", "勾选主手"), button -> {
+                String id = selectableHeldId();
+                if (id != null && selected.add(id)) {
+                    refreshRows();
+                }
+            }).bounds(left + 123, 56, 75, 20).build());
+            confirm = addRenderableWidget(Button.builder(Component.empty(), button -> {
+                addItems.accept(List.copyOf(selected));
+                onClose();
+            }).bounds(right - 102, 56, 93, 20).build());
+        }
         if (useHeld != null) {
             held = addRenderableWidget(Button.builder(words("Use main hand", "使用主手物品"),
                             button -> {
@@ -123,23 +164,36 @@ final class ConfigEditorPickerScreen extends Screen {
                 .bounds(right - 44, bottom + 4, 35, 20).build());
         addRenderableWidget(Button.builder(words("Back", "返回"), button -> onClose())
                 .bounds(left + 9, bottom + 4, 60, 20).build());
-        refreshRows();
+        filterChoices();
         setInitialFocus(search);
+    }
+
+    private void filterChoices() {
+        String[] filter = ConfigEditorScreen.searchTerms(query);
+        String namespace = addItems != null && filter.length == 1
+                ? (filter[0].endsWith(":") ? filter[0] : filter[0] + ":") : null;
+        boolean exactMod = namespace != null && BuiltInRegistries.ITEM.keySet().stream()
+                .anyMatch(id -> namespace.equals(id.getNamespace() + ":"));
+        filtered = choices.stream().filter(choice -> exactMod ? choice.value.startsWith(namespace) :
+                ConfigEditorScreen.matches(filter, choice.value + " " + choice.label.getString())).toList();
+        resultCount = filtered.size();
+        refreshRows();
     }
 
     private void refreshRows() {
         for (Button button : buttons) {
-            if (getFocused() == button) {
-                setFocused(null);
-            }
+            if (getFocused() == button) setFocused(null);
             removeWidget(button);
         }
         buttons.clear();
         visible.clear();
-        String[] filter = ConfigEditorScreen.searchTerms(query);
-        List<Choice> filtered = choices.stream().filter(choice ->
-                ConfigEditorScreen.matches(filter, choice.value + " " + choice.label.getString())).toList();
-        resultCount = filtered.size();
+        if (addItems != null) {
+            held.active = selectableHeldId() != null;
+            selectAll.active = resultCount > 0;
+            selectAll.setMessage(allSelected() ? words("Deselect results", "取消全选结果") : words("Select all results", "全选搜索结果"));
+            confirm.active = !selected.isEmpty();
+            confirm.setMessage(words("Add", "添加").copy().append(" (" + selected.size() + ")"));
+        }
         offset = Math.max(0, Math.min(offset, Math.max(0, resultCount - rowsPerPage())));
         for (int index = offset; index < Math.min(resultCount, offset + rowsPerPage()); index++) {
             Choice choice = filtered.get(index);
@@ -147,8 +201,9 @@ final class ConfigEditorPickerScreen extends Screen {
             int x = left + (items ? 33 : 9);
             String label = choice.label.getString();
             String text = choice.value.equals(label) ? label : label + "  •  " + choice.value;
+            String prefix = addItems == null ? "" : selected.contains(choice.value) ? "§a[✔]§r " : "[ ] ";
             Button row = addRenderableWidget(Button.builder(
-                            Component.literal(font.plainSubstrByWidth(text, right - x - 27)),
+                            Component.literal(font.plainSubstrByWidth(prefix + text, right - x - 27)),
                             button -> select(choice.value))
                     .bounds(x, y, right - x - 9, 20)
                     .tooltip(Tooltip.create(Component.literal(text))).build());
@@ -171,7 +226,23 @@ final class ConfigEditorPickerScreen extends Screen {
         }
     }
 
+    private String selectableHeldId() {
+        ItemStack stack = heldItem();
+        if (stack.isEmpty()) return null;
+        String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+        return existingItems.contains(id) || selected.contains(id) ? null : id;
+    }
+
+    private boolean allSelected() {
+        return !filtered.isEmpty() && filtered.stream().allMatch(choice -> selected.contains(choice.value));
+    }
+
     private void select(String value) {
+        if (addItems != null) {
+            if (!selected.add(value)) selected.remove(value);
+            refreshRows();
+            return;
+        }
         if (value != null) {
             accept.accept(value);
             onClose();
@@ -181,7 +252,7 @@ final class ConfigEditorPickerScreen extends Screen {
     @Override
     public void tick() {
         search.tick();
-        if (held != null) held.active = !heldItem().isEmpty();
+        if (held != null) held.active = selectableHeldId() != null;
     }
 
     @Override

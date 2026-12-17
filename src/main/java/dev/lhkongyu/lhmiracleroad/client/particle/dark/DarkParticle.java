@@ -1,7 +1,7 @@
 package dev.lhkongyu.lhmiracleroad.client.particle.dark;
 
 import dev.lhkongyu.lhmiracleroad.client.particle.AbstractSheetParticle;
-import dev.lhkongyu.lhmiracleroad.client.particle.poison.PoisonParticle;
+import net.minecraft.util.RandomSource;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
@@ -13,9 +13,13 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 
 public class DarkParticle extends AbstractSheetParticle {
 
+    public static float randomScale(RandomSource random) {
+        return random.nextFloat() * 1.75F + 1.0F;
+    }
+
     public DarkParticle(ClientLevel level, double x, double y, double z, SpriteSet spriteSet, double xd, double yd, double zd) {
         super(level, x, y, z, spriteSet, xd, yd, zd);
-        this.scale(this.random.nextFloat() * 1.75F + 1.0F);
+        this.scale(randomScale(this.random));
         this.lifetime = 12 + (int)(Math.random() * (double)6.0F);
         this.gravity = -0.175F;
         this.hasPhysics = false;

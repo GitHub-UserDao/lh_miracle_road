@@ -124,10 +124,10 @@ public class ItemEvent {
                 StrengthenGem.setToolsAttribute(strengthenLV,event,gemTag);
             }
 
-            //宝石强化 工具
+            //宝石强化 法杖
             if (gemTag != null && LHMiracleRoadTool.itemIsMagicStaff(stack)) {
                 int strengthenLV = gemTag.getInt("strengthen_lv");
-                StrengthenGem.setMagicStaffAttribute(strengthenLV,event,gemTag);
+                StrengthenGem.setMagicStaffAttribute(strengthenLV, event);
             }
 
             //武器质变

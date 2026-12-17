@@ -7,7 +7,6 @@ import com.google.common.collect.Multimap;
 import dev.lhkongyu.lhmiracleroad.attributes.LHMiracleRoadAttributes;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttribute;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttributeProvider;
-import dev.lhkongyu.lhmiracleroad.client.particle.common.PhotonParticleOption;
 import dev.lhkongyu.lhmiracleroad.client.particle.soul.SoulParticleOption;
 import dev.lhkongyu.lhmiracleroad.config.LHMiracleRoadConfig;
 import dev.lhkongyu.lhmiracleroad.generator.SpellDamageTypes;
@@ -20,7 +19,6 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffect;
@@ -34,7 +32,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.ItemAttributeModifierEvent;
-import org.joml.Vector3f;
 
 import java.util.Map;
 import java.util.Optional;
@@ -214,6 +211,14 @@ public class AttributeGem {
         getAttributeDamage(source,target,LHMiracleRoadAttributes.SOUL_ATTRIBUTE_DAMAGE, SpellDamageTypes.SOUL_MAGIC, dust, damageScale);
     }
 
+    // 这段附伤已经包含魔法属性及其修饰符，区别于同伤害类型的独立法术。
+    public static final class MagicAttributeSource extends DamageSource {
+        private MagicAttributeSource(LivingEntity attacker) {
+            super(attacker.level().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.DAMAGE_TYPE)
+                    .getHolderOrThrow(SpellDamageTypes.MAGIC), attacker);
+        }
+    }
+
     static float attributeDamageScale(float hitDamage, double attackDamage) {
         if (!(hitDamage > 0.0F) || !Float.isFinite(hitDamage)) return 0.0F;
         if (!(attackDamage > 0.0) || !Double.isFinite(attackDamage)) return 1.0F;
@@ -229,7 +234,11 @@ public class AttributeGem {
             if (resourceKey.equals(SpellDamageTypes.FLAME_MAGIC)){
                 target.setRemainingFireTicks(10);
             }
-            LHMiracleRoadTool.attackMagicHurt(source, target, resourceKey, attributeInstanceDamage, damageScale);
+            if (resourceKey.equals(SpellDamageTypes.MAGIC)) {
+                target.hurt(new MagicAttributeSource(source), attributeInstanceDamage * damageScale);
+            } else {
+                LHMiracleRoadTool.attackMagicHurt(source, target, resourceKey, attributeInstanceDamage, damageScale);
+            }
 
             if (resourceKey.equals(SpellDamageTypes.LIGHTNING_MAGIC)){
                 float luck = 0;
@@ -243,8 +252,13 @@ public class AttributeGem {
     }
 
     public static void attackParticleSpecialEffects(LivingEntity source, LivingEntity target, DustInfusion.Coating dust){
-        ItemStack baseItemStack = source.getItemInHand(InteractionHand.MAIN_HAND);
-        String type = dust == null ? GemTool.getInfusion(baseItemStack) : dust.type().gem();
+        attackParticleSpecialEffects(source, target, dust, "");
+    }
+
+    public static void attackParticleSpecialEffects(LivingEntity source, LivingEntity target,
+                                                     DustInfusion.Coating dust, String projectileGem) {
+        String type = projectileGem;
+        if (type.isEmpty()) type = dust == null ? GemTool.getInfusion(source.getMainHandItem()) : dust.type().gem();
         if (!type.isEmpty()) {
             float width = target.getBbWidth();
             float height = target.getBbHeight();
@@ -288,9 +302,8 @@ public class AttributeGem {
                             0.1);
                     break;
                 case NameTool.HOLY:
-                    Vector3f color = ParticleTool.RGBChangeVector3f(251,242,54);
                     ParticleTool.spawnServerParticles(target.level(),
-                            new PhotonParticleOption(color,1.25f,0),
+                            ParticleRegistry.HOLY.get(),
                             true,
                             position.x, position.y, position.z,
                             particleCount,
@@ -308,7 +321,7 @@ public class AttributeGem {
                     break;
                 case NameTool.ICE:
                     ParticleTool.spawnServerParticles(source.level(),
-                            (SimpleParticleType)ParticleRegistry.SNOW_FLAKE.get(),
+                            ParticleRegistry.FROST.get(),
                             true,
                             position.x, position.y, position.z,
                             Math.max(particleCount / 2,5),

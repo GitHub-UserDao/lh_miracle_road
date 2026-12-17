@@ -20,6 +20,10 @@ public final class ProjectileTrailEvents {
 
     private ProjectileTrailEvents() {}
 
+    public static String visualGem(Entity directEntity) {
+        return directEntity instanceof Projectile projectile ? projectile.getPersistentData().getString(GEM_KEY) : "";
+    }
+
     public static void attachGem(Entity entity, ItemStack weapon) {
         if (!(entity instanceof Projectile projectile) || entity.level().isClientSide) return;
         // The last shot can break the weapon before spawning the projectile; its tag is still valid.

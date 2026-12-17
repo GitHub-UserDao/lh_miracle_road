@@ -173,9 +173,9 @@ public final class ProjectileTrailClient {
             case NameTool.LIGHTNING -> (SimpleParticleType) ParticleRegistry.LIGHTNING.get();
             case NameTool.DARK -> (SimpleParticleType) ParticleRegistry.DARK.get();
             case NameTool.BLOOD -> (SimpleParticleType) ParticleRegistry.BLEED.get();
-            case NameTool.HOLY -> photonTrail(0xFBF236);
+            case NameTool.HOLY -> ParticleRegistry.HOLY.get();
             case NameTool.POISON -> (SimpleParticleType) ParticleRegistry.POISON.get();
-            case NameTool.ICE -> (SimpleParticleType) ParticleRegistry.SNOW_FLAKE.get();
+            case NameTool.ICE -> ParticleRegistry.FROST.get();
             case NameTool.SOUL -> new SoulParticleOption(-1);
             case NameTool.SHARP, NameTool.HEAVY -> photonTrail(0x8A8A8A);
             default -> GemVisualRegistry.getTrailParticle(gem, ParticleTypes.POOF);

@@ -24,6 +24,18 @@ public class ParticleRegistry {
     public static final RegistryObject<ParticleType<SimpleParticleType>> COLD_FIRE_PARTICLE;
     public static final RegistryObject<ParticleType<SimpleParticleType>> FIRE_BOTTOM_PARTICLE;
     public static final RegistryObject<SimpleParticleType> BLOCK_FIRE;
+    public static final RegistryObject<SimpleParticleType> BLOOD_FLAME;
+    public static final RegistryObject<SimpleParticleType> FROST;
+    public static final RegistryObject<SimpleParticleType> HOLY;
+    public static final RegistryObject<SimpleParticleType> LIGHTNING_BRANCH;
+    public static final RegistryObject<SimpleParticleType> POISON_SPEW;
+    public static final RegistryObject<SimpleParticleType> DARK_FROST;
+    public static final RegistryObject<SimpleParticleType> DARK_HOLY;
+    public static final RegistryObject<SimpleParticleType> DARK_SOUL;
+    public static final RegistryObject<SimpleParticleType> DARK_FIRE;
+    public static final RegistryObject<SimpleParticleType> BLADE_FIRE;
+    public static final RegistryObject<SimpleParticleType> DARK_BLOCK_FIRE;
+    public static final RegistryObject<SimpleParticleType> BLADE_BLOCK_FIRE;
     public static final RegistryObject<SimpleParticleType> SAKURA_PETALS;
     public static final RegistryObject<ParticleType<SimpleParticleType>> BLEED;
     public static final RegistryObject<ParticleType<SimpleParticleType>> BLEED_GROUND;
@@ -63,6 +75,18 @@ public class ParticleRegistry {
         COLD_FIRE_PARTICLE = PARTICLE_TYPES.register("cold_fire", () -> new SimpleParticleType(false));
         FIRE_BOTTOM_PARTICLE = PARTICLE_TYPES.register("fire_bottom", () -> new SimpleParticleType(false));
         BLOCK_FIRE = PARTICLE_TYPES.register("block_fire", () -> new SimpleParticleType(false));
+        BLOOD_FLAME = PARTICLE_TYPES.register("blood_flame", () -> new SimpleParticleType(false));
+        FROST = PARTICLE_TYPES.register("frost", () -> new SimpleParticleType(false));
+        HOLY = PARTICLE_TYPES.register("holy", () -> new SimpleParticleType(false));
+        LIGHTNING_BRANCH = PARTICLE_TYPES.register("lightning_branch", () -> new SimpleParticleType(false));
+        POISON_SPEW = PARTICLE_TYPES.register("poison_spew", () -> new SimpleParticleType(false));
+        DARK_FROST = PARTICLE_TYPES.register("dark_frost", () -> new SimpleParticleType(false));
+        DARK_HOLY = PARTICLE_TYPES.register("dark_holy", () -> new SimpleParticleType(false));
+        DARK_SOUL = PARTICLE_TYPES.register("dark_soul", () -> new SimpleParticleType(false));
+        DARK_FIRE = PARTICLE_TYPES.register("dark_fire", () -> new SimpleParticleType(false));
+        BLADE_FIRE = PARTICLE_TYPES.register("blade_fire", () -> new SimpleParticleType(false));
+        DARK_BLOCK_FIRE = PARTICLE_TYPES.register("dark_block_fire", () -> new SimpleParticleType(false));
+        BLADE_BLOCK_FIRE = PARTICLE_TYPES.register("blade_block_fire", () -> new SimpleParticleType(false));
         BLEED = PARTICLE_TYPES.register("bleed", () -> new SimpleParticleType(false));
         BLEED_GROUND = PARTICLE_TYPES.register("bleed_ground", () -> new SimpleParticleType(false));
         PHOTON = PARTICLE_TYPES.register("photon", () -> new net.minecraft.core.particles.ParticleType<>(false, PhotonParticleOption.DESERIALIZER) {

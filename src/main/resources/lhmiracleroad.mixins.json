@@ -19,6 +19,7 @@
     "AbstractArrowTrailAccessor",
     "DustCoatingHeldItemMixin",
     "EpicFightDustCoatingMixin",
+    "EpicFightDustTrailMixin",
     "EpicFightCoatingItemsMixin",
     "EpicFightOffhandInvoker",
     "GuiDustBorderMixin",

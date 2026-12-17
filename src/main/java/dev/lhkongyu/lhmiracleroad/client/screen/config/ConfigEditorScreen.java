@@ -31,6 +31,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -502,7 +503,7 @@ public final class ConfigEditorScreen extends Screen {
         };
         if (value.isBoolean()) {
             bodyButton(value.getAsBoolean() ? words("Enabled", "启用") : words("Disabled", "禁用"),
-                    row.label, editX, y, controls - editX - 2, mutable, () -> {
+                    ConfigEditorPages.fieldTooltip(section, row.key, row.label), editX, y, controls - editX - 2, mutable, () -> {
                         replace.accept(new JsonPrimitive(!value.getAsBoolean()));
                         refreshRows();
                     });
@@ -614,6 +615,16 @@ public final class ConfigEditorScreen extends Screen {
         }
         if (node.isJsonArray()) {
             JsonArray array = node.getAsJsonArray();
+            if (section == ConfigSection.WEAPON_TYPES) {
+                Set<String> existing = new HashSet<>();
+                array.forEach(item -> existing.add(item.getAsString()));
+                minecraft.setScreen(ConfigEditorPickerScreen.forWeaponItems(this, existing, ids -> {
+                    ids.forEach(array::add);
+                    page.search = "";
+                    page.offset = Math.max(0, array.size() - rowsPerPage());
+                }));
+                return;
+            }
             JsonElement entry = ConfigEditorPages.newElement(section, page.path, array);
             if (section == ConfigSection.STRENGTHEN && entry instanceof JsonObject bonus) {
                 List<String> path = childPath(page.path, Integer.toString(array.size()));

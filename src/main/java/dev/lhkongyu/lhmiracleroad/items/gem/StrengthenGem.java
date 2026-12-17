@@ -172,27 +172,24 @@ public class StrengthenGem {
      * @param strengthenLV
      * @param event
      */
-    public static void setMagicStaffAttribute(int strengthenLV, ItemAttributeModifierEvent event,CompoundTag gemTag){
-        UUID magicDamageUUID = UUID.fromString("2a11e4ed-5262-49e3-9dd9-584d2efe881f");
-        if (event.getSlotType() == EquipmentSlot.MAINHAND) {
-            if (strengthenLV > 0 || gemTag.contains("type")){
-                double magicDamage = getMagicDamage(strengthenLV);
-                if (magicDamage <= 0)return;
-                if (LHMiracleRoadTool.isModExist("irons_spellbooks")) {
-                    String attributeName = "irons_spellbooks:spell_power";
-                    ResourceLocation resourceLocation = ForgeRegistries.ATTRIBUTES.getKeys()
-                            .stream()
-                            .filter(p -> attributeName.equals(p.toString()))
-                            .findFirst()
-                            .orElse(null);
+    public static void setMagicStaffAttribute(int strengthenLV, ItemAttributeModifierEvent event) {
+        if (event.getSlotType() != EquipmentSlot.MAINHAND || strengthenLV <= 0) return;
+        addStaffBonus(event, "irons_spellbooks:spell_power", "2a11e4ed-5262-49e3-9dd9-584d2efe881f",
+                getMagicDamage(strengthenLV), AttributeModifier.Operation.MULTIPLY_TOTAL);
+        double arsDamage = 0;
+        for (int lv = 1; lv <= strengthenLV; lv++) {
+            arsDamage += StrengthenConfig.getMagicStaff(lv).getArsSpellDamage();
+        }
+        addStaffBonus(event, "ars_nouveau:ars_nouveau.perk.spell_damage", "17ce7126-f260-4bb3-9c2c-059fbb74346d",
+                arsDamage, AttributeModifier.Operation.ADDITION);
+    }
 
-                    Attribute instanceAttribute = ForgeRegistries.ATTRIBUTES.getValue(resourceLocation);
-                    if (instanceAttribute != null) {
-                        event.addModifier(instanceAttribute,
-                                new AttributeModifier(magicDamageUUID, "lh_gem_magic_staff", magicDamage, AttributeModifier.Operation.MULTIPLY_TOTAL));
-                    }
-                }
-            }
+    private static void addStaffBonus(ItemAttributeModifierEvent event, String key, String uuid,
+                                      double amount, AttributeModifier.Operation operation) {
+        if (!Double.isFinite(amount) || amount <= 0) return;
+        Attribute attribute = ForgeRegistries.ATTRIBUTES.getValue(new ResourceLocation(key));
+        if (attribute != null) {
+            event.addModifier(attribute, new AttributeModifier(UUID.fromString(uuid), "lh_gem_magic_staff", amount, operation));
         }
     }
 
@@ -205,8 +202,8 @@ public class StrengthenGem {
         if (event.getSlotType() != EquipmentSlot.MAINHAND) return;
         ItemStack stack = event.getItemStack();
         if (LHMiracleRoadTool.itemIsMagicStaff(stack)) applyExtraAttributes(event, level, Category.MAGIC_STAFF);
-        else if (LHMiracleRoadTool.itemIsRangedWeapons(stack)) applyExtraAttributes(event, level, Category.RANGED);
-        else if (LHMiracleRoadTool.itemIsWeapons(stack)) applyExtraAttributes(event, level, Category.MELEE);
+        if (LHMiracleRoadTool.itemIsRangedWeapons(stack)) applyExtraAttributes(event, level, Category.RANGED);
+        if (LHMiracleRoadTool.itemIsWeapons(stack)) applyExtraAttributes(event, level, Category.MELEE);
         // 斧头与原有强化逻辑一致，同时享受工具加成。
         if (LHMiracleRoadTool.itemIsTool(stack)) applyExtraAttributes(event, level, Category.TOOL);
     }

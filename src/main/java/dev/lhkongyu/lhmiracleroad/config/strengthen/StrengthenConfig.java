@@ -293,6 +293,7 @@ public class StrengthenConfig {
         data.durability_magnification = 2;
         data.magic_damage = 0.11;
         list.add(data);
+        for (ItemMagicStaff level : list) level.ars_spell_damage = level.getArsSpellDamage();
 
         return list;
     }

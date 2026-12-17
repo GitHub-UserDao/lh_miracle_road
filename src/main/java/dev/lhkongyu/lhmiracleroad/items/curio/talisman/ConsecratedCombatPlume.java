@@ -34,11 +34,9 @@ public class ConsecratedCombatPlume {
         return playerCurioOptional.map(PlayerCurio::isEquipConsecratedCombatPlume).orElse(false);
     }
 
-    public static void damageCount(LivingEntity source, LivingDamageEvent event){
-        if (source.getHealth() == source.getMaxHealth()){
-            float damage = (float) (1 + Stat.CONSECRATED_COMBAT_PLUME_DAMAGE.amount(source.level().isClientSide));
-            event.setAmount(event.getAmount() * damage);
-        }
+    public static double damageMultiplier(LivingEntity source) {
+        return source.getHealth() == source.getMaxHealth()
+                ? 1.0 + Stat.CONSECRATED_COMBAT_PLUME_DAMAGE.amount(source.level().isClientSide) : 1.0;
     }
 
     public static void damageReduction(LivingEntity source, LivingDamageEvent event){

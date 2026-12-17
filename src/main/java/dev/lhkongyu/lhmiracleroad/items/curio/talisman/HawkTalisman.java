@@ -14,10 +14,7 @@ public class HawkTalisman {
         });
     }
 
-    public static float airDamageAdd(LivingEntity source,float amount){
-        if (!source.onGround()){
-            amount = (float) (1 + Stat.HAWK_TALISMAN_AIR_DAMAGE.amount(source.level().isClientSide));
-        }
-        return amount;
+    public static double damageMultiplier(LivingEntity source) {
+        return source.onGround() ? 1.0 : 1.0 + Stat.HAWK_TALISMAN_AIR_DAMAGE.amount(source.level().isClientSide);
     }
 }

@@ -12,6 +12,8 @@ import dev.lhkongyu.lhmiracleroad.config.occupation.OccupationConfig;
 import dev.lhkongyu.lhmiracleroad.config.SoulItemConfig;
 import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig;
 
+import dev.lhkongyu.lhmiracleroad.config.strengthen.ItemMagicStaff;
+
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
@@ -243,6 +245,11 @@ final class ConfigEditorStorage {
         JsonArray rows = array(parse(files, file), file);
         if (directory.equals(STRENGTHEN)) {
             for (JsonElement element : rows) {
+                if ("magic_staffs".equals(key) && element instanceof JsonObject row
+                        && (!row.has("ars_spell_damage") || row.get("ars_spell_damage").isJsonNull())
+                        && row.has("magic_damage") && row.get("magic_damage").isJsonPrimitive()) {
+                    row.addProperty("ars_spell_damage", ItemMagicStaff.defaultArsDamage(row.get("magic_damage").getAsDouble()));
+                }
                 if (element instanceof JsonObject row && (!row.has("extra_attributes") || row.get("extra_attributes").isJsonNull())) {
                     row.add("extra_attributes", new JsonArray());
                 }

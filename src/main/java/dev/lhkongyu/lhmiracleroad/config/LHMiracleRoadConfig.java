@@ -74,6 +74,7 @@ public class LHMiracleRoadConfig {
         public final ForgeConfigSpec.IntValue LEVEL_BASE;
 
         public final ForgeConfigSpec.BooleanValue ENABLE_EQUIPMENT_WEIGHT;
+        public final ForgeConfigSpec.BooleanValue ENABLE_BLADE_TRAIL_PARTICLES;
         public final ForgeConfigSpec.BooleanValue ENABLE_LOOT_EQUIPMENT_UPGRADES;
         public final ForgeConfigSpec.BooleanValue ENABLE_LOOT_OCCUPATION_BONUS;
         public final ForgeConfigSpec.BooleanValue ENABLE_LOOT_STRENGTHEN;
@@ -191,6 +192,8 @@ public class LHMiracleRoadConfig {
 
         public Common(ForgeConfigSpec.Builder builder) {
             builder.push("base");
+            ENABLE_BLADE_TRAIL_PARTICLES = builder.comment("Show infusion particles along Epic Fight weapon trails.")
+                    .define("enable_blade_trail_particles", true);
             INIT_BURDEN = builder.comment("init burden").defineInRange("init_burden",60,10,1000);
             LEVEL_BASE =  builder.comment("level base").defineInRange("level_base",10,1,100);
             ENABLE_EQUIPMENT_WEIGHT = builder.comment("Enable equipment weight and load-based movement bonuses and penalties.")
@@ -301,7 +304,7 @@ public class LHMiracleRoadConfig {
                     .defineInRange("frost_base_damage", AbnormalTool.DEFAULT_FROST_BASE_DAMAGE, 0.0, Float.MAX_VALUE);
             FROST_MAX_HEALTH_FACTOR = builder.comment("Fraction of the target's maximum health added to frost damage.")
                     .defineInRange("frost_max_health_factor", AbnormalTool.DEFAULT_FROST_MAX_HEALTH_FACTOR, 0.0, Float.MAX_VALUE);
-            BURN_DAMAGE_PER_PULSE = builder.comment("Damage per burn pulse.")
+            BURN_DAMAGE_PER_PULSE = builder.comment("Base damage per burn pulse before adding 10% of the attacker's flame damage.")
                     .defineInRange("burn_damage_per_pulse", AbnormalTool.DEFAULT_BURN_DAMAGE_PER_PULSE, 0.0, Float.MAX_VALUE);
             POISON_BASE_DAMAGE_PER_PULSE = builder.comment("Flat damage per poison pulse.")
                     .defineInRange("poison_base_damage_per_pulse", AbnormalTool.DEFAULT_POISON_BASE_DAMAGE_PER_PULSE, 0.0, Float.MAX_VALUE);

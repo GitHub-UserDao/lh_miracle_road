@@ -4,6 +4,7 @@ import dev.lhkongyu.lhmiracleroad.abnormal.AbnormalData;
 import dev.lhkongyu.lhmiracleroad.abnormal.AbnormalTool;
 import dev.lhkongyu.lhmiracleroad.abnormal.AbnormalType;
 import dev.lhkongyu.lhmiracleroad.attributes.DamageResistance;
+import dev.lhkongyu.lhmiracleroad.attributes.LHMiracleRoadAttributes;
 import dev.lhkongyu.lhmiracleroad.generator.SpellDamageTypes;
 import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
 import dev.lhkongyu.lhmiracleroad.tool.NameTool;
@@ -29,8 +30,6 @@ public class AbnormalCapability implements IAbnormalCapability {
 
     private static final int POISON_TIME = 25;
 
-    private static final int BURN_TIME = 2;
-
     private static final int DISSIPATE_TIME = 10;
 
     private static final float TICK_COUNT = 0.05f;
@@ -38,7 +37,7 @@ public class AbnormalCapability implements IAbnormalCapability {
     public AbnormalCapability() {
 
         for (AbnormalType type : AbnormalType.values()) {
-            map.put(type, new AbnormalData());
+            map.put(type, new AbnormalData(type));
         }
     }
 
@@ -102,8 +101,8 @@ public class AbnormalCapability implements IAbnormalCapability {
 
                 AbnormalTool.abnormalAddParticle(target,damage, NameTool.ICE);
             }
-            case SAKURA_SLASH -> {
-                data.lastAttackDamage = LHMiracleRoadTool.getAttributeValue(source.getAttribute(Attributes.ATTACK_DAMAGE));
+            case BURN, SAKURA_SLASH -> {
+                data.lastAttackDamage = pulsePower(type, source);
                 data.startTimedDamage(target.level().getGameTime());
             }
         }
@@ -135,7 +134,6 @@ public class AbnormalCapability implements IAbnormalCapability {
             switch (type) {
                 case FROST -> tickFrost(target,data);
                 case POISON -> tickPoison(target, data);
-                case BURN -> tickBurn(target,data);
             }
 
             if (data.buildup <= 0) {
@@ -147,19 +145,31 @@ public class AbnormalCapability implements IAbnormalCapability {
         }
     }
 
+    private static double pulsePower(AbnormalType type, LivingEntity source) {
+        return LHMiracleRoadTool.getAttributeValue(source.getAttribute(
+                type == AbnormalType.BURN ? LHMiracleRoadAttributes.FLAME_ATTRIBUTE_DAMAGE : Attributes.ATTACK_DAMAGE));
+    }
+
     private void tickTimedDamage(ServerLevel level, LivingEntity target, AbnormalType type, AbnormalData data) {
         long now = level.getGameTime();
         if (target.isAlive() && data.takeDamageTick(now)) {
             Entity attacker = data.lastAttacker == null ? null : level.getEntity(data.lastAttacker);
             boolean blackFlame = type == AbnormalType.BLACK_FLAME;
-            ResourceKey<DamageType> key = blackFlame ? SpellDamageTypes.ABNORMAL_BLACK_FLAME : SpellDamageTypes.ABNORMAL_SAKURA_SLASH;
+            ResourceKey<DamageType> key = switch (type) {
+                case BURN -> SpellDamageTypes.ABNORMAL_BURN;
+                case BLACK_FLAME -> SpellDamageTypes.ABNORMAL_BLACK_FLAME;
+                case SAKURA_SLASH -> SpellDamageTypes.ABNORMAL_SAKURA_SLASH;
+                default -> throw new IllegalArgumentException("Unexpected timed effect: " + type);
+            };
             if (!blackFlame && attacker instanceof LivingEntity living) {
-                data.lastAttackDamage = LHMiracleRoadTool.getAttributeValue(living.getAttribute(Attributes.ATTACK_DAMAGE));
+                data.lastAttackDamage = pulsePower(type, living);
             }
             float damage = type.damagePerPulse(target.getMaxHealth(), data.lastAttackDamage);
             var holder = level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(key);
             boolean hit = AbnormalTool.hurtWithoutImpact(target, new DamageSource(holder, null, attacker), damage);
-            if (blackFlame) {
+            if (type == AbnormalType.BURN) {
+                AbnormalTool.abnormalSustainParticle(target, 4, NameTool.FLAME);
+            } else if (blackFlame) {
                 if (target.tickCount % 4 < 2) {
                     AbnormalTool.abnormalSustainParticle(target, 4, NameTool.BLACK_FLAME);
                 }
@@ -209,27 +219,6 @@ public class AbnormalCapability implements IAbnormalCapability {
             if (source instanceof LivingEntity sourceLivingEntity) {
                 DamageSource damageSource = LHMiracleRoadTool.getDamageSource(sourceLivingEntity, SpellDamageTypes.ABNORMAL_POISON);
                 AbnormalTool.hurtWithoutImpact(target, damageSource, damage);
-            }
-        }
-    }
-
-    private void tickBurn(LivingEntity target, AbnormalData data) {
-        int tickCount = (int)(BURN_TIME / TICK_COUNT);
-        float reducePerTick = (float) data.maxBuildup / tickCount;
-        data.buildup -= Math.max(reducePerTick,0f);
-
-        if (target.tickCount % 5 == 0) {
-            SyncTool.abnormalSync(target);
-        }
-
-        if (target.tickCount % 4 == 0) {
-            if (data.lastAttacker == null) return;
-            Entity source = ((ServerLevel)target.level()).getEntity(data.lastAttacker);
-            if (source == null) return;
-            if (source instanceof LivingEntity sourceLivingEntity) {
-                DamageSource damageSource = LHMiracleRoadTool.getDamageSource(sourceLivingEntity, SpellDamageTypes.ABNORMAL_BURN);
-                AbnormalTool.hurtWithoutImpact(target, damageSource, AbnormalTool.burnDamagePerPulse());
-                AbnormalTool.abnormalSustainParticle(target,4,NameTool.FLAME);
             }
         }
     }

@@ -62,5 +62,6 @@ public class ClientData {
         occupationLevelBase = value;
     }
 
-    public record EquipmentRules(boolean weightEnabled, boolean offhandWeightEnabled, boolean attributePenaltiesEnabled) {}
+    public record EquipmentRules(boolean weightEnabled, boolean offhandWeightEnabled, boolean attributePenaltiesEnabled,
+                                 boolean bladeTrailParticlesEnabled) {}
 }

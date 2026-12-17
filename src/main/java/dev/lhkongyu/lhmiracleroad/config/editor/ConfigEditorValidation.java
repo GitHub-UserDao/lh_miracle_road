@@ -19,7 +19,7 @@ final class ConfigEditorValidation {
     static final Map<String, List<String>> STRENGTHEN_FIELDS = Map.of(
             "weapon", List.of("attack", "attack_speed"),
             "ranged_weapon", List.of("ranged_attack"),
-            "magic_staffs", List.of("magic_damage"),
+            "magic_staffs", List.of("magic_damage", "ars_spell_damage"),
             "tool", List.of("mining_speed"),
             "armor", List.of("armor", "armor_toughness"));
     private static final Set<String> OPERATIONS = Set.of("addition", "multiply_base", "multiply_total");

@@ -16,6 +16,7 @@ import dev.lhkongyu.lhmiracleroad.generator.SpellDamageTypes;
 import dev.lhkongyu.lhmiracleroad.items.curio.talisman.ConsecratedCombatPlume;
 import dev.lhkongyu.lhmiracleroad.items.curio.talisman.HawkTalisman;
 import dev.lhkongyu.lhmiracleroad.items.curio.talisman.HuntingBowTalisman;
+import dev.lhkongyu.lhmiracleroad.items.gem.AttributeGem;
 import dev.lhkongyu.lhmiracleroad.registry.ItemsRegistry;
 import dev.lhkongyu.lhmiracleroad.tool.ItemPunishmentTool;
 import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
@@ -27,6 +28,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -172,87 +174,74 @@ public class PlayerForgeEvent {
         }
     }
 
+    private static double attributeMultiplier(Player player, DamageSource source) {
+        double multiplier = player.getAttributeValue(LHMiracleRoadAttributes.DAMAGE_ADDITION);
+        if (LHMiracleRoadTool.isMagicDamageTypes(source)) {
+            AttributeInstance magic = player.getAttribute(LHMiracleRoadAttributes.MAGIC_DAMAGE_ADDITION);
+            if (magic != null) {
+                multiplier *= ((AttributeInstanceAccess) magic)
+                        .lh_miracle_road$computeIncreasedValueForInitial(magic.getBaseValue() > 0 ? 0 : 1);
+            }
+        }
+        return multiplier * AbnormalTool.damageMultiplier(player, source);
+    }
+
+    private static double curioMultiplier(Player player, LivingEntity target, DamageSource source) {
+        return player.getCapability(PlayerCurioProvider.PLAYER_CURIO_PROVIDER).map(curio -> {
+            double multiplier = 1.0;
+            if (curio.isEquipHuntingBowTalisman() && source.getDirectEntity() instanceof Arrow) {
+                multiplier *= HuntingBowTalisman.damageMultiplier(player, target);
+            }
+            if (curio.isEquipConsecratedCombatPlume()) multiplier *= ConsecratedCombatPlume.damageMultiplier(player);
+            if (curio.isEquipHawkTalisman()) multiplier *= HawkTalisman.damageMultiplier(player);
+            return multiplier;
+        }).orElse(1.0);
+    }
+
+    private static double criticalMultiplier(Player player, LivingEntity target, DamageSource source) {
+        if (AbnormalTool.isAbnormalDamageTypes(source)) return 1.0;
+        double damage = player.getAttributeValue(LHMiracleRoadAttributes.CRITICAL_HIT_DAMAGE);
+        boolean falling = player.fallDistance > 0.0F && !player.onGround() && !player.isInWater()
+                && !player.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS) && !player.isPassenger();
+        if (falling && !LHMiracleRoadTool.isMagicDamageTypes(source)) {
+            ItemStack weapon = player.getMainHandItem();
+            if (weapon.is(ItemsRegistry.HAMMER_IRON.get()) || weapon.is(ItemsRegistry.HAMMER_NETHERITE.get())
+                    || weapon.is(ItemsRegistry.HAMMER_ANCIENT.get())) {
+                damage += 0.5;
+            }
+            // 沿用原版下落暴击的倍率补偿。
+            return damage / 1.5;
+        }
+        if (!LHMiracleRoadTool.percentageProbability(player.getAttributeValue(LHMiracleRoadAttributes.CRITICAL_HIT_RATE))) {
+            return 1.0;
+        }
+        if (player instanceof ServerPlayer serverPlayer) {
+            ParticleTool.spawnCriticalHit(serverPlayer, target, source);
+            serverPlayer.serverLevel().playSound(null, target.getX(), target.getY(), target.getZ(),
+                    SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.5F, 1.0F);
+        }
+        return damage;
+    }
+
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void damageAddition(LivingDamageEvent event) {
         if (event.isCanceled()) return;
-        Entity directEntity = event.getSource().getEntity();
+        DamageSource source = event.getSource();
         LivingEntity target = event.getEntity();
-        if (directEntity instanceof  Player player){
-            ItemStack weapon = player.getMainHandItem();
-            //魔法伤害加成
-          if (LHMiracleRoadTool.isMagicDamageTypes(event.getSource())){
-                AttributeInstance magicInstance = player.getAttribute(LHMiracleRoadAttributes.MAGIC_DAMAGE_ADDITION);
-                if (magicInstance != null) {
-                    var attribute = ((AttributeInstanceAccess) magicInstance);
-                    float magnification = (float) attribute.lh_miracle_road$computeIncreasedValueForInitial(magicInstance.getBaseValue() > 0 ? 0 : 1);
-                    float damage = event.getAmount() * magnification;
-                    event.setAmount(damage);
+        if (source.getEntity() instanceof Player player) {
+            double current = event.getAmount();
+            // 固定魔法伤害先计入基数，宝石附伤已在生成时计算过该属性。
+            if (LHMiracleRoadTool.isMagic(source) && !(source instanceof AttributeGem.MagicAttributeSource)) {
+                AttributeInstance magic = player.getAttribute(LHMiracleRoadAttributes.MAGIC_ATTRIBUTE_DAMAGE);
+                if (magic != null) {
+                    current = ((AttributeInstanceAccess) magic).lh_miracle_road$computeIncreasedValueForInitial(current);
                 }
             }
 
-            if (LHMiracleRoadTool.isMagic(event.getSource())){
-                AttributeInstance magicInstance = player.getAttribute(LHMiracleRoadAttributes.MAGIC_ATTRIBUTE_DAMAGE);
-                if (magicInstance != null) {
-                    var attribute = ((AttributeInstanceAccess) magicInstance);
-                    float damage = (float) attribute.lh_miracle_road$computeIncreasedValueForInitial(event.getAmount());
-                    event.setAmount(damage);
-                }
-            }
-
-            //饰品伤害加成
-            player.getCapability(PlayerCurioProvider.PLAYER_CURIO_PROVIDER).ifPresent(playerCurio -> {
-                if (playerCurio.isEquipHuntingBowTalisman() && event.getSource().getDirectEntity() instanceof Arrow){
-                    HuntingBowTalisman.damageCount(player,target, event);
-                }
-
-                if (playerCurio.isEquipConsecratedCombatPlume()){
-                    ConsecratedCombatPlume.damageCount(player, event);
-                }
-
-                if (playerCurio.isEquipHawkTalisman()){
-                    event.setAmount(HawkTalisman.airDamageAdd(player,event.getAmount()));
-                }
-
-            });
-
-            //伤害加成
-            AttributeInstance attributeInstance = player.getAttribute(LHMiracleRoadAttributes.DAMAGE_ADDITION);
-            if (attributeInstance != null) {
-                float damage = (float) (event.getAmount() * attributeInstance.getValue());
-                event.setAmount(damage);
-            }
-
-            //异常伤害加成
-            AbnormalTool.setAbnormalDamage(event,player);
-
-
-            //爆伤加成
-            double criticalHitRate = player.getAttribute(LHMiracleRoadAttributes.CRITICAL_HIT_RATE).getValue();
-            double criticalHitDamage = player.getAttribute(LHMiracleRoadAttributes.CRITICAL_HIT_DAMAGE).getValue();
-
-            // 判断是否为原版暴击
-            boolean critical =
-                    player.fallDistance > 0.0F
-                            && !player.onGround()
-                            && !player.isInWater()
-                            && !player.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS)
-                            && !player.isPassenger();
-
-            if (critical && !LHMiracleRoadTool.isMagicDamageTypes(event.getSource()) && !AbnormalTool.isAbnormalDamageTypes(event.getSource())){
-                if (weapon.is(ItemsRegistry.HAMMER_IRON.get()) || weapon.is(ItemsRegistry.HAMMER_NETHERITE.get()) || weapon.is(ItemsRegistry.HAMMER_ANCIENT.get())) {
-                    criticalHitDamage += 0.5;
-                }
-                float damage = (float) (event.getAmount() * (criticalHitDamage / 1.5f));
-                event.setAmount(damage);
-            }else if (LHMiracleRoadTool.percentageProbability(criticalHitRate) && !AbnormalTool.isAbnormalDamageTypes(event.getSource())) {
-                float damage = (float) (event.getAmount() * criticalHitDamage);
-                event.setAmount(damage);
-                if (player instanceof ServerPlayer serverPlayer) {
-                    ParticleTool.spawnCriticalHit(serverPlayer, target, event.getSource());
-                    serverPlayer.serverLevel().playSound(null, target.getX(), target.getY(), target.getZ(),
-                            SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.5F, 1.0F);
-                }
-            }
+            double attributes = attributeMultiplier(player, source);
+            double curios = curioMultiplier(player, target, source);
+            double critical = criticalMultiplier(player, target, source);
+            event.setAmount((float) (current * attributes * curios * critical));
 
             if (event.getSource().is(SpellDamageTypes.FLAME_MAGIC) && !(event.getSource() instanceof BlackFlameDamageSource)) {
                 AbnormalTool.attackAbnormalBurnBuildup(target, player,event.getAmount());
@@ -263,9 +252,9 @@ public class PlayerForgeEvent {
                         player.getCapability(PlayerOccupationAttributeProvider.PLAYER_OCCUPATION_ATTRIBUTE_PROVIDER).resolve();
                 if (optional.isPresent()) {
                     PlayerOccupationAttribute playerOccupationAttribute = optional.get();
-                    //获取基础灵魂伤害的 50倍灵魂数量
+                    //获取基础灵魂伤害的 20倍灵魂数量
                     long pSoulStart = playerOccupationAttribute.getOccupationExperience();
-                    playerOccupationAttribute.addOccupationExperience((long) (event.getAmount() * 50));
+                    playerOccupationAttribute.addOccupationExperience((long) (event.getAmount() * 20));
                     SyncTool.synchronizationSoul(playerOccupationAttribute.getOccupationExperience(), (ServerPlayer) player, pSoulStart);
 
                 }

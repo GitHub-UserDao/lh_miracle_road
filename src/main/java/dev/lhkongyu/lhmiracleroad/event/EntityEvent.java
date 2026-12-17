@@ -178,7 +178,8 @@ public class EntityEvent {
                 DustInfusion.Coating dust = DustInfusion.getAttackCoating(source, event.getSource().getDirectEntity());
                 AttributeGem.getAttributeDamage(source, target, dust, event.getAmount());
                 AbnormalTool.attackAbnormalBuildup(target, source, dust);
-                AttributeGem.attackParticleSpecialEffects(source, target, dust);
+                AttributeGem.attackParticleSpecialEffects(source, target, dust,
+                        ProjectileTrailEvents.visualGem(event.getSource().getDirectEntity()));
             }
 
             if (event.getSource().is(SpellDamageTypes.FLAME_MAGIC)
@@ -188,20 +189,29 @@ public class EntityEvent {
         }
 
         target.getCapability(AbnormalProvider.CAPABILITY).ifPresent(cap -> {
+            DamageSource damageSource = event.getSource();
+            AbnormalData burn = cap.get(AbnormalType.BURN);
+            if (burn.active && target.level().getGameTime() < burn.activeUntilTick
+                    && !damageSource.is(SpellDamageTypes.ABNORMAL_BURN)
+                    && (damageSource.is(SpellDamageTypes.FLAME_MAGIC) || damageSource.is(DamageTypeTags.IS_FIRE)
+                    || IronsSpellbooksCompat.isFireDamage(damageSource))) {
+                event.setAmount(event.getAmount() * 1.20F);
+            }
+
             AbnormalData frost = cap.get(AbnormalType.FROST);
             if (frost.active) {
+                event.setAmount(event.getAmount() * 1.15F);
                 if (event.getSource().is(SpellDamageTypes.FLAME_MAGIC) ||
                         event.getSource().is(DamageTypes.IN_FIRE) ||
                         event.getSource().is(DamageTypes.ON_FIRE) ||
                         IronsSpellbooksCompat.isFireDamage(event.getSource())){
 
-                    event.setAmount(event.getAmount() * 1.5f);
                     frost.active = false;
                     frost.buildup = 0;
                     frost.lastAttackTime = 0;
                     frost.lastAttacker = null;
                     SyncTool.abnormalSync(target);
-                }else event.setAmount(event.getAmount() * 1.1f);
+                }
             }
         });
     }

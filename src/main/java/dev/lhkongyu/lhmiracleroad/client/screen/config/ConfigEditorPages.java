@@ -337,7 +337,8 @@ final class ConfigEditorPages {
             case "attack" -> local("攻击伤害", "Attack damage");
             case "attack_speed" -> local("攻击速度", "Attack speed");
             case "ranged_attack" -> local("远程伤害倍率加成", "Ranged damage bonus");
-            case "magic_damage" -> local("魔法伤害倍率加成", "Magic damage bonus");
+            case "magic_damage" -> local("铁魔法 · 法术强度倍率加成", "Iron's Spells · Spell power multiplier bonus");
+            case "ars_spell_damage" -> local("新生魔艺 · 法术伤害加值", "Ars Nouveau · Flat spell damage");
             case "mining_speed" -> local("挖掘速度倍率加成", "Mining speed bonus");
             case "armor_toughness" -> local("盔甲韧性", "Armor toughness");
             case "item" -> local("物品", "Item");
