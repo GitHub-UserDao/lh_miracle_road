@@ -50,7 +50,7 @@ final class HammerSlamTerrain {
             int z = current.pos.getZ();
             if (!visited.add(ChunkPos.asLong(x, z))) continue;
             if (step.delay > 0) {
-                // Apply 1.5x speed after routing so only the final arrival is rounded to a tick.
+                // 路径确定后再将速度提高至 1.5 倍，只对最终到达时间按游戏刻取整。
                 int arrivalTick = (step.delay * 2 + 1) / 3;
                 tiles.add(new Tile(current.pos, current.state, (float) (current.surfaceY - current.pos.getY()),
                         arrivalTick, HammerSlamPattern.randomPeakLift(random), HammerSlamPattern.rollSoulFire(profile, random)));
@@ -63,7 +63,7 @@ final class HammerSlamTerrain {
                     if (cell == null || visited.contains(column)) continue;
                     Surface next = findSurface(level, current, cell.x(), cell.z());
                     if (next == null) continue;
-                    // A diagonal needs at least one grounded route around the corner.
+                    // 斜向传播时，拐角两侧至少有一条路径需要地面支撑。
                     if (dx != 0 && dz != 0 && !canTurn(level, current, next, x + dx, z)
                             && !canTurn(level, current, next, x, z + dz)) continue;
                     frontier.add(new Step(next, Math.max(cell.delay(), step.delay + 1)));
@@ -99,7 +99,7 @@ final class HammerSlamTerrain {
             if (!(height > 0 && height <= 1) || y + height < minY || y + height > maxY) continue;
 
             var feet = new Vec3(x + 0.5, y + height, z + 0.5);
-            // Covers don't affect routing or the lifted model, but their top is still the contact surface.
+            // 覆盖物不影响传播路径或抬升模型，但接触位置仍取其顶面。
             BlockPos above = pos.above();
             BlockState cover = level.getBlockState(above);
             double surfaceY = isGroundCover(cover) ? above.getY() + cover.getShape(level, above).max(Direction.Axis.Y) : feet.y;
@@ -119,7 +119,7 @@ final class HammerSlamTerrain {
     }
 
     private static boolean canCross(BlockGetter level, Vec3 from, Vec3 to) {
-        // Lift the segment above the higher lip, but don't move it through a ceiling to get there.
+        // 将这一段抬到较高的边缘上方，抬升过程不能穿过天花板。
         double y = Math.max(from.y, to.y) + 0.2;
         var start = new Vec3(from.x, y, from.z);
         var end = new Vec3(to.x, y, to.z);

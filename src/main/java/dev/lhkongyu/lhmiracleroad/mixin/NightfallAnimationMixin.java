@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 public abstract class NightfallAnimationMixin {
     @Shadow @Final public ResourceLocation texture;
 
-    // Only the first draw uses the base texture. Leave the emissive pass alone.
+    // 只有首次绘制使用基础贴图，跳过后续的自发光绘制。
     @ModifyVariable(method = "renderAnimationItem", argsOnly = true, at = @At(value = "INVOKE", ordinal = 0,
             target = NightfallOutlines.DRAW_MESH, shift = At.Shift.AFTER), ordinal = 0, require = 0)
     private MultiBufferSource lh_miracle_road$outline(MultiBufferSource buffers) {

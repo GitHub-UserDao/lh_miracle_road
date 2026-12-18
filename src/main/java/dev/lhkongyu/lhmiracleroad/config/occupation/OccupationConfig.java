@@ -61,7 +61,7 @@ public class OccupationConfig {
         }
     }
 
-    // Older files stored milestones alongside per-level rewards. Keep explicit empty lists empty.
+    // 旧版将阶段奖励与每级奖励混合存储，迁移时保留明确设置的空列表。
     public static void normalizeRewards(JsonObject job) {
         JsonArray levels = new JsonArray();
         JsonArray milestones = new JsonArray();
@@ -89,7 +89,7 @@ public class OccupationConfig {
     }
 
     public static JsonArray defaultRewards(String id, String key) {
-        // Old custom occupations without a reward list inherit a copy of the outcast template.
+        // 未配置奖励列表的旧版自定义职业继承一份 outcast 职业模板。
         String file = "Occupation/outcast.json";
         if (id.matches("[a-zA-Z0-9_-][a-zA-Z0-9_.-]*") && !"outcast".equals(id)) {
             String candidate = "Occupation/" + id + ".json";
@@ -246,7 +246,7 @@ public class OccupationConfig {
         Map<Path, JsonElement> updates = new LinkedHashMap<>();
         Set<String> foundIds = new HashSet<>();
 
-        // Inspect all files before writing, including legacy arrays that mix default and custom occupations.
+        // 写入前检查所有文件，包括混合存放默认职业和自定义职业的旧版数组。
         for (Path file : findJsonFiles(directory)) {
             JsonElement original;
             try {

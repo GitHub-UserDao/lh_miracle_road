@@ -37,7 +37,7 @@ public class ItemOutlineRenderType extends RenderType {
     static final RenderType POWDER_MASK = createPowderMask("lh_powder_mask", InventoryMenu.BLOCK_ATLAS);
     static final RenderType TRIDENT_POWDER_MASK = createPowderMask("lh_trident_powder_mask", TridentModel.TEXTURE);
 
-    // Skinned items use individual textures rather than the inventory atlas.
+    // 蒙皮物品使用独立贴图，不从物品栏图集中取样。
     record MeshLayers(RenderType mask, RenderType outline) {}
     static final java.util.function.Function<ResourceLocation, MeshLayers> MESH_LAYERS = Util.memoize(texture ->
             new MeshLayers(createPowderMask("lh_mesh_mask", texture), createLayer("lh_mesh_outline", texture, false)));

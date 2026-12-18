@@ -411,7 +411,7 @@ public class LHMiracleRoadTool {
     }
 
     public static boolean hurtPreservingCooldown(LivingEntity target, DamageSource source, float damage) {
-        // BYPASSES_COOLDOWN bypasses the check but still overwrites the timer and comparison damage.
+        // BYPASSES_COOLDOWN 会跳过冷却检查，但仍会更新计时器和用于比较的伤害值。
         LivingEntityHurtAccessor cooldown = (LivingEntityHurtAccessor) target;
         int previousTime = target.invulnerableTime;
         float previousDamage = cooldown.lh_miracle_road$getLastHurt();

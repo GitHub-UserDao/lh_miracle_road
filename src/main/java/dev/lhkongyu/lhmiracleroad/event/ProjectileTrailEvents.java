@@ -26,7 +26,7 @@ public final class ProjectileTrailEvents {
 
     public static void attachGem(Entity entity, ItemStack weapon) {
         if (!(entity instanceof Projectile projectile) || entity.level().isClientSide) return;
-        // The last shot can break the weapon before spawning the projectile; its tag is still valid.
+        // 最后一发可能在投射物生成前耗尽武器耐久，此时仍可读取原武器的标签。
         long gameTime = entity.level().getGameTime();
         DustInfusion.snapshotProjectile(projectile, DustInfusion.getActive(weapon, gameTime));
         String gem = GemTool.getVisualInfusion(weapon, gameTime);

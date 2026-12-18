@@ -12,6 +12,7 @@ import dev.lhkongyu.lhmiracleroad.capability.PlayerCurioProvider;
 import dev.lhkongyu.lhmiracleroad.compat.IronsSpellbooksCompat;
 import dev.lhkongyu.lhmiracleroad.config.LHMiracleRoadConfig;
 import dev.lhkongyu.lhmiracleroad.data.loot.LootEquipmentUpgrades;
+import dev.lhkongyu.lhmiracleroad.data.loot.MobWeaponBinding;
 import dev.lhkongyu.lhmiracleroad.entity.player.PlayerSoulEntity;
 import dev.lhkongyu.lhmiracleroad.generator.SpellDamageTypes;
 import dev.lhkongyu.lhmiracleroad.items.curio.bracelet.AbyssbindBracelet;
@@ -39,6 +40,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -59,7 +61,14 @@ public class EntityEvent {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onMobJoin(EntityJoinLevelEvent event) {
-        if (event.getLevel().isClientSide || !(event.getEntity() instanceof Mob mob)) return;
+        if (event.getLevel().isClientSide) return;
+        if (event.getEntity() instanceof ItemEntity drop) {
+            MobWeaponBinding.release(drop.getItem());
+            return;
+        }
+        if (!(event.getEntity() instanceof Mob mob)) return;
+        MobWeaponBinding.restoreHand(mob, mob.getMainHandItem());
+        MobWeaponBinding.restoreHand(mob, mob.getOffhandItem());
         // 包括空手出生的生物，避免以后跨维度时把捡来的武器当作出生装备。
         CompoundTag data = mob.getPersistentData();
         if (data.getBoolean(SPAWN_WEAPONS_HANDLED)) return;
@@ -74,9 +83,21 @@ public class EntityEvent {
         ItemStack weapon = mob.getItemBySlot(slot);
         if (weapon.isEmpty() || !LHMiracleRoadTool.itemIsWeaponsAll(weapon)) return;
         ItemStack result = LootEquipmentUpgrades.rollSpawnWeapon(weapon, mob.getRandom());
-        if (result != weapon) mob.setItemSlot(slot, result);
-        // 原版捡起新装备时调用 setGuaranteedDrop，自动覆盖该槽位的出生掉率。
-        mob.setDropChance(slot, 0.0F);
+        var config = LHMiracleRoadConfig.COMMON;
+        if (config.ENABLE_MOB_WEAPON_POWDER.get()
+                && mob.getRandom().nextDouble() < config.MOB_WEAPON_POWDER_CHANCE.get()) {
+            result = DustInfusion.coatSpawnWeapon(result, mob.getRandom(), mob.level().getGameTime());
+        }
+        if (result != weapon) {
+            MobWeaponBinding.bind(mob, result);
+            mob.setItemSlot(slot, result);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void cleanSpawnWeaponDrops(LivingDropsEvent event) {
+        if (event.getEntity().level().isClientSide) return;
+        for (ItemEntity drop : event.getDrops()) MobWeaponBinding.release(drop.getItem());
     }
 
 

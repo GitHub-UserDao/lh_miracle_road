@@ -21,7 +21,7 @@ public class RotatingSoulParticle extends SoulParticle {
     }
 
     static int alignLifetime(int lifetime) {
-        // The particle is visible from age zero through lifetime, inclusive.
+        // 粒子从第 0 刻到寿命结束当刻均可见。
         int firstEndAge = (LAST_FRAME + 1) * TICKS_PER_FRAME - 1;
         int loopTicks = LOOP_FRAMES * TICKS_PER_FRAME;
         int extraTicks = Math.max(0, lifetime - firstEndAge);

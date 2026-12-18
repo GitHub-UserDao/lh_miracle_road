@@ -5,15 +5,15 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 public interface WeaponSkillItem {
-    // Keep the original key ID so existing remaps in options.txt still apply.
+    // 保留原按键 ID，继续使用 options.txt 中已有的自定义键位。
     String KEY_ID = "key.lhmiracleroad.hammer_slam";
 
-    /** Checks weapon-specific conditions on both the client and the server. */
+    /** 客户端和服务端都要检查该武器的技能释放条件。 */
     default boolean canUseSkill(Player player, ItemStack stack) {
         return true;
     }
 
-    /** Runs the skill on the server after the main-hand item has been validated. */
+    /** 服务端验证主手物品后执行技能。 */
     void useSkill(ServerPlayer player, ItemStack stack);
 
     static boolean canActivate(Player player) {

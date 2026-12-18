@@ -147,7 +147,7 @@ public final class AbnormalBarRenderer implements IGuiOverlay {
         if (minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity living
                 && canShow(player, living)) return living;
 
-        // Vanilla's attack pick is too short for ranged combat. This extra pick never goes past a block.
+        // 原版攻击选取距离太短，远程战斗需要额外检测目标，射线仍会被方块阻挡。
         Entity camera = minecraft.getCameraEntity();
         if (camera == null) return null;
         Vec3 start = camera.getEyePosition();
@@ -228,7 +228,7 @@ public final class AbnormalBarRenderer implements IGuiOverlay {
         else if (showThreshold && progress >= 0.85F) graphics.fill(left, y + 2, right, y + 3, 0xC8FFDEA0);
     }
 
-    // Frame and fill live on separate rows of the atlas. Clip both to the same shard.
+    // 外框和填充位于图集的不同行，需要按同一块碎片的范围裁剪。
     static void drawSlice(GuiGraphics graphics, int x, int y, AbnormalType type, int left, int top,
                           int right, int bottom, int fill) {
         graphics.blit(TEXTURE, x + left, y + top, (float) left, top, right - left, bottom - top, TEXTURE_WIDTH, TEXTURE_HEIGHT);

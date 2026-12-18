@@ -276,7 +276,7 @@ public class AttributeGem {
                 break;
                 case NameTool.LIGHTNING:
                     ParticleTool.spawnServerParticles(source.level(),
-                            (SimpleParticleType)ParticleRegistry.LIGHTNING.get(),
+                            ParticleRegistry.RANDOM_LIGHTNING_ARC.get(),
                             true,
                             position.x, position.y, position.z,
                             particleCount,

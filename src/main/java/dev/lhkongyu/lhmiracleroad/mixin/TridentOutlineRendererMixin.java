@@ -1,6 +1,7 @@
 package dev.lhkongyu.lhmiracleroad.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.lhkongyu.lhmiracleroad.client.render.WeaponCoatingRenderer;
 import dev.lhkongyu.lhmiracleroad.client.shaders.LHInternalShaders;
 import dev.lhkongyu.lhmiracleroad.client.shaders.OutlineShaderPack;
 import dev.lhkongyu.lhmiracleroad.renderType.ItemOutlineColor;
@@ -29,8 +30,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class TridentOutlineRendererMixin {
     @Shadow private TridentModel tridentModel;
 
-    // The shield requests the first foil buffer. Here the trident pose is already set,
-    // but its normal vertex buffer has not yet been acquired.
+    // 盾牌先请求第一个附魔光效缓冲区。到这里时三叉戟的姿势已经确定，
+    // 但还没有获取普通模型的顶点缓冲区。
     @Inject(method = "renderByItem", at = @At(value = "INVOKE", ordinal = 1,
             target = "Lnet/minecraft/client/renderer/entity/ItemRenderer;getFoilBufferDirect(Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/client/renderer/RenderType;ZZ)Lcom/mojang/blaze3d/vertex/VertexConsumer;"),
             require = 0)
@@ -46,9 +47,15 @@ public abstract class TridentOutlineRendererMixin {
         if (DeferredItemOutlines.shouldDefer(pack, context == ItemDisplayContext.GUI)) {
             DeferredItemOutlines.enqueue(poses, context.firstPerson(), pack, (pose, output) ->
                     lh_miracle_road$drawTridentLayers(pose, output, overlay, colors, powder));
-            return;
+        } else {
+            lh_miracle_road$drawTridentLayers(poses, buffers, overlay, colors, powder);
         }
-        lh_miracle_road$drawTridentLayers(poses, buffers, overlay, colors, powder);
+        if (WeaponCoatingRenderer.held(context)) {
+            boolean left = context == ItemDisplayContext.FIRST_PERSON_LEFT_HAND
+                    || context == ItemDisplayContext.THIRD_PERSON_LEFT_HAND;
+            WeaponCoatingRenderer.render(stack, level, left, light, buffers, vertices ->
+                    tridentModel.renderToBuffer(poses, vertices, light, overlay, 1, 1, 1, 1));
+        }
     }
 
     @Unique
@@ -60,7 +67,7 @@ public abstract class TridentOutlineRendererMixin {
         if (!PowderOutline.prepareOutline(modelToView, buffers, true, colors[0], powder,
                 vertices -> tridentModel.renderToBuffer(poses, vertices, LightTexture.FULL_BRIGHT, overlay, 1, 1, 1, 1))) return;
         lh_miracle_road$renderGemOutline(poses, buffers, overlay, colors, viewToModel);
-        if (DeferredItemOutlines.drawing()) return; // The silhouette pass already applied the tint.
+        if (DeferredItemOutlines.drawing()) return; // 轮廓绘制阶段已完成着色。
         var tint = ItemOutlineVertexConsumer.forModel(buffers.getBuffer(ItemOutlineRenderType.getTridentTint()),
                 colors[0], viewToModel, 0.0F, 0.0F);
         tridentModel.renderToBuffer(poses, tint, LightTexture.FULL_BRIGHT, overlay, 1, 1, 1, 1);

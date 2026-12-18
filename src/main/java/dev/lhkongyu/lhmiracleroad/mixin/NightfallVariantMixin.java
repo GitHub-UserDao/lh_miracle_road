@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
         "com.hm.efn.client.renderer.RenderMortalBlade"
 }, remap = false)
 public abstract class NightfallVariantMixin {
-    // These renderers select the base texture locally depending on the current animation.
+    // 这些渲染器会根据当前动画在方法内部选择基础贴图。
     @ModifyVariable(method = "renderItemInHand", at = @At(value = "INVOKE", ordinal = 0,
             target = NightfallOutlines.DRAW_MESH, shift = At.Shift.AFTER), ordinal = 0, require = 0)
     private ResourceLocation lh_miracle_road$held(ResourceLocation texture, ItemStack stack, @Coerce Object patch,

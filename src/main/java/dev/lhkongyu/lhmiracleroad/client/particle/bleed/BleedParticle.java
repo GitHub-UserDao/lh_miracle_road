@@ -2,6 +2,7 @@ package dev.lhkongyu.lhmiracleroad.client.particle.bleed;
 
 import dev.lhkongyu.lhmiracleroad.client.particle.AbstractSheetParticle;
 import dev.lhkongyu.lhmiracleroad.registry.ParticleRegistry;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -10,6 +11,16 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 
 public class BleedParticle extends AbstractSheetParticle {
     private final SpriteSet sprites;
+    private boolean weaponDrop;
+
+    public void asWeaponDrop(float radius) {
+        weaponDrop = true;
+        quadSize = radius;
+        setSize(0.025F, 0.025F);
+        gravity = 0.5F;
+        lifetime = 200;
+        setSprite(sprites.get(1, 3));
+    }
 
     public BleedParticle(ClientLevel level, double xCoord, double yCoord, double zCoord, SpriteSet spriteSet, double xd, double yd, double zd) {
 
@@ -38,6 +49,16 @@ public class BleedParticle extends AbstractSheetParticle {
     @Override
     public void tick() {
         super.tick();
+        if (weaponDrop) {
+            setSprite(sprites.get(1, 3));
+            if (onGround && isAlive()) {
+                var mark = Minecraft.getInstance().particleEngine.createParticle(
+                        (SimpleParticleType) ParticleRegistry.BLEED_GROUND.get(), x, y, z, 0, 0, 0);
+                if (mark instanceof BleedGroundParticle blood) blood.asWeaponMark();
+                remove();
+            }
+            return;
+        }
         this.setSpriteFromAge(this.sprites);
         if (this.onGround) {
             this.level.addParticle( (SimpleParticleType) ParticleRegistry.BLEED_GROUND.get(),

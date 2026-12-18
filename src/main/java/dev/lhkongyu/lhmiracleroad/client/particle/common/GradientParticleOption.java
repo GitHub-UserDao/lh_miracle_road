@@ -57,7 +57,7 @@ public record GradientParticleOption(ParticleType<GradientParticleOption> type, 
             float green = buffer.readFloat();
             float blue = buffer.readFloat();
             float size = buffer.readFloat();
-            // The options are at the end of the vanilla particle packet.
+            // 粒子参数位于原版粒子数据包的末尾。
             int endColor = buffer.isReadable() ? buffer.readInt() : SOLID_COLOR;
             return new GradientParticleOption(type, red, green, blue, size, endColor);
         }

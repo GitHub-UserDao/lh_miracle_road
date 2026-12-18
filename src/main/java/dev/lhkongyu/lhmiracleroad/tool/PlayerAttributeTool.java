@@ -101,25 +101,27 @@ public class PlayerAttributeTool {
         return null;
     }
 
+    public static Attribute pointsRewardAttribute(PointsReward reward) {
+        String attributeId = reward.getAttribute_id();
+        if (attributeId == null || attributeId.isBlank()) return null;
+        String namespace = reward.getMod_id();
+        if (namespace == null || namespace.isBlank()) namespace = "minecraft";
+        ResourceLocation id = ResourceLocation.tryParse(attributeId.contains(":") ? attributeId : namespace + ":" + attributeId);
+        if (id == null) return null;
+        Attribute attribute = ForgeRegistries.ATTRIBUTES.getValue(id);
+        if (attribute == null && id.getNamespace().equals("minecraft") && !id.getPath().contains(".")) {
+            attribute = ForgeRegistries.ATTRIBUTES.getValue(new ResourceLocation("minecraft", "generic." + id.getPath()));
+        }
+        return attribute;
+    }
+
     private static void applyConfiguredRewards(ServerPlayer player, PlayerOccupationAttribute attributes,
                                                OccupationAttribute type, int level, boolean recoverHealth) {
         int effectiveLevel = level + attributes.getCurioAttributeLevelValue(type.getType_id());
         for (PointsReward reward : type.getPointsRewards()) {
-            String attributeId = reward.getAttribute_id();
-            if (attributeId == null || attributeId.isBlank()) continue;
-
             AttributeModifier.Operation operation = LHMiracleRoadTool.stringConversionOperation(reward.getOperation());
             if (operation == null) continue;
-
-            String namespace = reward.getMod_id();
-            if (namespace == null || namespace.isBlank()) namespace = "minecraft";
-            ResourceLocation id = ResourceLocation.tryParse(attributeId.contains(":") ? attributeId : namespace + ":" + attributeId);
-            if (id == null) continue;
-
-            Attribute attribute = ForgeRegistries.ATTRIBUTES.getValue(id);
-            if (attribute == null && id.getNamespace().equals("minecraft") && !id.getPath().contains(".")) {
-                attribute = ForgeRegistries.ATTRIBUTES.getValue(new ResourceLocation("minecraft", "generic." + id.getPath()));
-            }
+            Attribute attribute = pointsRewardAttribute(reward);
             if (attribute == null) continue;
             AttributeInstance instance = player.getAttribute(attribute);
             if (instance == null) continue;
@@ -235,7 +237,7 @@ public class PlayerAttributeTool {
         int level = attributes.getOccupationLevel();
         if ((long) level + count > attributes.getMaxLevel()) return null;
 
-        // Price every level before spending anything so a +10 request cannot partially succeed.
+        // 先计算每一级的消耗，再统一扣除，避免一次升十级时只完成部分升级。
         int points = attributes.getPoints();
         long souls = attributes.getOccupationExperience();
         for (int i = 0; i < count; i++) {

@@ -74,7 +74,7 @@ public record PlayerAttributeValuesSnapshot(List<AttributeValue> values) {
         }
         if (flatBonus != 0.0) return actualValue;
 
-        // Track the bonus above the neutral multiplier of 1 without subtracting it at the end.
+        // 直接累计相对于基础倍率 1 的额外加成，避免最后再减去 1。
         double bonus = 0.0;
         for (AttributeModifier modifier : instance.getModifiers(AttributeModifier.Operation.MULTIPLY_BASE)) {
             bonus += modifier.getAmount();

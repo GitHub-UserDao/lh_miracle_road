@@ -312,7 +312,7 @@ public abstract class OccupationTextureScreen extends Screen {
     }
 
     private void renderPlayer(GuiGraphics graphics, int mouseX, int mouseY, Player model) {
-        // Keep the preview's existing anchor and scale its position independently of the model.
+        // 保留预览锚点，位置缩放与模型缩放分别计算。
         int playerX = screenX(basePixels(PLAYER_X));
         int playerY = screenY(basePixels(PLAYER_Y));
         graphics.pose().pushPose();

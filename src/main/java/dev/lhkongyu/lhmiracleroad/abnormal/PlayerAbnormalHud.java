@@ -47,7 +47,7 @@ public final class PlayerAbnormalHud implements IGuiOverlay {
             reservePlayerRow(pos.x() - (icons.size() - 1) * STEP, pos.x() + (main >= 0 ? WIDTH : ICON_FRAME_SIZE), pos.y());
             drawRow(gui, graphics, cap, main, pos, now);
         }
-        // A bleed notice outlives both its icon and its bar.
+        // 出血图标和进度条消失后，触发提示仍会短暂保留。
         drawNotice(graphics, mc.font, cap, now, width, height);
     }
 
@@ -60,7 +60,7 @@ public final class PlayerAbnormalHud implements IGuiOverlay {
             if (!data.iconActive && data.buildupFraction() > 0) return i;
             if (data.triggeredWithin(now, TRIGGER_FLASH_MILLIS + SHATTER_MILLIS)) return i;
         }
-        // After the bar breaks, ongoing effects keep only their countdown icons.
+        // 进度条破碎后，持续中的异常只保留倒计时图标。
         return -1;
     }
 
@@ -105,7 +105,7 @@ public final class PlayerAbnormalHud implements IGuiOverlay {
 
     private static void drawMainMeter(GuiGraphics graphics, AbnormalType type, AbnormalData data, long now) {
         int y = (ICON_FRAME_SIZE - FRAME_HEIGHT) / 2;
-        // A new hit can start the next bleed while the previous icon is still breaking.
+        // 上一次出血图标尚未碎完时，下一次出血就可能开始累积。
         if (!data.iconActive && data.buildupFraction() > 0) {
             drawMeter(graphics, BAR_OFFSET_X, y, type, data.buildupFraction(), false, true);
             return;
@@ -120,7 +120,7 @@ public final class PlayerAbnormalHud implements IGuiOverlay {
         float t = (elapsed - TRIGGER_FLASH_MILLIS) / (float) SHATTER_MILLIS;
         var pose = graphics.pose();
         graphics.setColor(1, 1, 1, 1 - t * t);
-        // Uneven cracks, a short outward impulse and a common downward acceleration.
+        // 碎片沿不规则裂纹向外弹开，随后以相同的加速度下落。
         for (int col = 0; col < 9; col++) {
             int left = col * TEXTURE_WIDTH / 9;
             int right = (col + 1) * TEXTURE_WIDTH / 9;
@@ -149,7 +149,7 @@ public final class PlayerAbnormalHud implements IGuiOverlay {
         float alpha = Math.min(1, Math.min(age / 90F, (NOTICE_MILLIS - age) / 400F));
         if (alpha < 0.02F) return;
 
-        // A single attack can trigger several types. Keep their names on one line.
+        // 一次攻击可能触发多种异常，将名称排列在同一行。
         var text = Component.empty();
         for (AbnormalType type : TYPES) {
             if (cap.get(type).lastTriggerMillis < latest - 75) continue;

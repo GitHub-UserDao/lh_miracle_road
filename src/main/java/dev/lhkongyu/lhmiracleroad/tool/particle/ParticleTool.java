@@ -2,7 +2,7 @@ package dev.lhkongyu.lhmiracleroad.tool.particle;
 
 import dev.lhkongyu.lhmiracleroad.client.particle.common.GradientParticleOption;
 import dev.lhkongyu.lhmiracleroad.client.particle.soul.SoulParticleOption;
-import dev.lhkongyu.lhmiracleroad.registry.GemVisualRegistry;
+import dev.lhkongyu.lhmiracleroad.tool.GemVisualTool;
 import dev.lhkongyu.lhmiracleroad.registry.ParticleRegistry;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.server.level.ServerLevel;
@@ -50,7 +50,7 @@ public class ParticleTool {
         Vec3 anchor = new Vec3(center.x, hitY, center.z);
         Vec3 position = inFrontOfTarget(bounds, anchor, player.getEyePosition());
 
-        int magicColor = GemVisualRegistry.getMagicDamageColor(source);
+        int magicColor = GemVisualTool.getMagicDamageColor(source);
         int startColor = magicColor == 0 ? 0xFFD656 : magicColor;
         int red = FastColor.ARGB32.red(startColor);
         int green = FastColor.ARGB32.green(startColor);

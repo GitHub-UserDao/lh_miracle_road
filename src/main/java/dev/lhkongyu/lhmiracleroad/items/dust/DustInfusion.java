@@ -9,6 +9,7 @@ import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
 import dev.lhkongyu.lhmiracleroad.tool.NameTool;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
@@ -32,7 +33,7 @@ public final class DustInfusion {
     private static final UUID RANGED_BONUS_ID = UUID.fromString("6d3e30fa-2376-4bfc-a0ab-d0ad89e746fb");
     private static final UUID ATTACK_BONUS_ID = UUID.fromString("0665fb59-0794-42ed-842b-9a06416f5ed9");
     public static final double DEFAULT_MATCHING_GEM_BONUS_MULTIPLIER = 0.5;
-    private static final String TAG = "lh_dust";
+    public static final String TAG = "lh_dust";
     private static final String PROJECTILE_TAG = "lhmiracleroad:projectile_dust";
     private static final UUID MODIFIER_ID = UUID.fromString("6b004e6c-3a03-4c0e-b3db-93a7dd247d54");
 
@@ -84,6 +85,15 @@ public final class DustInfusion {
     public record Coating(Type type, long endTick, int durationTicks,
                           double matchingGemBonusMultiplier, boolean matchingGem,
                           double baseAmount, double baseAttack, double baseRanged) {
+        // 武器 NBT 和投射物快照使用相同的粉末到期时间。
+        public boolean permanent() {
+            return endTick == Long.MAX_VALUE;
+        }
+
+        private boolean activeAt(long gameTime) {
+            return permanent() || gameTime < endTick;
+        }
+
         private double scaled(double value) {
             return matchingGem ? value * matchingGemBonusMultiplier : value;
         }
@@ -93,6 +103,7 @@ public final class DustInfusion {
         }
 
         public float remainingFraction(long gameTime, float partialTick) {
+            if (permanent()) return 1.0F;
             double remaining = (double) endTick - gameTime - partialTick;
             return (float) Math.max(0.0, Math.min(1.0, remaining / durationTicks));
         }
@@ -117,14 +128,15 @@ public final class DustInfusion {
             Type type = Type.byGem(tag.getString("type"));
             if (type == null) return null;
             int durationTicks = tag.getInt("duration_ticks");
-            if (durationTicks <= 0) durationTicks = DEFAULT_DURATION_SECONDS * 20;
+            long endTick = tag.getLong("end_tick");
+            if (durationTicks <= 0 && endTick != Long.MAX_VALUE) durationTicks = DEFAULT_DURATION_SECONDS * 20;
             double matchingGemBonusMultiplier = tag.contains("matching_gem_bonus_multiplier", Tag.TAG_DOUBLE)
                     ? tag.getDouble("matching_gem_bonus_multiplier") : DEFAULT_MATCHING_GEM_BONUS_MULTIPLIER;
             double amount = tag.contains("base_amount", Tag.TAG_DOUBLE) ? tag.getDouble("base_amount")
                     : (type.buildup ? DEFAULT_STATUS_BUILDUP : DEFAULT_MAGIC_DAMAGE);
             double attack = tag.contains("base_attack", Tag.TAG_DOUBLE) ? tag.getDouble("base_attack")
                     : (type.buildup ? DEFAULT_ATTACK_BONUS : 0.0);
-            return new Coating(type, tag.getLong("end_tick"), durationTicks, matchingGemBonusMultiplier,
+            return new Coating(type, endTick, durationTicks, matchingGemBonusMultiplier,
                     tag.getBoolean("reduced"), amount, attack, tag.getDouble("base_ranged"));
         }
     }
@@ -138,17 +150,31 @@ public final class DustInfusion {
         return current == null || current.type() != type;
     }
 
+    public static ItemStack coatSpawnWeapon(ItemStack weapon, RandomSource random, long gameTime) {
+        if (getActive(weapon, gameTime) != null) return weapon;
+        String gem = GemTool.getInfusion(weapon);
+        Type type = gem.isEmpty() ? net.minecraft.Util.getRandom(Type.values(), random) : Type.byGem(gem);
+        if (type == null || !canApply(weapon, type, gameTime)) return weapon;
+        ItemStack coated = weapon.copy();
+        writeCoating(coated, type, Long.MAX_VALUE, 0);
+        return coated;
+    }
+
     static void apply(ItemStack weapon, Type type, long gameTime) {
+        int durationTicks = LHMiracleRoadConfig.COMMON.POWDER_DURATION_SECONDS.get() * 20;
+        writeCoating(weapon, type, gameTime + durationTicks, durationTicks);
+    }
+
+    private static void writeCoating(ItemStack weapon, Type type, long endTick, int durationTicks) {
         var config = LHMiracleRoadConfig.COMMON;
-        int durationTicks = config.POWDER_DURATION_SECONDS.get() * 20;
         double matchingGemBonusMultiplier = config.POWDER_MATCHING_GEM_BONUS_MULTIPLIER.get();
-        // Keep the weapon, client tooltip and launched projectiles on the same coating values.
+        // 武器、客户端提示和已发射的投射物使用同一组粉末加成数值。
         double amount = type.buildup ? config.POWDER_STATUS_BUILDUP.get() : config.POWDER_MAGIC_DAMAGE.get();
         double attack = type.buildup && LHMiracleRoadTool.itemIsWeapons(weapon)
                 ? config.POWDER_ATTACK_BONUS.get() : 0.0;
         double ranged = type.buildup && LHMiracleRoadTool.itemIsRangedWeapons(weapon)
                 ? config.POWDER_RANGED_BONUS.get() : 0.0;
-        weapon.addTagElement(TAG, new Coating(type, gameTime + durationTicks, durationTicks,
+        weapon.addTagElement(TAG, new Coating(type, endTick, durationTicks,
                 matchingGemBonusMultiplier, false, amount, attack, ranged).save());
     }
 
@@ -167,7 +193,7 @@ public final class DustInfusion {
         boolean matchingGem = !gem.isEmpty() && !GemTool.hasFixedInfusion(weapon);
         double attack = coating.baseAttack();
         double ranged = coating.baseRanged();
-        // Pre-split coatings granted melee damage to bows as well.
+        // 旧版未区分近战和远程加成，弓也会获得近战攻击力。
         if (coating.type().buildup && !tag.contains("base_ranged")) {
             if (!LHMiracleRoadTool.itemIsWeapons(weapon)) attack = 0;
             if (LHMiracleRoadTool.itemIsRangedWeapons(weapon)) ranged = DEFAULT_RANGED_BONUS;
@@ -176,9 +202,14 @@ public final class DustInfusion {
                 coating.matchingGemBonusMultiplier(), matchingGem, coating.baseAmount(), attack, ranged);
     }
 
+    public static boolean hasPermanentCoating(ItemStack weapon) {
+        CompoundTag tag = weapon.getTagElement(TAG);
+        return tag != null && tag.getLong("end_tick") == Long.MAX_VALUE;
+    }
+
     public static Coating getActive(ItemStack weapon, long gameTime) {
         Coating coating = getWeaponCoating(weapon);
-        return coating != null && coating.endTick() > gameTime ? coating : null;
+        return coating != null && coating.activeAt(gameTime) ? coating : null;
     }
 
     public static void removeExpired(ItemStack weapon, long gameTime) {
@@ -190,7 +221,7 @@ public final class DustInfusion {
     public static void addModifier(ItemAttributeModifierEvent event) {
         Coating coating = getWeaponCoating(event.getItemStack());
         if (coating == null) return;
-        // The equipment update needs the old tagged stack's modifier to remove it on expiration.
+        // 粉末到期时，装备更新逻辑需要从旧物品标签中找到并移除对应的属性修饰符。
         Type type = coating.type();
         if (coating.amount() > 0) {
             event.addModifier(type.attribute.get(), new AttributeModifier(MODIFIER_ID,
@@ -208,7 +239,7 @@ public final class DustInfusion {
         }
     }
 
-    // Replace just the held coating's multiplier with the shooter's launch-time bonus.
+    // 仅将当前手持武器的粉末倍率替换为射手发射时的倍率。
     public static double rangedAdjustment(Player player, Entity directEntity) {
         if (!(directEntity instanceof Projectile shot)
                 || !shot.getPersistentData().contains(PROJECTILE_TAG, Tag.TAG_COMPOUND)) return 0;
@@ -220,7 +251,7 @@ public final class DustInfusion {
     }
 
     public static void snapshotProjectile(Projectile projectile, Coating coating) {
-        // An empty snapshot also distinguishes an uncoated shot from the shooter's current weapon.
+        // 空快照表示发射时没有涂抹粉末，避免误用射手当前武器的效果。
         projectile.getPersistentData().put(PROJECTILE_TAG, coating == null ? new CompoundTag() : coating.save());
     }
 
@@ -229,7 +260,7 @@ public final class DustInfusion {
         if (directEntity instanceof Projectile projectile
                 && projectile.getPersistentData().contains(PROJECTILE_TAG, Tag.TAG_COMPOUND)) {
             Coating launched = Coating.load(projectile.getPersistentData().getCompound(PROJECTILE_TAG));
-            return launched != null && launched.endTick() > gameTime ? launched : null;
+            return launched != null && launched.activeAt(gameTime) ? launched : null;
         }
         return getActive(attacker.getMainHandItem(), gameTime);
     }

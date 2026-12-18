@@ -11,7 +11,7 @@ import net.minecraft.world.phys.Vec3;
 import java.lang.reflect.Field;
 import java.util.List;
 
-/** Uses the same interpolated world positions as Epic Fight's blade ribbon. */
+/** 使用与史诗战斗刀光相同的世界坐标插值结果。 */
 public final class EpicFightDustTrail {
     private static final EpicFightDustTrail NONE = new EpicFightDustTrail(null, null, null, false);
     private static boolean unsupported;
@@ -30,7 +30,7 @@ public final class EpicFightDustTrail {
         this.useStart = useStart;
     }
 
-    // Resolve optional types once per trail. 20.14 split animated and projectile trails.
+    // 每条轨迹只解析一次可选类型。史诗战斗 20.14 将动作轨迹和投射物轨迹拆分为两类。
     public static EpicFightDustTrail bind(Object trail) {
         if (unsupported) return NONE;
         try {
@@ -54,7 +54,7 @@ public final class EpicFightDustTrail {
             Vec3 start = (Vec3) read(info.getClass(), info, "start");
             Vec3 end = (Vec3) read(info.getClass(), info, "end");
             if (start == null || end == null) return NONE;
-            // Some resource packs define the outer edge first.
+            // 部分资源包会先定义刀刃外侧的边缘。
             return new EpicFightDustTrail(entity, hand instanceof InteractionHand h ? h : InteractionHand.MAIN_HAND,
                     read(type, trail, modern ? "trailEdges" : "visibleTrailEdges"),
                     start.lengthSqr() > end.lengthSqr());
@@ -72,7 +72,7 @@ public final class EpicFightDustTrail {
     }
 
     public void emit(List<Vec3> starts, List<Vec3> ends, List<?> destination) {
-        // Epic Fight also samples hidden edges during windup and recovery.
+        // 史诗战斗在起手和收招阶段也会采样隐藏的刀光边缘。
         if (owner == null || destination != visibleEdges || owner.isRemoved()) return;
         var level = Minecraft.getInstance().level;
         if (level == null || level != owner.level()) return;
@@ -94,12 +94,12 @@ public final class EpicFightDustTrail {
             Vec3 point = tips.get(index);
             if (!Double.isFinite(point.lengthSqr()) || point.distanceToSqr(owner.position()) > 256) continue;
             if (last != null && last.distanceToSqr(point) < pattern.spacing() * pattern.spacing()) continue;
-            // Always show the first burst, then leave irregular gaps along the swing.
+            // 首次必定生成粒子，之后沿挥刀轨迹随机留出间隔。
             if (pattern.mode() == GemVisualRegistry.BladeMode.SPARSE && emitted > 0
                     && level.random.nextFloat() >= 0.45F) continue;
             level.addParticle(pattern.particleAt(emitted++), point.x, point.y, point.z, 0, 0.008, 0);
             if (pattern.mode() == GemVisualRegistry.BladeMode.SPRAY && (emitted & 1) == 1) {
-                // Use the blade's side of the wielder even during a full spin.
+                // 即使角色旋转一整圈，血滴也要从刀刃所在的一侧向外泼洒。
                 Vec3 previous = index > 0 ? tips.get(index - 1) : last;
                 Vec3 motion = previous == null ? Vec3.ZERO : point.subtract(previous);
                 Vec3 swing = Double.isFinite(motion.lengthSqr()) ? motion.normalize() : Vec3.ZERO;
@@ -112,7 +112,7 @@ public final class EpicFightDustTrail {
                 level.addParticle(pattern.second().get(), point.x, point.y, point.z, velocity.x, velocity.y, velocity.z);
             }
             if (paired && index < innerEdges.size()) {
-                // Offset along the blade, independent of swing direction and camera angle.
+                // 沿刀身方向偏移，避免受挥刀方向和镜头角度影响。
                 Vec3 towardGrip = innerEdges.get(index).subtract(point);
                 double length = towardGrip.length();
                 Vec3 inner = length > 0.001 && Double.isFinite(length)

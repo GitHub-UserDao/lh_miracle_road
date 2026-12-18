@@ -13,11 +13,11 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 @Pseudo
 @Mixin(targets = "yesman.epicfight.api.client.model.SkinnedMesh", remap = false)
 public abstract class NightfallSkinnedMeshMixin {
-    // Stop at the armature. The last parameter is Epic Fight's version-specific matrix array.
+    // 只捕获到骨架参数，最后一个参数是随史诗战斗版本变化的矩阵数组。
     @ModifyVariable(method = NightfallOutlines.DRAW, at = @At("HEAD"), argsOnly = true, ordinal = 0, require = 0)
     private MultiBufferSource lh_miracle_road$bind(MultiBufferSource source, PoseStack poses, MultiBufferSource buffers,
                                                  RenderType type, int light, float r, float g, float b, float a,
                                                  int overlay, @Coerce Object armature) {
-        return source instanceof NightfallOutlines.Capture capture ? capture.bind(this, poses, armature) : source;
+        return source instanceof NightfallOutlines.Capture capture ? capture.bind(this, poses, armature, light) : source;
     }
 }

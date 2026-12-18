@@ -7,7 +7,6 @@ import dev.lhkongyu.lhmiracleroad.registry.EntityRegistry;
 import dev.lhkongyu.lhmiracleroad.registry.ParticleRegistry;
 import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
 import dev.lhkongyu.lhmiracleroad.tool.particle.ParticleTool;
-import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.Entity;
@@ -59,7 +58,7 @@ public class LightningBoltEntity extends MagicEntityProjectile {
         ParticleTool.nearbyPlayers(this.level, x, y, z).forEach(player -> {
             ((ServerLevel)this.level).sendParticles(player, element, true, x, y, z, 15, 0.2, 1.0F, 0.2, 0.2);
             ((ServerLevel)this.level).sendParticles(player, blast, true, x, y + 0.25F, z, 1,0.0F,0.0F, 0.0F, 0.0F);
-            ((ServerLevel)this.level).sendParticles(player, (SimpleParticleType) ParticleRegistry.LIGHTNING.get(), true, x, y, z, 30, 0.075, 0.125, 0.075, 0.075);
+            ((ServerLevel)this.level).sendParticles(player, ParticleRegistry.RANDOM_LIGHTNING_ARC.get(), true, x, y, z, 30, 0.075, 0.125, 0.075, 0.075);
         });
     }
 

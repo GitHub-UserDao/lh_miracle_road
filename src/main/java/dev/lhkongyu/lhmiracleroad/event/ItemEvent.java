@@ -2,6 +2,7 @@ package dev.lhkongyu.lhmiracleroad.event;
 
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
 import dev.lhkongyu.lhmiracleroad.data.ClientData;
+import dev.lhkongyu.lhmiracleroad.data.loot.MobWeaponBinding;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttributeProvider;
 import dev.lhkongyu.lhmiracleroad.items.dust.DustInfusion;
 import dev.lhkongyu.lhmiracleroad.items.gem.AttributeGem;
@@ -21,6 +22,7 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingEquipmentChangeEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
+import net.minecraftforge.event.entity.player.EntityItemPickupEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -139,6 +141,11 @@ public class ItemEvent {
         }
     }
 
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void cleanPickedUpWeapon(EntityItemPickupEvent event) {
+        if (!event.getEntity().level().isClientSide) MobWeaponBinding.release(event.getItem().getItem());
+    }
+
     @SubscribeEvent
     public static void expireDust(LivingEvent.LivingTickEvent event) {
         LivingEntity entity = event.getEntity();
@@ -146,9 +153,14 @@ public class ItemEvent {
         long gameTime = entity.level().getGameTime();
         if (entity instanceof Player player) {
             for (ItemStack stack : player.getInventory().items) {
+                MobWeaponBinding.release(stack);
                 DustInfusion.removeExpired(stack, gameTime);
             }
+            MobWeaponBinding.release(player.getOffhandItem());
+            MobWeaponBinding.release(player.containerMenu.getCarried());
         } else {
+            MobWeaponBinding.checkHand(entity, entity.getMainHandItem());
+            MobWeaponBinding.checkHand(entity, entity.getOffhandItem());
             DustInfusion.removeExpired(entity.getMainHandItem(), gameTime);
         }
         DustInfusion.removeExpired(entity.getOffhandItem(), gameTime);
@@ -201,7 +213,7 @@ public class ItemEvent {
     @SubscribeEvent
     public static void onLoadTick(TickEvent.PlayerTickEvent event) {
         if (event.phase == TickEvent.Phase.END && event.player instanceof ServerPlayer player) {
-            // Curios fires its change event before applying the new item's equip effects.
+            // Curios 先触发变更事件，再应用新饰品的装备效果。
             player.getCapability(PlayerOccupationAttributeProvider.PLAYER_OCCUPATION_ATTRIBUTE_PROVIDER).ifPresent(attributes -> {
                 if (attributes.consumeCurioPenaltyRefresh()) {
                     if (CurioEquipmentTool.refreshLevels(player, attributes)) SyncTool.synchronizationClient(attributes, player);

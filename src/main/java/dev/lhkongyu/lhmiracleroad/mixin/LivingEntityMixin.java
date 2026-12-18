@@ -3,6 +3,7 @@ package dev.lhkongyu.lhmiracleroad.mixin;
 
 import dev.lhkongyu.lhmiracleroad.attributes.AttributeInstanceAccess;
 import dev.lhkongyu.lhmiracleroad.items.dust.DustInfusion;
+import dev.lhkongyu.lhmiracleroad.data.loot.MobWeaponBinding;
 import dev.lhkongyu.lhmiracleroad.abnormal.AbnormalTool;
 import dev.lhkongyu.lhmiracleroad.attributes.LHMiracleRoadAttributes;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttributeProvider;
@@ -22,6 +23,9 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -40,6 +44,17 @@ import java.util.List;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
+
+    // Mob.setItemSlot 在这里传入实际被替换的物品堆，装备变更事件中拿到的只是快照。
+    @Inject(method = "onEquipItem", at = @At("TAIL"))
+    private void lhmiracleroad$releaseSpawnWeapon(EquipmentSlot slot, ItemStack previous, ItemStack equipped,
+                                                  CallbackInfo ci) {
+        if (slot.getType() != EquipmentSlot.Type.HAND || previous == equipped) return;
+        LivingEntity entity = (LivingEntity) (Object) this;
+        if (!(entity instanceof Mob) || entity.level().isClientSide) return;
+        MobWeaponBinding.release(previous);
+        MobWeaponBinding.checkHand(entity, equipped);
+    }
 
 	@Shadow @Nullable public abstract AttributeInstance getAttribute(Attribute p_21052_);
 

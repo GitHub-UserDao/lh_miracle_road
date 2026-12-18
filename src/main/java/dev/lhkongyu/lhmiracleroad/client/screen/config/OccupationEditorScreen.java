@@ -494,7 +494,7 @@ public final class OccupationEditorScreen extends Screen {
             added.addProperty("value", 1);
             if (milestone) added.addProperty("level", 30);
             rewards.add(added);
-            attributePane.offset = rewards.size(); // showRows clamps to the last visible row of this tab.
+            attributePane.offset = rewards.size(); // showRows 会把偏移量限制在当前页签最后一个可见行的位置。
         });
     }
 

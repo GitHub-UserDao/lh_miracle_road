@@ -93,7 +93,7 @@ public class BraceletItem extends LHMiracleRoadCurioItem {
 
             Player viewer = Minecraft.getInstance().player;
             var mark = viewer == null ? null : viewer.getEffect(EffectRegistry.HUNTER_MARK.get());
-            // The vanilla effect packet carries the amplifier as a signed byte.
+            // 原版效果数据包使用有符号字节存储效果等级。
             int layers = mark == null ? 0 : (mark.getAmplifier() & 0xFF) + 1;
             lines.add(Component.translatable(item.getDescriptionId() + ".tooltip.current_stacks", layers)
                     .withStyle(ChatFormatting.GOLD));

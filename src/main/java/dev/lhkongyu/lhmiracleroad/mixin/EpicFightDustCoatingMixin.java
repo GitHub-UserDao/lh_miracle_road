@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Both Epic Fight renderers sample this pose before computing the skinning matrices. */
+/** 史诗战斗的两种渲染器都会在计算蒙皮矩阵前采样此姿势。 */
 @Pseudo
 @Mixin(targets = "yesman.epicfight.api.client.animation.ClientAnimator", remap = false)
 public abstract class EpicFightDustCoatingMixin {

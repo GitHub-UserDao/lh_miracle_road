@@ -63,7 +63,7 @@ public final class ItemOutlineVertexConsumer extends VertexConsumerWrapper {
         this.viewPosition = powderProjection == null ? null : new Vector3f();
         this.offsetX = offsetX;
         this.offsetY = offsetY;
-        // UV2 is free to carry outline data because these render types do not use a lightmap.
+        // 这些渲染类型不使用光照贴图，可以用 UV2 传递描边数据。
         this.outlineOffsetX = pack(sampleX);
         this.outlineOffsetY = pack(sampleY);
     }
@@ -79,7 +79,7 @@ public final class ItemOutlineVertexConsumer extends VertexConsumerWrapper {
             parent.vertex(x, y, z, red, green, blue, alpha, u, v, overlay, light, normalX, normalY, normalZ);
             return;
         }
-        // ModelPart supplies transformed vertices, unlike a baked item quad.
+        // 与烘焙物品的四边形不同，ModelPart 提供的顶点已经过变换。
         viewToModel.transformPosition(x, y, z, modelPosition);
         parent.vertex(x + offsetX, y + offsetY, z)
                 .color(this.red, this.green, this.blue, this.alpha)
@@ -96,7 +96,7 @@ public final class ItemOutlineVertexConsumer extends VertexConsumerWrapper {
         int stride = data.length / 4;
         if (data.length % 4 != 0 || stride < 6) return;
 
-        // Use the unused overlay UV slot so the highlight stays attached to the item through rotations.
+        // 利用空闲的叠加层 UV 通道传递数据，使高光随物品一起旋转。
         for (int i = 0; i < data.length; i += stride) {
             float x = Float.intBitsToFloat(data[i]);
             float y = Float.intBitsToFloat(data[i + 1]);
@@ -121,7 +121,7 @@ public final class ItemOutlineVertexConsumer extends VertexConsumerWrapper {
     private void writePowderVertex(float x, float y, float z, float u, float v) {
         float outlineX = x + offsetX;
         float outlineY = y + offsetY;
-        // At overlapping edges, sample the same strip column at the same rendered position.
+        // 边缘重叠时，在同一渲染位置采样纹理条带的同一列。
         parent.vertex(outlineX, outlineY, z)
                 .color(red, green, blue, alpha).uv(u, v)
                 .overlayCoords(pack((outlineX - powderProjection.x()) * powderProjection.inverseScale()),

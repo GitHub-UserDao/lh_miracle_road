@@ -63,5 +63,5 @@ public class ClientData {
     }
 
     public record EquipmentRules(boolean weightEnabled, boolean offhandWeightEnabled, boolean attributePenaltiesEnabled,
-                                 boolean bladeTrailParticlesEnabled) {}
+                                 boolean bladeTrailParticlesEnabled, boolean weaponCoatingParticlesEnabled) {}
 }

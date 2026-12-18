@@ -22,7 +22,7 @@ final class ProjectileTrailHistory {
     }
 
     void expire(long tick) {
-        // Keep one extra sample for partial-tick interpolation and clipping.
+        // 多保留一个采样点，用于刻间插值和裁剪。
         while (!samples.isEmpty() && samples.getFirst().tick < tick - FADE_TICKS - 1) {
             samples.removeFirst();
         }

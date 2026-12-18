@@ -19,6 +19,7 @@ public class ParticleRegistry {
     public static final DeferredRegister<ParticleType<?>> PARTICLE_TYPES;
 
     public static final RegistryObject<ParticleType<SoulParticleOption>> SOUL_PARTICLE;
+    public static final RegistryObject<SimpleParticleType> FAST_SOUL;
     public static final RegistryObject<ParticleType<SoulParticleOption>> ROTATING_SOUL_PARTICLE;
     public static final RegistryObject<ParticleType<SimpleParticleType>> FIRE_PARTICLE;
     public static final RegistryObject<ParticleType<SimpleParticleType>> COLD_FIRE_PARTICLE;
@@ -42,6 +43,7 @@ public class ParticleRegistry {
     public static final RegistryObject<ParticleType<PhotonParticleOption>> PHOTON;
     public static final RegistryObject<ParticleType<SimpleParticleType>> LIGHTNING;
     public static final RegistryObject<SimpleParticleType> LIGHTNING_ARC;
+    public static final RegistryObject<SimpleParticleType> RANDOM_LIGHTNING_ARC;
     public static final RegistryObject<ParticleType<SimpleParticleType>> POISON;
     public static final RegistryObject<ParticleType<SimpleParticleType>> DARK;
     public static final RegistryObject<ParticleType<SimpleParticleType>> SNOW_FLAKE;
@@ -58,6 +60,7 @@ public class ParticleRegistry {
 
     static {
         PARTICLE_TYPES = DeferredRegister.create(ForgeRegistries.PARTICLE_TYPES, LHMiracleRoad.MODID);
+        FAST_SOUL = PARTICLE_TYPES.register("fast_soul", () -> new SimpleParticleType(false));
         SOUL_PARTICLE = PARTICLE_TYPES.register("soul", () -> new net.minecraft.core.particles.ParticleType<>(false, SoulParticleOption.DESERIALIZER) {
             public Codec codec() {
                 return SoulParticleOption.CODEC;
@@ -97,6 +100,8 @@ public class ParticleRegistry {
         });
         LIGHTNING = PARTICLE_TYPES.register("lightning", () -> new SimpleParticleType(false));
         LIGHTNING_ARC = PARTICLE_TYPES.register("lightning_arc", () -> new SimpleParticleType(false));
+        // 随机方向的短电弧，供命中、刀光、雷击和投射物拖尾使用。
+        RANDOM_LIGHTNING_ARC = PARTICLE_TYPES.register("random_lightning_arc", () -> new SimpleParticleType(false));
         POISON = PARTICLE_TYPES.register("poison", () -> new SimpleParticleType(false));
         DARK = PARTICLE_TYPES.register("dark", () -> new SimpleParticleType(false));
         SNOW_FLAKE = PARTICLE_TYPES.register("snow", () -> new SimpleParticleType(false));

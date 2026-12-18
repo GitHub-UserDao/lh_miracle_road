@@ -32,7 +32,7 @@ final class ConfigEditorDraft {
     }
 
     void receiveOccupationReset(String revision, JsonObject snapshot, String id) {
-        // The server checked the revision and changed only this job. Other edits stay local.
+        // 服务端已校验版本并只修改了当前职业，其他职业的本地编辑内容继续保留。
         document.add(id, snapshot.getAsJsonObject(id).deepCopy());
         current = baseline = snapshot;
         currentRevision = this.revision = revision;

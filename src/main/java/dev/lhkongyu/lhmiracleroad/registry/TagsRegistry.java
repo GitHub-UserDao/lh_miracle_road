@@ -19,7 +19,7 @@ public class TagsRegistry {
     public static final TagKey<Item> HAMMERS =
             ItemTags.create(LHMiracleRoadTool.resourceLocationId("hammers"));
 
-    // Kept for datapack compatibility; strengthening uses WeaponTypeConfig.
+    // 保留此标签以兼容旧数据包，强化时的武器识别由 WeaponTypeConfig 负责。
     public static final TagKey<Item> WEAPONS =
             ItemTags.create(LHMiracleRoadTool.resourceLocationId("weapons"));
 

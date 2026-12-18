@@ -110,7 +110,7 @@ final class ConfigEditorValidation {
                     boolean milestone = reward.has("level") && !reward.get("level").isJsonNull();
                     require(milestone == key.equals("milestoneRewards"), "Reward in wrong level category");
                     String target = text(reward, "attribute_id");
-                    // Bundled defaults may reference an optional mod absent on this server.
+                    // 内置默认配置可能引用当前服务端未安装的可选模组。
                     require(rules.knownAttribute().test(target) || OccupationConfig.defaultRewards(id, key).contains(reward),
                             "Unknown player attribute: " + target);
                     operation(reward);

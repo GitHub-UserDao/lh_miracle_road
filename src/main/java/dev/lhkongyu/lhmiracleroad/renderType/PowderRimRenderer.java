@@ -67,7 +67,7 @@ final class PowderRimRenderer {
         if (drawing || !isReady() || !(buffers instanceof MultiBufferSource.BufferSource source)) return false;
         drawing = true;
         try {
-            // Finish the shared item batch before switching framebuffer. Fixed world buffers stay queued.
+            // 切换帧缓冲区前先提交共享物品批次，保留世界渲染专用缓冲区中的队列。
             source.endLastBatch();
             GL11C.glGetIntegerv(GL11C.GL_VIEWPORT, VIEWPORT);
             if (VIEWPORT[2] <= 0 || VIEWPORT[3] <= 0) return true;
@@ -117,8 +117,8 @@ final class PowderRimRenderer {
             GL30C.glClearBufferfv(GL11C.GL_COLOR, 0, CLEAR_COLOR);
             GL30C.glClearBufferfv(GL11C.GL_DEPTH, 0, CLEAR_DEPTH);
 
-            // After the base pass the item itself is already in scene depth. Comparing it to
-            // its reprojected faces would punch holes in the mask. The final rim is depth tested.
+            // 基础绘制完成后，场景深度已包含物品本身。此时再与重投影的模型表面比较，
+            // 会在遮罩上产生空洞。最终绘制边缘时仍进行深度测试。
             var scene = Minecraft.getInstance().getMainRenderTarget();
             boolean useSceneDepth = !afterBase
                     && drawFramebuffer == scene.frameBufferId && scene.getDepthTextureId() > 0
@@ -130,8 +130,8 @@ final class PowderRimRenderer {
             maskShader.safeGetUniform("Crop").set(x, y, width, height);
             maskLayer.end(MASK_VERTICES, RenderSystem.getVertexSorting());
 
-            // After compositing, the base item cannot cover the overlapping part of the eight
-            // shifted copies. Reuse its exact silhouette to keep the surface clear of those copies.
+            // 画面合成后，原物品无法再遮盖八个偏移副本的重叠区域。
+            // 复用物品的精确轮廓裁掉重叠部分，避免副本覆盖模型表面。
             if (afterBase) {
                 maskX = x;
                 maskY = y;
@@ -253,7 +253,7 @@ final class PowderRimRenderer {
             if (clip.z >= -clip.w) include(clip);
             if (corner == 0) first.set(clip);
             else includeNearIntersection(previous, clip);
-            // The quad is uploaded as triangles, with 0–2 as the shared edge.
+            // 四边形拆成两个三角形上传，顶点 0 和 2 之间的连线为公共边。
             if (corner >= 2) includeNearIntersection(first, clip);
             previous.set(clip);
             corner = (corner + 1) & 3;

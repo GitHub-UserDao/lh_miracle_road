@@ -2,6 +2,7 @@ package dev.lhkongyu.lhmiracleroad.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.lhkongyu.lhmiracleroad.client.render.WeaponCoatingRenderer;
 import dev.lhkongyu.lhmiracleroad.client.shaders.LHInternalShaders;
 import dev.lhkongyu.lhmiracleroad.client.shaders.OutlineShaderPack;
 import dev.lhkongyu.lhmiracleroad.renderType.ItemOutlineColor;
@@ -52,7 +53,7 @@ public abstract class ItemOutlineRendererMixin {
     @Shadow
     public abstract void renderModelLists(BakedModel model, ItemStack stack, int packedLight, int packedOverlay, PoseStack poseStack, VertexConsumer buffer);
 
-    // Draw before the normal model gets a vertex buffer, without replacing its render call.
+    // 在普通模型获取顶点缓冲区前绘制描边，保留原模型的渲染调用。
     @Inject(method = "render", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/resources/model/BakedModel;getRenderPasses(Lnet/minecraft/world/item/ItemStack;Z)Ljava/util/List;",
             remap = false), require = 0)
@@ -79,9 +80,16 @@ public abstract class ItemOutlineRendererMixin {
         if (DeferredItemOutlines.shouldDefer(pack, context == ItemDisplayContext.GUI)) {
             DeferredItemOutlines.enqueue(poseStack, context.firstPerson(), pack, (pose, output) ->
                     lh_miracle_road$drawLayers(visiblePasses, stack, pose, output, packedOverlay, outlineColors, powder));
-            return;
+        } else {
+            lh_miracle_road$drawLayers(visiblePasses, stack, poseStack, buffers, packedOverlay, outlineColors, powder);
         }
-        lh_miracle_road$drawLayers(visiblePasses, stack, poseStack, buffers, packedOverlay, outlineColors, powder);
+        if (WeaponCoatingRenderer.held(context)) {
+            WeaponCoatingRenderer.render(stack, level, leftHand, packedLight, buffers, vertices -> {
+                for (BakedModel pass : visiblePasses) {
+                    renderModelLists(pass, stack, packedLight, packedOverlay, poseStack, vertices);
+                }
+            });
+        }
     }
 
     @Unique
@@ -97,7 +105,7 @@ public abstract class ItemOutlineRendererMixin {
 
         for (BakedModel pass : visiblePasses) {
             lh_miracle_road$renderGemOutline(pass, stack, poseStack, buffers, packedOverlay, outlineColors);
-            if (DeferredItemOutlines.drawing()) continue; // The silhouette pass already applied the tint.
+            if (DeferredItemOutlines.drawing()) continue; // 轮廓绘制阶段已完成着色。
             VertexConsumer tint = buffers.getBuffer(ItemOutlineRenderType.getTintRenderType());
             this.renderModelLists(pass, stack, LightTexture.FULL_BRIGHT, packedOverlay, poseStack,
                     new ItemOutlineVertexConsumer(tint, outlineColors[0]));

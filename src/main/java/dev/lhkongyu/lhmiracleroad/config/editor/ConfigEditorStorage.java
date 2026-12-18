@@ -74,7 +74,7 @@ final class ConfigEditorStorage {
     }
 
     JsonObject defaults(ConfigSection section) throws IOException {
-        // TOML files are defined by ForgeConfigSpec. An empty input selects the registered defaults.
+        // TOML 配置由 ForgeConfigSpec 定义，空输入表示采用注册时的默认值。
         if (section == ConfigSection.COMMON || section == ConfigSection.CLIENT) {
             return snapshot(section, Map.of()).document();
         }
@@ -120,7 +120,7 @@ final class ConfigEditorStorage {
     synchronized JsonObject withOccupationDefault(String id, String revision) throws IOException {
         Map<Path, byte[]> files = readFiles(ConfigSection.OCCUPATION);
         checkRevision(revision, files);
-        // Keep the other jobs in their original format, including legacy jobs in shared files.
+        // 其他职业保留原有格式，包括旧版共享文件中的职业。
         JsonObject jobs = new JsonObject();
         indexOccupations(jobs, parseOccupationFiles(files));
         if (!jobs.has(id)) throw new IllegalArgumentException("职业不存在 / Unknown occupation");
@@ -152,7 +152,7 @@ final class ConfigEditorStorage {
         List<Change> changes = changes(current, desired);
         if (!changes.isEmpty()) {
             Path backup = backupPath(section);
-            // Publish the previous file bytes before replacing the first live file.
+            // 替换首个正式文件前，先保存所有原始文件的完整备份。
             changes.add(0, new Change(backup, readFile(backup), encodeBackup(current, saved.revision())));
             commit(section, revision, changes, reload);
         }
@@ -181,7 +181,7 @@ final class ConfigEditorStorage {
         switch (section) {
             case OCCUPATION -> {
                 indexOccupations(document, parseOccupationFiles(files));
-                // Leave planSave's original file trees untouched so legacy rows migrate on save.
+                // 保留 planSave 读取的原始文件结构，便于保存时迁移旧版条目。
                 document.entrySet().forEach(entry -> OccupationConfig.normalizeRewards(entry.getValue().getAsJsonObject()));
             }
             case SHOW_GUI_ATTRIBUTE -> document.add(ShowGuiAttributeConfig.KEY, displayedAttributes(files));
@@ -363,7 +363,7 @@ final class ConfigEditorStorage {
     }
 
     private static void indexOccupations(JsonObject index, Map<Path, JsonElement> files) {
-        // The game loads the last entry when legacy files contain duplicate IDs.
+        // 旧文件中出现重复 ID 时，游戏以最后一条为准。
         for (JsonElement data : files.values()) {
             if (data.isJsonArray()) {
                 for (JsonElement entry : data.getAsJsonArray()) addOccupation(index, entry);
@@ -681,7 +681,7 @@ final class ConfigEditorStorage {
                 Path after = stage(parent, change.after(), temporaryFiles);
                 staged.add(new StagedChange(change, before, after));
             }
-            // Recheck after staging in case an administrator edits a file outside the game.
+            // 暂存完成后再次检查，防止管理员在游戏外同时修改文件。
             checkRevision(expected, readFiles(section));
             for (StagedChange update : staged) {
                 if (!Arrays.equals(update.change().before(), readFile(update.change().file()))) throw new ConflictException();
@@ -694,7 +694,7 @@ final class ConfigEditorStorage {
             for (int i = applied - 1; i >= 0; i--) {
                 StagedChange update = staged.get(i);
                 Path target = update.change().file();
-                // Keep the complete backup if a live file could not be rolled back.
+                // 如果正式文件回滚失败，保留完整备份。
                 if (rollbackFailed && target.equals(backupPath(section))) continue;
                 try {
                     if (!Arrays.equals(update.change().after(), readFile(target))) throw new ConflictException();

@@ -28,7 +28,7 @@ public class AbnormalData {
     public long nextDamageTick;
     public double lastAttackDamage;
 
-    // Client presentation only. Never change the gameplay flag used by damage events.
+    // 仅控制客户端显示，不能修改伤害事件使用的状态标记。
     private static long clientOrder;
     long lastGainOrder;
     public long lastTriggerMillis = Long.MIN_VALUE;
@@ -41,11 +41,11 @@ public class AbnormalData {
         return lastTriggerMillis != Long.MIN_VALUE && now >= lastTriggerMillis && now - lastTriggerMillis < duration;
     }
 
-    // Client snapshots carry an explicit trigger even when the effect has already consumed all buildup.
+    // 即使触发异常时已耗尽累积值，客户端仍能从快照中读取触发标记。
     public void syncClient(int max, float amount, long until, boolean triggered, long now) {
         boolean wasActive = iconActive;
-        // Full snapshots include every type. Decay and repeated snapshots must not steal focus.
-        // A sequence also distinguishes two hits delivered in the same client millisecond.
+        // 全量快照包含所有异常，累积值衰减或重复同步时不要切换当前显示的异常。
+        // 用序号区分客户端在同一毫秒内收到的多次命中。
         if (triggered || amount > 0 && amount > buildup || until > activeUntilTick) {
             lastGainOrder = ++clientOrder;
         }
@@ -76,7 +76,7 @@ public class AbnormalData {
         return Math.max(0.0F, Math.min(1.0F, remaining / type.durationTicks));
     }
 
-    // Ease between the server's periodic depletion updates for frost and poison.
+    // 在服务端两次更新之间，平滑显示冰霜和中毒剩余时间的变化。
     float remainingFraction(long now) {
         float t = Math.max(0.0F, Math.min(1.0F, (now - fadeStartMillis) / 200.0F));
         return fadeFrom + (buildupFraction() - fadeFrom) * t;

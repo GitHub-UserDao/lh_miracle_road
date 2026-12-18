@@ -47,7 +47,7 @@ import static dev.lhkongyu.lhmiracleroad.items.dust.HandAppliedDustItem.SWEEP_TI
 
 @Mod.EventBusSubscriber(modid = LHMiracleRoad.MODID, value = Dist.CLIENT)
 public final class DustCoatingAnimation {
-    // The flourish is cosmetic. Server settlement and skill availability keep their original ticks.
+    // 收尾动作只影响外观，服务端结算时机和技能可用时间保持不变。
     private static final int TURN_TICKS = 12;
     private static final int CATCH_TICKS = 5;
     static final int ANIMATION_TICKS = COATING_TICKS + TURN_TICKS + CATCH_TICKS;
@@ -204,7 +204,7 @@ public final class DustCoatingAnimation {
             if (frame.isPowderArm(arm)) {
                 poses.mulPose(Axis.ZP.rotationDegrees(-side * 24.0F * frame.lift()));
             } else {
-                // Counter the handheld model's first-person yaw so the blade's face points at the camera.
+                // 抵消手持模型在第一人称下的偏航，让刀面朝向镜头。
                 var flatWeapon = Axis.ZP.rotationDegrees(right ? 110.0F : -70.0F).rotateY(Mth.HALF_PI);
                 poses.mulPose(frame.turnRotation(arm));
                 poses.mulPose(new Quaternionf().slerp(flatWeapon, frame.poseWeight()));
@@ -335,7 +335,7 @@ public final class DustCoatingAnimation {
         }
 
         private Quaternionf turnRotation(HumanoidArm arm) {
-            // Rotate the blade around the grip, never the arm. Keep the unwrapped angle through the catch.
+            // 刀身绕握柄旋转，手臂不跟转。接刀时保留连续角度，避免跨整圈时跳变。
             float angle = 62.0F * drawBack() * poseWeight() + 360.0F * turn();
             return Axis.ZP.rotationDegrees(-side(arm) * angle);
         }
@@ -355,7 +355,7 @@ public final class DustCoatingAnimation {
             double y = powder ? Mth.lerp(stroke, -0.24F, -0.075F) : -0.26;
             double forward = 0.54;
             if (powder) {
-                // Sweep by turning the shoulder, keeping the arm's roll fixed across the centerline.
+                // 转动肩膀完成横扫，手臂越过身体中线时保持滚转角不变。
                 return new ArmPose((float) -Math.atan2(Math.hypot(x, forward), y),
                         (float) Math.atan2(-x, forward), 0.0F);
             }

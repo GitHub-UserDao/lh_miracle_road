@@ -58,7 +58,7 @@ public class StrengthenConfig {
     public static JsonObject snapshot() {
         Tables data = server;
         JsonObject json = new JsonObject();
-        // Gson skips the anonymous values view of an immutable map when inferring its type.
+        // Gson 自动推断类型时会跳过不可变映射的匿名 values 视图。
         json.add("weapon", GSON.toJsonTree(List.copyOf(data.weapons().values()), WEAPONS));
         json.add("tool", GSON.toJsonTree(List.copyOf(data.tools().values()), TOOLS));
         json.add("ranged_weapon", GSON.toJsonTree(List.copyOf(data.ranged().values()), RANGED));

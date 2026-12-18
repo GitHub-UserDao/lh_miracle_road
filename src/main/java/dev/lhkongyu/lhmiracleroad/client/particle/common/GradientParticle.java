@@ -16,7 +16,7 @@ public class GradientParticle extends AbstractSheetParticle {
         super(level, x, y, z, sprites, 0.0, 0.0, 0.0);
         this.option = option;
         this.hasPhysics = false;
-        // Vanilla renders age zero and removes the particle after its last sprite.
+        // 原版会渲染第 0 帧，最后一帧显示完才移除粒子。
         this.lifetime = frameCount - 1;
         this.quadSize = option.size() * 0.5F;
         this.setColor(option.red(), option.green(), option.blue());

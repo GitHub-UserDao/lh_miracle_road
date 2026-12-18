@@ -30,7 +30,7 @@ public record InitItemPreviewMessage(boolean replaceAll, Map<String, StarterItem
     }
 
     private static void writeStack(FriendlyByteBuf buf, ItemStack stack) {
-        // Vanilla's item packet uses a byte count; a configured quantity can be larger.
+        // 原版物品数据包用一个字节记录数量，配置中的数量可能超过该范围。
         buf.writeItemStack(stack.copyWithCount(1), false);
         buf.writeVarInt(stack.getCount());
     }

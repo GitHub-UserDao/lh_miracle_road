@@ -31,7 +31,7 @@ public final class OccupationText {
         if (language.has(key)) return Component.translatable(key);
 
         var attribute = ForgeRegistries.ATTRIBUTES.getValue(id);
-        // Existing vanilla reward configs may omit the generic. prefix.
+        // 旧版奖励配置中的原版属性可能省略 generic. 前缀。
         if (attribute == null && "minecraft".equals(id.getNamespace()) && !id.getPath().contains(".")) {
             attribute = ForgeRegistries.ATTRIBUTES.getValue(new ResourceLocation("minecraft", "generic." + id.getPath()));
         }

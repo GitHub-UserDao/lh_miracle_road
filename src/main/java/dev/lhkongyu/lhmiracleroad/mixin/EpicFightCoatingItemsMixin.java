@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Pseudo
 @Mixin(targets = "yesman.epicfight.client.renderer.patched.layer.PatchedItemInHandLayer", remap = false)
 public abstract class EpicFightCoatingItemsMixin {
-    // Change only the visibility test in this layer. Combat still uses Epic Fight's offhand rules.
+    // 此处只调整副手的显示条件，战斗判定仍遵循史诗战斗的副手规则。
     @Redirect(method = "renderLayer", at = @At(value = "INVOKE",
             target = "Lyesman/epicfight/world/capabilities/entitypatch/LivingEntityPatch;isOffhandItemValid()Z"),
             require = 0)

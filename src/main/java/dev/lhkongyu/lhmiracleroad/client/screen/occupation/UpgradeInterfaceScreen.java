@@ -6,6 +6,7 @@ import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttribute;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttributeProvider;
 import dev.lhkongyu.lhmiracleroad.config.occupation.Occupation;
 import dev.lhkongyu.lhmiracleroad.config.occupation.OccupationAttribute;
+import dev.lhkongyu.lhmiracleroad.config.occupation.PointsReward;
 import dev.lhkongyu.lhmiracleroad.data.ClientData;
 import dev.lhkongyu.lhmiracleroad.packet.PlayerAttributePointsMessage;
 import dev.lhkongyu.lhmiracleroad.packet.PlayerAttributeValuesRequest;
@@ -15,16 +16,20 @@ import dev.lhkongyu.lhmiracleroad.tool.ItemPunishmentTool;
 import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
 import dev.lhkongyu.lhmiracleroad.tool.PlayerAttributeTool;
 import dev.lhkongyu.lhmiracleroad.tool.ResourceLocationTool;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.jetbrains.annotations.NotNull;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.TreeMap;
 import java.util.List;
 
 public class UpgradeInterfaceScreen extends OccupationTextureScreen {
@@ -154,6 +159,13 @@ public class UpgradeInterfaceScreen extends OccupationTextureScreen {
     public void render(@NotNull GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         hoveredText = null;
         super.render(graphics, mouseX, mouseY, partialTick);
+        for (UpgradeRow row : rows) {
+            int count = row.one().isHovered() ? 1 : row.ten().isHovered() ? 10 : 0;
+            if (count == 0) continue;
+            var lines = upgradeTooltip(row.attribute(), count);
+            if (!lines.isEmpty()) graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
+            return;
+        }
         if (hoveredText != null) {
             graphics.renderTooltip(font, hoveredText, mouseX, mouseY);
         }
@@ -179,6 +191,71 @@ public class UpgradeInterfaceScreen extends OccupationTextureScreen {
                 setAttributeHover(attribute, level + bonus);
             }
         }
+    }
+
+    private List<Component> upgradeTooltip(OccupationAttribute type, int count) {
+        var data = playerOccupationAttribute();
+        Occupation job = occupationFor(data);
+        if (job == null || minecraft.player == null) return List.of();
+        Integer invested = data.getOccupationAttributeLevel().get(type.getType_id());
+        if (invested == null) return List.of();
+        int from = data.getOccupationLevel();
+        if ((long) from + count > data.getMaxLevel()
+                || !PlayerAttributeTool.isWithinAttributeLimit(data, invested, type.getMax_lv(), count)) {
+            return List.of(Component.translatable("lhmiracleroad.upgrade.limit").withStyle(ChatFormatting.RED));
+        }
+        int to = from + count;
+        int effective = invested + data.getCurioAttributeLevelValue(type.getType_id());
+        List<Component> lines = new ArrayList<>();
+        lines.add(Component.translatable("lhmiracleroad.upgrade.preview", type.displayName(), count, from, to)
+                .withStyle(ChatFormatting.GOLD));
+        if (type.getPointsRewards() != null) {
+            for (PointsReward reward : type.getPointsRewards()) {
+                if (reward == null) continue;
+                Attribute attribute = PlayerAttributeTool.pointsRewardAttribute(reward);
+                if (attribute == null) continue;
+                BigDecimal delta = pointsAmount(reward, effective + count).subtract(pointsAmount(reward, effective));
+                Component line = rewardLine(attribute, reward.getOperation(), delta);
+                if (line != null) lines.add(line);
+            }
+        }
+
+        int initial = data.getInitialOccupationLevel() == null ? from : data.getInitialOccupationLevel();
+        var groups = new TreeMap<Integer, List<Component>>();
+        for (var reward : job.allLevelRewards()) {
+            if (reward == null || !Double.isFinite(reward.value())) continue;
+            long times = reward.count(initial, to) - reward.count(initial, from);
+            if (times <= 0) continue;
+            Attribute attribute = LHMiracleRoadTool.stringConversionAttribute(reward.attribute_id());
+            Component line = rewardLine(attribute, reward.operation(),
+                    BigDecimal.valueOf(reward.value()).multiply(BigDecimal.valueOf(times)));
+            if (line == null) continue;
+            int group = reward.level() == null ? 0 : reward.level();
+            groups.computeIfAbsent(group, ignored -> new ArrayList<>()).add(line);
+        }
+        groups.forEach((level, rewards) -> {
+            lines.add((level == 0 ? Component.translatable("lhmiracleroad.upgrade.extra")
+                    : Component.translatable("lhmiracleroad.upgrade.milestone", level)).withStyle(ChatFormatting.AQUA));
+            lines.addAll(rewards);
+        });
+        if (lines.size() == 1) lines.add(Component.translatable("lhmiracleroad.upgrade.none").withStyle(ChatFormatting.GRAY));
+        return lines;
+    }
+
+    private static BigDecimal pointsAmount(PointsReward reward, int level) {
+        return BigDecimal.valueOf(LHMiracleRoadTool.calculateTotalIncrease(level, reward.getValue(),
+                reward.getLv_promote_value(), reward.getLv_promote(), reward.getMin(), ClientData.occupationLevelBase()));
+    }
+
+    private Component rewardLine(Attribute attribute, String operation, BigDecimal amount) {
+        var op = LHMiracleRoadTool.stringConversionOperation(operation);
+        if (attribute == null || op == null || amount.signum() == 0 || minecraft.player.getAttribute(attribute) == null) return null;
+        boolean percent = op != AttributeModifier.Operation.ADDITION;
+        if (percent) amount = amount.movePointRight(2);
+        String value = (amount.signum() > 0 ? " +" : " ") + amount.stripTrailingZeros().toPlainString() + (percent ? "%" : "");
+        var id = ForgeRegistries.ATTRIBUTES.getKey(attribute);
+        return OccupationText.rewardName(id, Component.literal(String.valueOf(id))).copy()
+                .append(Component.literal(value).withStyle(amount.signum() > 0 ? ChatFormatting.GREEN : ChatFormatting.RED));
     }
 
     private void drawBurden(GuiGraphics graphics, int mouseX, int mouseY) {

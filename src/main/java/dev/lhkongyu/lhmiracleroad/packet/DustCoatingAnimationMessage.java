@@ -45,7 +45,7 @@ public record DustCoatingAnimationMessage(int playerId, UUID playerUuid, Interac
         if (player instanceof ServerPlayer serverPlayer) {
             send(serverPlayer, powderHand, powder.copyWithCount(1), Item.getId(weapon), gem, true);
         } else if (player.level().isClientSide && player.getAbilities().instabuild) {
-            // Creative inventory clicks only send slot updates to the server.
+            // 创造模式下点击物品栏只会向服务端发送槽位更新。
             var message = new DustCoatingAnimationMessage(player.getId(), player.getUUID(), powderHand,
                     powder.copyWithCount(1), Item.getId(weapon), gem, true);
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> DustCoatingAnimation.startCreative(message));

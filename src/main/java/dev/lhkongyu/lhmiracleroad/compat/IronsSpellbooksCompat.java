@@ -99,7 +99,7 @@ public final class IronsSpellbooksCompat {
             case BLEED -> LHMiracleRoadAttributes.ABNORMAL_BLEED_BUILDUP;
             default -> throw new IllegalArgumentException("Unmapped spell school: " + type);
         };
-        // School attributes have a base of zero; apply their modifiers to the spell's buildup instead.
+        // 法术学派属性的基础值为零，直接将属性修饰符应用到法术的异常累积值上。
         if (attributes.getInstance(specific) instanceof AttributeInstanceAccess access) {
             buildup = access.lh_miracle_road$computeIncreasedValueForInitial(buildup);
         }

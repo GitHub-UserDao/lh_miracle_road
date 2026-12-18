@@ -46,7 +46,8 @@ public abstract class GuiDustBorderMixin {
         var shader = LHInternalShaders.getGuiDustBorder();
         if (shader == null) return;
         float wipe = 1.0F - fraction;
-        float elapsed = wipe * dust.durationTicks();
+        float elapsed = dust.permanent() ? gameTime % LH_DUST_BORDER_SWEEP_TICKS + minecraft.getFrameTime()
+                : wipe * dust.durationTicks();
         shader.safeGetUniform("WipeProgress").set(wipe);
         shader.safeGetUniform("SweepProgress").set((elapsed % LH_DUST_BORDER_SWEEP_TICKS) / LH_DUST_BORDER_SWEEP_TICKS);
 

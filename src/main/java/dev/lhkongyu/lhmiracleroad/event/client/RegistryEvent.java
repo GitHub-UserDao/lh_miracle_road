@@ -29,10 +29,12 @@ import dev.lhkongyu.lhmiracleroad.client.particle.ice.SnowFlakeParticle;
 import dev.lhkongyu.lhmiracleroad.client.particle.lightning.LightningBranchParticle;
 import dev.lhkongyu.lhmiracleroad.client.particle.lightning.LightningParticle;
 import dev.lhkongyu.lhmiracleroad.client.particle.lightning.LightningArcParticle;
+import dev.lhkongyu.lhmiracleroad.client.particle.lightning.RandomLightningArcParticle;
 import dev.lhkongyu.lhmiracleroad.client.particle.poison.PoisonParticle;
 import dev.lhkongyu.lhmiracleroad.client.particle.poison.PoisonSpewParticle;
 import dev.lhkongyu.lhmiracleroad.client.particle.soul.RotatingSoulParticle;
 import dev.lhkongyu.lhmiracleroad.client.particle.soul.SoulParticle;
+import dev.lhkongyu.lhmiracleroad.client.particle.soul.FastSoulParticle;
 import dev.lhkongyu.lhmiracleroad.client.screen.overlay.SoulHudOverlay;
 import dev.lhkongyu.lhmiracleroad.entity.renderer.HammerSlamRenderer;
 import dev.lhkongyu.lhmiracleroad.entity.renderer.HolyStrikeRenderer;
@@ -60,6 +62,7 @@ public class RegistryEvent {
     @SubscribeEvent
     public static void registerParticles(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(ParticleRegistry.SOUL_PARTICLE.get(), SoulParticle.Provider::new);
+        event.registerSpriteSet(ParticleRegistry.FAST_SOUL.get(), FastSoulParticle.Provider::new);
         event.registerSpriteSet(ParticleRegistry.ROTATING_SOUL_PARTICLE.get(), RotatingSoulParticle.Provider::new);
         event.registerSpriteSet(ParticleRegistry.FIRE_PARTICLE.get(), FireParticle.Provider::new);
         event.registerSpriteSet(ParticleRegistry.COLD_FIRE_PARTICLE.get(), ColdFireParticle.Provider::new);
@@ -82,6 +85,7 @@ public class RegistryEvent {
         event.registerSpriteSet(ParticleRegistry.PHOTON.get(), PhotonParticle.Provider::new);
         event.registerSpriteSet(ParticleRegistry.LIGHTNING.get(), LightningParticle.Provider::new);
         event.registerSpriteSet(ParticleRegistry.LIGHTNING_ARC.get(), LightningArcParticle.Provider::new);
+        event.registerSpriteSet(ParticleRegistry.RANDOM_LIGHTNING_ARC.get(), RandomLightningArcParticle.Provider::new);
         event.registerSpriteSet(ParticleRegistry.POISON.get(), PoisonParticle.Provider::new);
         event.registerSpriteSet(ParticleRegistry.DARK.get(), DarkParticle.Provider::new);
         event.registerSpriteSet(ParticleRegistry.SNOW_FLAKE.get(), SnowFlakeParticle.Provider::new);

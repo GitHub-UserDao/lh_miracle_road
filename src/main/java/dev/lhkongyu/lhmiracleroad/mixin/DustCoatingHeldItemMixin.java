@@ -46,7 +46,7 @@ public abstract class DustCoatingHeldItemMixin {
                 model.translateToHand(arm, poses);
                 poses.translate(-side / 16.0F, 0.625F, -0.125F);
             } else {
-                // Sample the hand's grip position without inheriting its changing rotation.
+                // 采样手部握持位置，忽略手部旋转变化。
                 PoseStack grip = new PoseStack();
                 model.translateToHand(arm, grip);
                 grip.translate(-side / 16.0F, 0.625F, -0.125F);

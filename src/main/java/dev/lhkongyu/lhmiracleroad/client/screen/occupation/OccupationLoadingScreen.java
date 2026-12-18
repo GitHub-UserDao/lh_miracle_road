@@ -53,7 +53,7 @@ public final class OccupationLoadingScreen extends ReceivingLevelScreen {
 
     @Override
     public void onClose() {
-        // Vanilla signals that the terrain screen can close, even if the choice isn't ready yet.
+        // 即使职业选择界面尚未就绪，原版也可能通知客户端关闭地形加载界面。
         terrainReady = true;
     }
 

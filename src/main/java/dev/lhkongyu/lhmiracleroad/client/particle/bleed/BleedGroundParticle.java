@@ -23,6 +23,13 @@ public class BleedGroundParticle extends  AbstractSheetParticle{
     public static final Vector3f TRANSFORM_VECTOR = new Vector3f(-1.0f, -1.0f, 0.0f);
     private static final float DEGREES_90 = Mth.PI / 2f;
     private final TextureAtlasSprite textureAtlasSprite;
+    private float surfaceOffset = 0.08F;
+
+    public void asWeaponMark() {
+        lifetime = 60;
+        gravity = 0;
+        surfaceOffset = 0.003F;
+    }
 
     public BleedGroundParticle(ClientLevel level, double xCoord, double yCoord, double zCoord, SpriteSet spriteSet, double xd, double yd, double zd) {
         super(level, xCoord, yCoord, zCoord,spriteSet, xd, yd, zd);
@@ -108,6 +115,6 @@ public class BleedGroundParticle extends  AbstractSheetParticle{
     }
 
     private void makeCornerVertex(VertexConsumer consumer, Vector3f vec, float u, float v, int lightColor) {
-        consumer.vertex(vec.x(), vec.y() + 0.08f, vec.z()).uv(u, v).color(this.rCol, this.gCol, this.bCol, this.alpha).uv2(lightColor).endVertex();
+        consumer.vertex(vec.x(), vec.y() + surfaceOffset, vec.z()).uv(u, v).color(this.rCol, this.gCol, this.bCol, this.alpha).uv2(lightColor).endVertex();
     }
 }

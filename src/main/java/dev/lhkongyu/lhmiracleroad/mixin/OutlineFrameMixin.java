@@ -1,6 +1,7 @@
 package dev.lhkongyu.lhmiracleroad.mixin;
 
 import dev.lhkongyu.lhmiracleroad.renderType.DeferredItemOutlines;
+import dev.lhkongyu.lhmiracleroad.client.render.WeaponParticleRelease;
 import net.minecraft.client.renderer.GameRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -14,8 +15,8 @@ public abstract class OutlineFrameMixin {
         DeferredItemOutlines.beginLevel();
     }
 
-    // Oculus redirects renderHandsWithItems. Target the following lightmap call so the
-    // vanilla hand batch is finished but fire, water and suffocation overlays haven't run.
+    // Oculus 会重定向 renderHandsWithItems，因此改在随后的光照贴图调用处处理。
+    // 此时原版手部已绘制完成，火焰、水下和窒息遮罩尚未绘制。
     @Inject(method = "renderItemInHand", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/renderer/LightTexture;turnOffLightLayer()V"), require = 0)
     private void lh_miracle_road$finishHands(CallbackInfo ci) {
@@ -24,6 +25,7 @@ public abstract class OutlineFrameMixin {
 
     @Inject(method = "renderLevel", at = @At("RETURN"))
     private void lh_miracle_road$endLevel(CallbackInfo ci) {
+        WeaponParticleRelease.endLevel();
         DeferredItemOutlines.endLevel();
     }
 }

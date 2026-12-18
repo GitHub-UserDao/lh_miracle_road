@@ -69,7 +69,7 @@ public class WeaponPodium extends FallingBlock {
         return direction.getAxis() == Direction.Axis.X ? X_AXIS_AABB : Z_AXIS_AABB;
     }
 
-    /* FACING */
+    /* 朝向 */
 
     public BlockState getStateForPlacement(BlockPlaceContext pContext) {
         return this.defaultBlockState().setValue(FACING, pContext.getHorizontalDirection().getClockWise());

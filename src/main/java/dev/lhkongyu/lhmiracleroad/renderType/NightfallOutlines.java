@@ -4,6 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.logging.LogUtils;
+import dev.lhkongyu.lhmiracleroad.client.render.WeaponCoatingRenderer;
 import dev.lhkongyu.lhmiracleroad.client.shaders.LHInternalShaders;
 import dev.lhkongyu.lhmiracleroad.client.shaders.OutlineShaderPack;
 import net.minecraft.client.Minecraft;
@@ -21,7 +22,7 @@ import org.joml.Vector3f;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 
-/** Nightfall's equipped meshes bypass ItemRenderer and use their own textures. */
+/** Nightfall 的手持模型绕过 ItemRenderer，使用独立贴图。 */
 public final class NightfallOutlines {
     public static final String DRAW = "draw("
             + "Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;"
@@ -35,13 +36,14 @@ public final class NightfallOutlines {
 
     private NightfallOutlines() {}
 
-    // Each draw carries its own state, including nested renders and early returns.
+    // 每次绘制独立保存状态，避免嵌套渲染或提前返回造成状态混用。
     public static final class Capture implements MultiBufferSource {
         private final MultiBufferSource source;
         private final ItemStack stack;
         private final boolean firstPerson;
         private Object mesh, armature;
         private PoseStack poses;
+        private int packedLight;
 
         private Capture(MultiBufferSource source, ItemStack stack, boolean firstPerson) {
             this.source = source;
@@ -49,7 +51,8 @@ public final class NightfallOutlines {
             this.firstPerson = firstPerson;
         }
 
-        public MultiBufferSource bind(Object mesh, PoseStack poses, Object armature) {
+        public MultiBufferSource bind(Object mesh, PoseStack poses, Object armature, int packedLight) {
+            this.packedLight = packedLight;
             this.mesh = mesh;
             this.poses = poses;
             this.armature = armature;
@@ -82,12 +85,12 @@ public final class NightfallOutlines {
 
     public static MultiBufferSource finish(MultiBufferSource buffers, ResourceLocation texture) {
         if (!(buffers instanceof Capture c)) return buffers;
-        render(c.stack, texture, c.poses, c.source, c.mesh, c.armature, c.firstPerson);
+        render(c.stack, texture, c.poses, c.source, c.mesh, c.armature, c.firstPerson, c.packedLight);
         return c.source;
     }
 
     private static void render(ItemStack stack, ResourceLocation texture, PoseStack poses,
-                              MultiBufferSource buffers, Object mesh, Object armature, boolean firstPerson) {
+                              MultiBufferSource buffers, Object mesh, Object armature, boolean firstPerson, int packedLight) {
         if (unavailable || texture == null || !"efn".equals(texture.getNamespace())
                 || mesh == null || armature == null || LHInternalShaders.getRenderTypeItemOutline() == null) return;
         var level = Minecraft.getInstance().level;
@@ -96,7 +99,7 @@ public final class NightfallOutlines {
         var pack = OutlineShaderPack.current(false);
         if (pack == OutlineShaderPack.SHADOW) return;
 
-        // Snapshot once. The shared armature can be re-posed for a different player before Iris composites.
+        // 只采集一次模型快照，防止 Iris 合成前共享骨架已切换为其他玩家的姿势。
         boolean deferred = DeferredItemOutlines.shouldDefer(pack, false);
         var geometry = deferred ? new Triangles() : IMMEDIATE;
         geometry.size = 0;
@@ -115,9 +118,10 @@ public final class NightfallOutlines {
         } else {
             geometry.draw(texture, poses, buffers, colors[0], powder);
         }
+        WeaponCoatingRenderer.render(stack, level, false, packedLight, buffers, vertices -> geometry.emit(vertices, 0, 0));
     }
 
-    // Keep Epic Fight and Avalon optional. Use the same posed mesh even with GPU skinning enabled.
+    // 史诗战斗和 Avalon 均为可选依赖。启用 GPU 蒙皮时仍使用同一姿势下的模型。
     private static final class Api {
         private final Method original, firstPerson, matrices, drawPosed;
         private final Object drawing;
@@ -142,7 +146,7 @@ public final class NightfallOutlines {
     }
 
     private static final class Triangles implements VertexConsumer {
-        private static final int STRIDE = 6; // View XYZ, UV, projected outline width
+        private static final int STRIDE = 6; // 视图空间 XYZ 坐标、UV 坐标、投影后的描边宽度
         private static final int TRIANGLE = STRIDE * 3;
         private float[] data = new float[STRIDE * 2048];
         private int size;
@@ -170,8 +174,8 @@ public final class NightfallOutlines {
         @Override public void unsetDefaultColor() {}
 
         private void measureWidths(float width) {
-            // A blade crossing the camera would otherwise spread a model-space offset across the screen.
-            // Keep the signed clip W so near-plane clipping also interpolates the offset correctly.
+            // 刀刃穿过镜头时，限制模型空间偏移在屏幕上的放大幅度。
+            // 保留裁剪空间 W 分量的符号，确保近裁剪面处的偏移插值正确。
             var projection = RenderSystem.getProjectionMatrix();
             var transform = new Matrix4f(projection).mul(RenderSystem.getModelViewMatrix());
             float limit = 0.0065F / Math.max(0.001F, Math.abs(projection.m11()));
@@ -183,7 +187,7 @@ public final class NightfallOutlines {
         }
 
         private void emit(VertexConsumer target, int dx, int dy) {
-            // Existing mask and outline buffers take quads. Collapse the fourth corner onto the third.
+            // 遮罩和描边缓冲区接收四边形，重复第三个顶点作为第四个顶点。
             for (int i = 0; i < size; i += TRIANGLE) {
                 for (int corner = 0; corner < 4; corner++) {
                     int j = i + Math.min(corner, 2) * STRIDE;

@@ -39,7 +39,7 @@ public record WeaponSkillRequest(Action action, int mainItem, int offItem) {
     public void handle(Supplier<NetworkEvent.Context> supplier) {
         NetworkEvent.Context context = supplier.get();
         ServerPlayer player = context.getSender();
-        // A stale coating request must never turn into a weapon skill after a hand swap.
+        // 换手后丢弃过期的涂抹请求，避免误触发武器技能。
         if (player != null && !HandAppliedDustItem.isCoating(player) && equals(forPlayer(player))) {
             switch (action) {
                 case COAT_MAIN -> HandAppliedDustItem.startCoating(player, InteractionHand.MAIN_HAND);

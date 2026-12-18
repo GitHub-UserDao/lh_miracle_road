@@ -140,7 +140,7 @@ public final class HammerSlamEntity extends Entity implements IEntityAdditionalS
         double buildup = FIRE_FROST_BUILDUP;
         var attribute = caster.getAttribute(LHMiracleRoadAttributes.ABNORMAL_FROST_BUILDUP);
         if (attribute instanceof AttributeInstanceAccess access) {
-            // The hammer's innate buildup belongs to its hits, not to each pulse of lingering fire.
+            // 重锤自带的异常累积只在直接命中时生效，残留火焰的每次伤害不重复累积。
             var innate = attribute.getModifier(HeavyHammerItem.ANCIENT_FROST_MODIFIER_ID);
             if (innate != null) buildup -= innate.getAmount();
             buildup = access.lh_miracle_road$computeIncreasedValueForInitial(buildup);

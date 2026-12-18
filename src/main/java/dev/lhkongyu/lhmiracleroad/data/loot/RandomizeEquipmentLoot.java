@@ -20,7 +20,7 @@ public final class RandomizeEquipmentLoot extends LootModifier {
 
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> loot, LootContext context) {
-        // Equipment recovered by breaking a container or display block is not newly generated loot.
+        // 破坏容器或展示方块时取回的装备不参与新战利品的随机加成。
         if (context.hasParam(LootContextParams.BLOCK_STATE)) return loot;
         for (int i = 0; i < loot.size(); i++) {
             loot.set(i, LootEquipmentUpgrades.apply(loot.get(i), context.getRandom(), context.getLuck()));

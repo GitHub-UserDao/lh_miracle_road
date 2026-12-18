@@ -15,7 +15,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import org.joml.Matrix4f;
 
-/** Reuse the normal outline shaders once Iris has finished compositing the world. */
+/** 等 Iris 完成世界画面合成后，复用常规描边着色器。 */
 @Mod.EventBusSubscriber(modid = LHMiracleRoad.MODID, value = Dist.CLIENT)
 public final class DeferredItemOutlines {
     private record Draw(PoseStack pose, Matrix4f projection, Matrix4f modelView, float slopeLimit,
@@ -37,12 +37,12 @@ public final class DeferredItemOutlines {
 
     public static void endLevel() {
         inLevel = false;
-        // A custom hand renderer may have replaced the vanilla lightmap call.
+        // 自定义手部渲染器可能替换原版光照贴图调用。
         flush();
     }
 
-    // Oculus can keep batching entities even when a pack is switched off. Never rely on
-    // that batch drawing our eight offset copies before the opaque model.
+    // 即使关闭光影包，Oculus 仍可能批量绘制实体。
+    // 不能假定八个偏移副本一定会在不透明模型之前绘制。
     public static boolean shouldDefer(OutlineShaderPack pack, boolean gui) {
         return !gui && inLevel && !drawing && pack != OutlineShaderPack.SHADOW;
     }
@@ -63,7 +63,7 @@ public final class DeferredItemOutlines {
         var projection = new Matrix4f(RenderSystem.getProjectionMatrix());
         boolean shaders = pack == OutlineShaderPack.WORLD;
         if (shaders && firstPerson) projection.translateLocal(0.0F, 0.0F, -0.0004F);
-        // Iris compresses hand depth. Keep the world tolerance small to preserve occlusion.
+        // Iris 会压缩手部深度，世界空间的深度容差要保持较小，确保遮挡正确。
         float limit = shaders ? (firstPerson ? 0.0015F : 0.00006F) : 0.0F;
         QUEUE.add(new Draw(snapshot, projection, new Matrix4f(RenderSystem.getModelViewMatrix()), limit, render));
     }

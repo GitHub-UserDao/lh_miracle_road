@@ -75,6 +75,7 @@ public class LHMiracleRoadConfig {
 
         public final ForgeConfigSpec.BooleanValue ENABLE_EQUIPMENT_WEIGHT;
         public final ForgeConfigSpec.BooleanValue ENABLE_BLADE_TRAIL_PARTICLES;
+        public final ForgeConfigSpec.BooleanValue ENABLE_WEAPON_COATING_PARTICLES;
         public final ForgeConfigSpec.BooleanValue ENABLE_LOOT_EQUIPMENT_UPGRADES;
         public final ForgeConfigSpec.BooleanValue ENABLE_LOOT_OCCUPATION_BONUS;
         public final ForgeConfigSpec.BooleanValue ENABLE_LOOT_STRENGTHEN;
@@ -93,6 +94,8 @@ public class LHMiracleRoadConfig {
         public final ForgeConfigSpec.BooleanValue ENABLE_MOB_WEAPON_INFUSION;
         public final ForgeConfigSpec.DoubleValue MOB_WEAPON_STRENGTHEN_CHANCE;
         public final ForgeConfigSpec.DoubleValue MOB_WEAPON_INFUSION_CHANCE;
+        public final ForgeConfigSpec.BooleanValue ENABLE_MOB_WEAPON_POWDER;
+        public final ForgeConfigSpec.DoubleValue MOB_WEAPON_POWDER_CHANCE;
         public final ForgeConfigSpec.IntValue MOB_STRENGTHEN_MIN;
         public final ForgeConfigSpec.IntValue MOB_STRENGTHEN_MAX;
 
@@ -199,6 +202,8 @@ public class LHMiracleRoadConfig {
             builder.push("base");
             ENABLE_BLADE_TRAIL_PARTICLES = builder.comment("Show infusion particles along Epic Fight weapon trails.")
                     .define("enable_blade_trail_particles", true);
+            ENABLE_WEAPON_COATING_PARTICLES = builder.comment("Show particles attached to held weapons with active powder coatings.")
+                    .define("enable_weapon_coating_particles", true);
             INIT_BURDEN = builder.comment("init burden").defineInRange("init_burden",60,10,1000);
             LEVEL_BASE =  builder.comment("level base").defineInRange("level_base",10,1,100);
             ENABLE_EQUIPMENT_WEIGHT = builder.comment("Enable equipment weight and load-based movement bonuses and penalties.")
@@ -264,6 +269,10 @@ public class LHMiracleRoadConfig {
                     .define("enable_mob_weapon_infusion", true);
             MOB_WEAPON_INFUSION_CHANCE = builder.comment("Gem infusion chance per weapon (0 to 1).")
                     .defineInRange("mob_weapon_infusion_chance", 0.15, 0.0, 1.0);
+            ENABLE_MOB_WEAPON_POWDER = builder.comment("Allow mob weapons to spawn with a permanent powder coating.")
+                    .define("enable_mob_weapon_powder", true);
+            MOB_WEAPON_POWDER_CHANCE = builder.comment("Independent powder chance per spawn weapon (0 to 1).")
+                    .defineInRange("mob_weapon_powder_chance", 0.10, 0.0, 1.0);
             builder.pop();
 
             builder.push("items loot probability");
@@ -348,7 +357,7 @@ public class LHMiracleRoadConfig {
             builder.pop();
 
             builder.push("weapon_powder");
-            POWDER_DURATION_SECONDS = builder.comment("Weapon powder coating duration in seconds.")
+            POWDER_DURATION_SECONDS = builder.comment("Player-applied powder duration in seconds. Mob spawn coatings are permanent.")
                     .defineInRange("duration_seconds", DustInfusion.DEFAULT_DURATION_SECONDS, 1, Integer.MAX_VALUE / 20);
             POWDER_MAGIC_DAMAGE = builder.comment("Bonus elemental damage from damage powders.")
                     .defineInRange("powder_magic_damage", DustInfusion.DEFAULT_MAGIC_DAMAGE, 0.0, Float.MAX_VALUE);

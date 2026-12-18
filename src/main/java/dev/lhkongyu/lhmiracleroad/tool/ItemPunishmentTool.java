@@ -235,7 +235,7 @@ public final class ItemPunishmentTool {
                 desired.putIfAbsent(id, new ActivePenalty(attribute,
                         new AttributeModifier(id, "Equipment requirement", value, operation)));
             }
-            // A slot uses only the first unmet requirement with a configured penalty.
+            // 每个槽位只应用第一条未满足且已配置惩罚的需求。
             return;
         }
     }

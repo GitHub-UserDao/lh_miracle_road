@@ -23,7 +23,7 @@ import java.util.Set;
 
 import static dev.lhkongyu.lhmiracleroad.client.render.DustCoatingAnimation.ANIMATION_TICKS;
 
-/** Samples Epic Fight JSON clips on the same clock as the server-authoritative coating animation. */
+/** 按服务端涂抹动作的时间进度采样史诗战斗的 JSON 动画片段。 */
 @Mod.EventBusSubscriber(modid = LHMiracleRoad.MODID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class EpicFightCoatingPose {
     private static final Set<String> UPPER_BODY = Set.of("Torso", "Chest", "Head",
@@ -58,7 +58,7 @@ public final class EpicFightCoatingPose {
             file = new ResourceLocation(LHMiracleRoad.MODID, "animmodels/animations/biped/" + name + ".json");
         }
 
-        // Load lazily: Epic Fight rebuilds the armature during a resource reload.
+        // 按需加载，因为史诗战斗会在资源重载时重建骨架。
         Object sample(Object rig, float progress) {
             if (failed) return null;
             try {
@@ -86,7 +86,7 @@ public final class EpicFightCoatingPose {
             var frame = DustCoatingAnimation.frame(player, partialTick);
             if (frame == null || frame.poseWeight() <= 0) return;
 
-            // Epic Fight binds the main-hand item to Tool_R even with left-handed controls.
+            // 即使玩家惯用左手，史诗战斗也会将主手物品绑定到 Tool_R。
             boolean leftWeapon = frame.powderArm() == player.getMainArm();
             Minecraft mc = Minecraft.getInstance();
             boolean first = player == mc.player && mc.options.getCameraType().isFirstPerson();
@@ -114,7 +114,7 @@ public final class EpicFightCoatingPose {
         }
     }
 
-    // Keep Epic Fight optional at compile time as well as at runtime.
+    // 编译和运行时都允许不安装史诗战斗。
     private static final class Api {
         private final Constructor<?> loader;
         private final Method owner, original, armature, load, duration, sample;
@@ -165,7 +165,7 @@ public final class EpicFightCoatingPose {
                 Object target = tracks.get(name);
                 if (target == null) continue;
                 if ("Torso".equals(name)) {
-                    // Preserve combat footwork while compensating for the hip turn above the waist.
+                    // 保留战斗步法，只在腰部以上补偿髋部转动。
                     var root = (Quaternionf) rotation.invoke(get.invoke(pose, "Root"));
                     ((Quaternionf) rotation.invoke(target)).mul(new Quaternionf(root).conjugate());
                 }

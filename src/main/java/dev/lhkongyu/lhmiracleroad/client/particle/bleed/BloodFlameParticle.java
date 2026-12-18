@@ -12,7 +12,7 @@ public final class BloodFlameParticle extends FireParticle {
                               double xd, double yd, double zd) {
         super(level, x, y, z, sprites, xd, yd, zd);
         this.quadSize = 0.20F * (0.85F + random.nextFloat() * 0.3F);
-        this.lifetime = 7; // Age zero through seven, one tick per frame.
+        this.lifetime = 7; // 从第 0 帧到第 7 帧，每刻播放一帧。
         this.gravity = -0.11F;
     }
 

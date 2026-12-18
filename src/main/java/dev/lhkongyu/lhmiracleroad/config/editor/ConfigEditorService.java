@@ -102,7 +102,7 @@ public final class ConfigEditorService {
                 next = restore ? storage(section).previous(section).document()
                         : JsonParser.parseString(json).getAsJsonObject();
             }
-            // Server-owned templates can include items and attributes of optional mods.
+            // 服务端模板可能引用可选模组的物品和属性。
             ConfigEditorValidation.validate(section, reset ? next : current.document(), next, validationRules());
             MinecraftServer server = player.getServer();
             if (section == ConfigSection.OCCUPATION) {
@@ -130,7 +130,7 @@ public final class ConfigEditorService {
         try {
             latest = storage(section).read(section);
         } catch (IOException | RuntimeException ignored) {
-            // An unreadable configuration cannot be sent back as a snapshot.
+            // 无法读取的配置不能作为快照发回客户端。
         }
         String reason = failure.getMessage();
         ConfigEditorPackets.respond(player, section, latest,

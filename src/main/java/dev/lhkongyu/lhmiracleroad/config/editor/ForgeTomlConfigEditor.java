@@ -111,7 +111,7 @@ public final class ForgeTomlConfigEditor {
         if (this == COMMON) {
             toml = SOUL_COEFFICIENT.matcher(toml).replaceAll(match -> {
                 BigDecimal value = new BigDecimal(match.group(2)).stripTrailingZeros();
-                // Keep integral coefficients as TOML floats so Forge reads them as doubles.
+                // 即使系数为整数，也要按 TOML 浮点数写入，保证 Forge 将其读取为双精度数。
                 if (value.scale() <= 0) value = value.setScale(1);
                 return match.group(1) + value.toPlainString();
             });
@@ -119,7 +119,7 @@ public final class ForgeTomlConfigEditor {
         return toml.getBytes(StandardCharsets.UTF_8);
     }
 
-    // Forge removes unknown keys during correction, so move the old base entries before loading.
+    // Forge 修正配置时会删除未知键，必须在加载前迁移旧版基础配置项。
     public static void migrateLootSettings(Path directory) {
         Path file = directory.resolve(COMMON_FILE);
         if (!Files.isRegularFile(file)) return;
@@ -169,7 +169,7 @@ public final class ForgeTomlConfigEditor {
         if (registered == null || !(registered.getConfigData() instanceof CommentedFileConfig live)) {
             throw new IOException("Forge has not loaded " + fileName);
         }
-        // NightConfig only watches file modifications, so an atomic replacement might not notify it.
+        // NightConfig 只监听文件修改事件，原子替换文件时可能收不到通知。
         live.load();
         spec.afterReload();
     }

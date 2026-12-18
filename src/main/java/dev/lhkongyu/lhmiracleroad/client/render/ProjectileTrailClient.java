@@ -3,14 +3,10 @@ package dev.lhkongyu.lhmiracleroad.client.render;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
-import dev.lhkongyu.lhmiracleroad.client.particle.common.PhotonParticleOption;
-import dev.lhkongyu.lhmiracleroad.client.particle.soul.SoulParticleOption;
 import dev.lhkongyu.lhmiracleroad.mixin.AbstractArrowTrailAccessor;
 import dev.lhkongyu.lhmiracleroad.registry.GemVisualRegistry;
-import dev.lhkongyu.lhmiracleroad.registry.ParticleRegistry;
 import dev.lhkongyu.lhmiracleroad.renderType.ItemOutlineColor;
 import dev.lhkongyu.lhmiracleroad.renderType.ProjectileTrailRenderType;
-import dev.lhkongyu.lhmiracleroad.tool.NameTool;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -19,7 +15,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ThrownTrident;
@@ -48,7 +43,7 @@ public final class ProjectileTrailClient {
         if (level == null || ItemOutlineColor.getColor(gem) == 0) return;
         Trail existing = TRAILS.get(id);
         if (existing != null && existing.uuid.equals(uuid)) return;
-        Trail trail = new Trail(uuid, gem, particleFor(gem), ticks + 20);
+        Trail trail = new Trail(uuid, gem, GemVisualRegistry.getTrailParticle(gem, ParticleTypes.POOF), ticks + 20);
         if (level.getEntity(id) instanceof Projectile projectile && uuid.equals(projectile.getUUID())) {
             trail.lastPosition = projectile.position();
         }
@@ -144,7 +139,7 @@ public final class ProjectileTrailClient {
 
     static double particleStartFraction(int flightTicks) {
         if (flightTicks < PARTICLE_DELAY_TICKS) return -1.0;
-        // Start at the current position rather than emitting along the pre-delay segment.
+        // 从当前位置开始生成粒子，跳过延迟期间已经飞过的路径。
         return flightTicks == PARTICLE_DELAY_TICKS ? 1.0 : 0.0;
     }
 
@@ -163,28 +158,6 @@ public final class ProjectileTrailClient {
             level.addParticle(particle, x, y, z, drift.x, drift.y + 0.012, drift.z);
         }
         return count;
-    }
-
-    private static ParticleOptions particleFor(String gem) {
-        return switch (gem) {
-            case NameTool.FLAME -> (SimpleParticleType) ParticleRegistry.FIRE_PARTICLE.get();
-            case NameTool.BLACK_FLAME -> ParticleRegistry.BLOCK_FIRE.get();
-            case NameTool.SAKURA -> ParticleTypes.CHERRY_LEAVES;
-            case NameTool.LIGHTNING -> (SimpleParticleType) ParticleRegistry.LIGHTNING.get();
-            case NameTool.DARK -> (SimpleParticleType) ParticleRegistry.DARK.get();
-            case NameTool.BLOOD -> (SimpleParticleType) ParticleRegistry.BLEED.get();
-            case NameTool.HOLY -> ParticleRegistry.HOLY.get();
-            case NameTool.POISON -> (SimpleParticleType) ParticleRegistry.POISON.get();
-            case NameTool.ICE -> ParticleRegistry.FROST.get();
-            case NameTool.SOUL -> new SoulParticleOption(-1);
-            case NameTool.SHARP, NameTool.HEAVY -> photonTrail(0x8A8A8A);
-            default -> GemVisualRegistry.getTrailParticle(gem, ParticleTypes.POOF);
-        };
-    }
-
-    private static PhotonParticleOption photonTrail(int rgb) {
-        return new PhotonParticleOption((rgb >> 16 & 0xFF) / 255.0F, (rgb >> 8 & 0xFF) / 255.0F,
-                (rgb & 0xFF) / 255.0F, 0.65F, 0);
     }
 
     private static final class Trail {

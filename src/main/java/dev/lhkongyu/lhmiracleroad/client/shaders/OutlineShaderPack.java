@@ -3,7 +3,7 @@ package dev.lhkongyu.lhmiracleroad.client.shaders;
 import com.mojang.logging.LogUtils;
 import java.lang.reflect.Method;
 
-/** Client-only optional API. No Iris classes in signatures, mixin targets or the mod's dependencies. */
+/** 仅客户端按需访问此接口，方法签名、Mixin 目标和模组依赖均不直接引用 Iris 类。 */
 public enum OutlineShaderPack {
     VANILLA, WORLD, SHADOW;
 

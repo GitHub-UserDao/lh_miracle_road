@@ -8,7 +8,7 @@ import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.core.particles.SimpleParticleType;
 
-public final class LightningArcParticle extends AbstractSheetParticle {
+public class LightningArcParticle extends AbstractSheetParticle {
     public LightningArcParticle(ClientLevel level, double x, double y, double z, SpriteSet sprites,
                                 double xd, double yd, double zd) {
         super(level, x, y, z, sprites, xd, yd, zd);

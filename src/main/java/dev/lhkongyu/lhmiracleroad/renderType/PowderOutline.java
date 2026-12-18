@@ -29,7 +29,7 @@ public final class PowderOutline {
                 && DustInfusion.getActive(stack, level.getGameTime()) != null;
     }
 
-    /** A deferred outline must never draw unmasked copies over a finished scene. */
+    /** 延迟绘制描边时，已合成的画面上不能出现未经遮罩裁剪的模型副本。 */
     public static boolean prepareOutline(Matrix4f pose, MultiBufferSource buffers, boolean trident, int color,
                                          boolean powder, Consumer<VertexConsumer> emitModel) {
         if (!powder && !DeferredItemOutlines.drawing()) return true;
@@ -47,7 +47,7 @@ public final class PowderOutline {
         if (size < 1.0E-6F) return;
 
         Projection projection = new Projection(pose.m30(), pose.m31(), 1.0F / size);
-        // The falloff is zero at both endpoints. The existing gem layer draws the inner outline.
+        // 衰减曲线两端的值均为零，内描边由原有宝石图层绘制。
         for (int ring = SHELL_COUNT - 2; ring > 0; ring--) {
             float radius = ring / (float) (SHELL_COUNT - 1);
             float offset = (0.1F + 0.9F * radius) * size * MAX_REACH;

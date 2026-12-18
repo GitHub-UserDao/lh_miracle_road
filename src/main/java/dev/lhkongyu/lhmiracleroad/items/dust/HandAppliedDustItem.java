@@ -67,12 +67,12 @@ public abstract class HandAppliedDustItem extends Item {
                 || !canCoat(player, powder, target)) return false;
 
         if (player instanceof ServerPlayer serverPlayer && isCoating(serverPlayer)) return true;
-        // Creative inventory edits are submitted by the client as slot updates.
+        // 创造模式下的物品栏编辑由客户端以槽位更新的形式提交。
         if (!player.level().isClientSide || player.getAbilities().instabuild) {
             ItemStack result = target.copy();
             apply(result, player.level().getGameTime());
             if (!slot.mayPlace(result)) return false;
-            // Match the actual stack before replacing it, even when both hands hold identical weapons.
+            // 即使双手持有相同武器，替换前也要核对实际操作的物品堆。
             InteractionHand weaponHand = target == player.getMainHandItem() ? InteractionHand.MAIN_HAND
                     : target == player.getOffhandItem() ? InteractionHand.OFF_HAND : null;
             slot.setByPlayer(result);
@@ -118,7 +118,7 @@ public abstract class HandAppliedDustItem extends Item {
         }
 
         if (gameTime < coating.endTick() - SETTLE_LEAD_TICKS) return;
-        // Keep this use active through the recovery pose so another swipe cannot start early.
+        // 收招结束前保持使用状态，防止提前开始下一次涂抹。
         COATINGS.put(player, coating.markSettled());
         coating.item().apply(coating.target(), gameTime);
         coating.item().consumeDust(player, coating.powder());
