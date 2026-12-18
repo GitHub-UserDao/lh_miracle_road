@@ -2,6 +2,7 @@ package dev.lhkongyu.lhmiracleroad.mixin;
 
 
 import dev.lhkongyu.lhmiracleroad.attributes.AttributeInstanceAccess;
+import dev.lhkongyu.lhmiracleroad.items.dust.DustInfusion;
 import dev.lhkongyu.lhmiracleroad.abnormal.AbnormalTool;
 import dev.lhkongyu.lhmiracleroad.attributes.LHMiracleRoadAttributes;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttributeProvider;
@@ -90,7 +91,8 @@ public abstract class LivingEntityMixin {
 			if (source.is(DamageTypeTags.IS_PROJECTILE)) {
 				var attribute = ((AttributeInstanceAccess) player.getAttribute(LHMiracleRoadAttributes.RANGED_DAMAGE));
                 if (attribute != null) {
-                    damage = (float) attribute.lh_miracle_road$computeIncreasedValueForInitial(damage);
+                    damage = (float) attribute.lh_miracle_road$computeIncreasedValueForInitial(damage,
+                            DustInfusion.rangedAdjustment(player, source.getDirectEntity()));
                 }
             }
 		}

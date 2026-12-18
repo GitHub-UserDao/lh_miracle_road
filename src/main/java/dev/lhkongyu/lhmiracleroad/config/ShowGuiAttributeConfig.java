@@ -28,7 +28,7 @@ import java.util.Locale;
 public final class ShowGuiAttributeConfig {
     public static final String KEY = "show_gui_attribute";
     public static final String FILE_NAME = KEY + ".json";
-    private static final String DEFAULT_RESOURCE = "/data/lhmiracleroad/showGuiAttribute/attribute.json";
+    private static final String DEFAULT_RESOURCE = "/defaults/" + LHMiracleRoad.MODID + "/" + FILE_NAME;
     private static volatile List<Entry> entries = List.of();
 
     private ShowGuiAttributeConfig() {}

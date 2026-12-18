@@ -8,6 +8,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -58,6 +60,37 @@ public abstract class HandAppliedDustItem extends Item {
                 && canApply(target, player.level().getGameTime());
     }
 
+    @Override
+    public boolean overrideStackedOnOther(ItemStack powder, Slot slot, ClickAction action, Player player) {
+        ItemStack target = slot.getItem();
+        if (powder.isEmpty() || target.isEmpty() || !slot.isActive() || !slot.allowModification(player)
+                || !canCoat(player, powder, target)) return false;
+
+        if (player instanceof ServerPlayer serverPlayer && isCoating(serverPlayer)) return true;
+        // Creative inventory edits are submitted by the client as slot updates.
+        if (!player.level().isClientSide || player.getAbilities().instabuild) {
+            ItemStack result = target.copy();
+            apply(result, player.level().getGameTime());
+            if (!slot.mayPlace(result)) return false;
+            // Match the actual stack before replacing it, even when both hands hold identical weapons.
+            InteractionHand weaponHand = target == player.getMainHandItem() ? InteractionHand.MAIN_HAND
+                    : target == player.getOffhandItem() ? InteractionHand.OFF_HAND : null;
+            slot.setByPlayer(result);
+            if (weaponHand != null) {
+                DustCoatingAnimationMessage.playFromInventory(player, otherHand(weaponHand), powder,
+                        result.getItem(), animationColorKey());
+            }
+            consumeDust(player, powder);
+        }
+        return true;
+    }
+
+    private void consumeDust(Player player, ItemStack powder) {
+        if (!player.getAbilities().instabuild) powder.shrink(1);
+        player.getInventory().setChanged();
+        if (player instanceof ServerPlayer serverPlayer) serverPlayer.awardStat(Stats.ITEM_USED.get(this));
+    }
+
     public static void startCoating(ServerPlayer player, InteractionHand hand) {
         if (isCoating(player) || !canCoat(player, hand)) return;
         ItemStack powder = player.getItemInHand(hand);
@@ -88,9 +121,7 @@ public abstract class HandAppliedDustItem extends Item {
         // Keep this use active through the recovery pose so another swipe cannot start early.
         COATINGS.put(player, coating.markSettled());
         coating.item().apply(coating.target(), gameTime);
-        if (!player.getAbilities().instabuild) coating.powder().shrink(1);
-        player.getInventory().setChanged();
-        player.awardStat(Stats.ITEM_USED.get(coating.item()));
+        coating.item().consumeDust(player, coating.powder());
     }
 
     @SubscribeEvent

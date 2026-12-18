@@ -1,0 +1,19 @@
+{
+  "soul_items": {
+    "lhmiracleroad:soon_elapse_soul": 100,
+    "lhmiracleroad:incomplete_soul": 300,
+    "lhmiracleroad:large_block_soul": 1000,
+    "lhmiracleroad:stray_large_block_soul": 1500,
+    "lhmiracleroad:adventurer_large_block_soul": 2000,
+    "lhmiracleroad:unknown_soldier_soul": 4000,
+    "lhmiracleroad:unknown_soldier_large_block_soul": 8000,
+    "lhmiracleroad:exhausted_knight_soul": 15000,
+    "lhmiracleroad:exhausted_general_soul": 30000,
+    "lhmiracleroad:liege_soul": 50000,
+    "lhmiracleroad:king_soul": 100000
+  },
+  "death_soul": {
+    "soul_multiplier": 2.5,
+    "skill_points": 2
+  }
+}

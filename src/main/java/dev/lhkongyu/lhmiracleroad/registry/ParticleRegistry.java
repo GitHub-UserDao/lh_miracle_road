@@ -41,6 +41,7 @@ public class ParticleRegistry {
     public static final RegistryObject<ParticleType<SimpleParticleType>> BLEED_GROUND;
     public static final RegistryObject<ParticleType<PhotonParticleOption>> PHOTON;
     public static final RegistryObject<ParticleType<SimpleParticleType>> LIGHTNING;
+    public static final RegistryObject<SimpleParticleType> LIGHTNING_ARC;
     public static final RegistryObject<ParticleType<SimpleParticleType>> POISON;
     public static final RegistryObject<ParticleType<SimpleParticleType>> DARK;
     public static final RegistryObject<ParticleType<SimpleParticleType>> SNOW_FLAKE;
@@ -95,6 +96,7 @@ public class ParticleRegistry {
             }
         });
         LIGHTNING = PARTICLE_TYPES.register("lightning", () -> new SimpleParticleType(false));
+        LIGHTNING_ARC = PARTICLE_TYPES.register("lightning_arc", () -> new SimpleParticleType(false));
         POISON = PARTICLE_TYPES.register("poison", () -> new SimpleParticleType(false));
         DARK = PARTICLE_TYPES.register("dark", () -> new SimpleParticleType(false));
         SNOW_FLAKE = PARTICLE_TYPES.register("snow", () -> new SimpleParticleType(false));

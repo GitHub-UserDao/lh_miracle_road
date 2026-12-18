@@ -4,6 +4,7 @@ import dev.lhkongyu.lhmiracleroad.client.render.DustCoatingAnimation;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
@@ -15,10 +16,10 @@ import java.util.UUID;
 import java.util.function.Supplier;
 
 public record DustCoatingAnimationMessage(int playerId, UUID playerUuid, InteractionHand powderHand,
-                                         ItemStack powder, int weaponId, String gem) {
+                                         ItemStack powder, int weaponId, String gem, boolean fromInventory) {
     public DustCoatingAnimationMessage(FriendlyByteBuf buffer) {
         this(buffer.readVarInt(), buffer.readUUID(), buffer.readEnum(InteractionHand.class),
-                buffer.readItem(), buffer.readVarInt(), buffer.readUtf(24));
+                buffer.readItem(), buffer.readVarInt(), buffer.readUtf(24), buffer.readBoolean());
     }
 
     public void encode(FriendlyByteBuf buffer) {
@@ -28,6 +29,7 @@ public record DustCoatingAnimationMessage(int playerId, UUID playerUuid, Interac
         buffer.writeItem(powder);
         buffer.writeVarInt(weaponId);
         buffer.writeUtf(gem, 24);
+        buffer.writeBoolean(fromInventory);
     }
 
     public void handle(Supplier<NetworkEvent.Context> context) {
@@ -36,15 +38,27 @@ public record DustCoatingAnimationMessage(int playerId, UUID playerUuid, Interac
     }
 
     public static void play(ServerPlayer player, InteractionHand powderHand, ItemStack powder, Item weapon, String gem) {
-        send(player, powderHand, powder.copyWithCount(1), Item.getId(weapon), gem);
+        send(player, powderHand, powder.copyWithCount(1), Item.getId(weapon), gem, false);
+    }
+
+    public static void playFromInventory(Player player, InteractionHand powderHand, ItemStack powder, Item weapon, String gem) {
+        if (player instanceof ServerPlayer serverPlayer) {
+            send(serverPlayer, powderHand, powder.copyWithCount(1), Item.getId(weapon), gem, true);
+        } else if (player.level().isClientSide && player.getAbilities().instabuild) {
+            // Creative inventory clicks only send slot updates to the server.
+            var message = new DustCoatingAnimationMessage(player.getId(), player.getUUID(), powderHand,
+                    powder.copyWithCount(1), Item.getId(weapon), gem, true);
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> DustCoatingAnimation.startCreative(message));
+        }
     }
 
     public static void cancel(ServerPlayer player, InteractionHand powderHand) {
-        send(player, powderHand, ItemStack.EMPTY, 0, "");
+        send(player, powderHand, ItemStack.EMPTY, 0, "", false);
     }
 
-    private static void send(ServerPlayer player, InteractionHand powderHand, ItemStack powder, int weaponId, String gem) {
+    private static void send(ServerPlayer player, InteractionHand powderHand, ItemStack powder, int weaponId, String gem,
+                             boolean fromInventory) {
         PlayerChannel.channel.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player),
-                new DustCoatingAnimationMessage(player.getId(), player.getUUID(), powderHand, powder, weaponId, gem));
+                new DustCoatingAnimationMessage(player.getId(), player.getUUID(), powderHand, powder, weaponId, gem, fromInventory));
     }
 }

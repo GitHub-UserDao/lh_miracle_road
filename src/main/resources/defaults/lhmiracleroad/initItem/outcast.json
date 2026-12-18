@@ -1,0 +1,13 @@
+{
+  "occupation_id": "outcast",
+  "occupationItems": [
+    {
+      "item": "minecraft:bread",
+      "quantity": 6,
+      "is_split": false,
+      "is_wear": false,
+      "is_deputy": false,
+      "is_main_hand": false
+    }
+  ]
+}

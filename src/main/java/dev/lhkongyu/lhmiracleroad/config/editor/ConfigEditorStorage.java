@@ -7,6 +7,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
+import dev.lhkongyu.lhmiracleroad.config.BundledDefaults;
 import dev.lhkongyu.lhmiracleroad.config.ShowGuiAttributeConfig;
 import dev.lhkongyu.lhmiracleroad.config.occupation.OccupationConfig;
 import dev.lhkongyu.lhmiracleroad.config.SoulItemConfig;
@@ -72,6 +73,65 @@ final class ConfigEditorStorage {
         return snapshot(section, readFiles(section));
     }
 
+    JsonObject defaults(ConfigSection section) throws IOException {
+        // TOML files are defined by ForgeConfigSpec. An empty input selects the registered defaults.
+        if (section == ConfigSection.COMMON || section == ConfigSection.CLIENT) {
+            return snapshot(section, Map.of()).document();
+        }
+        Map<Path, byte[]> files = new TreeMap<>();
+        switch (section) {
+            case OCCUPATION -> readBundledDirectory(section, OCCUPATIONS, files);
+            case EQUIPMENT -> readBundledDirectory(section, EQUIPMENT, files);
+            case STRENGTHEN -> {
+                for (String key : STRENGTHEN_KEYS) readBundled(STRENGTHEN.resolve(key + ".json"), files);
+            }
+            case WEAPON_TYPES -> readBundled(WEAPON_TYPES, files);
+            case TROPHY -> {
+                for (String key : TROPHY_KEYS) readBundled(TROPHIES.resolve(key + ".json"), files);
+            }
+            case SOUL -> readBundled(SOUL, files);
+            case SHOW_GUI_ATTRIBUTE -> readBundled(SHOW_GUI_ATTRIBUTE, files);
+            case CURIO -> {
+                for (var profile : CurioConfig.profiles()) readBundled(profile.file(), files);
+            }
+            default -> throw new IOException("Missing default config for " + section);
+        }
+        return snapshot(section, files).document();
+    }
+
+    private static void readBundled(Path file, Map<Path, byte[]> files) throws IOException {
+        try (var input = BundledDefaults.open(pathString(file))) {
+            files.put(file, input.readAllBytes());
+        }
+    }
+
+    private static void readBundledDirectory(ConfigSection section, Path directory, Map<Path, byte[]> files)
+            throws IOException {
+        Path source = BundledDefaults.directory(directory.toString());
+        try (var paths = Files.walk(source)) {
+            for (Path path : paths.filter(Files::isRegularFile).toList()) {
+                Path file = directory.resolve(source.relativize(path).toString());
+                if (isSectionFile(section, file)) files.put(file, Files.readAllBytes(path));
+            }
+        }
+        if (files.isEmpty()) throw new IOException("No bundled defaults for " + section);
+    }
+
+    synchronized JsonObject withOccupationDefault(String id, String revision) throws IOException {
+        Map<Path, byte[]> files = readFiles(ConfigSection.OCCUPATION);
+        checkRevision(revision, files);
+        // Keep the other jobs in their original format, including legacy jobs in shared files.
+        JsonObject jobs = new JsonObject();
+        indexOccupations(jobs, parseOccupationFiles(files));
+        if (!jobs.has(id)) throw new IllegalArgumentException("职业不存在 / Unknown occupation");
+        JsonElement template = defaults(ConfigSection.OCCUPATION).get(id);
+        if (template == null) {
+            throw new IllegalArgumentException("该职业没有默认配置 / No bundled defaults for " + id);
+        }
+        jobs.add(id, template);
+        return jobs;
+    }
+
     synchronized boolean canRestore(ConfigSection section) throws IOException {
         return fileAttributes(backupPath(section)) != null;
     }
@@ -119,7 +179,11 @@ final class ConfigEditorStorage {
     private Snapshot snapshot(ConfigSection section, Map<Path, byte[]> files) throws IOException {
         JsonObject document = new JsonObject();
         switch (section) {
-            case OCCUPATION -> indexOccupations(document, parseOccupationFiles(files));
+            case OCCUPATION -> {
+                indexOccupations(document, parseOccupationFiles(files));
+                // Leave planSave's original file trees untouched so legacy rows migrate on save.
+                document.entrySet().forEach(entry -> OccupationConfig.normalizeRewards(entry.getValue().getAsJsonObject()));
+            }
             case SHOW_GUI_ATTRIBUTE -> document.add(ShowGuiAttributeConfig.KEY, displayedAttributes(files));
             case STRENGTHEN -> readArrays(document, files, STRENGTHEN, STRENGTHEN_KEYS);
             case WEAPON_TYPES -> {
@@ -288,11 +352,7 @@ final class ConfigEditorStorage {
     private static void addOccupation(JsonObject document, JsonElement entry) {
         String id = occupationId(entry);
         if (id == null) return;
-        JsonObject job = entry.getAsJsonObject();
-        if (!job.has("levelRewards") || job.get("levelRewards").isJsonNull()) {
-            job.add("levelRewards", OccupationConfig.defaultLevelRewardJson());
-        }
-        document.add(id, job);
+        document.add(id, entry);
     }
 
     private static String occupationId(JsonElement entry) {

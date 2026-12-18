@@ -1,0 +1,6 @@
+{
+  "automatic_restore": 2,
+  "kill_restore": 4,
+  "percentage_recovery": 0.025,
+  "absorption_upper_limit": 0.45
+}

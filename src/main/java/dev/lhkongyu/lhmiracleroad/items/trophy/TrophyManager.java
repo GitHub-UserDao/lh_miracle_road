@@ -5,6 +5,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
+import dev.lhkongyu.lhmiracleroad.config.BundledDefaults;
 import dev.lhkongyu.lhmiracleroad.data.loot.LootEquipmentUpgrades;
 import dev.lhkongyu.lhmiracleroad.items.TrophyItem;
 import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
@@ -20,7 +21,6 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 import java.io.IOException;
 import java.io.Reader;
-import java.io.Writer;
 import java.lang.reflect.Type;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -73,9 +73,7 @@ public class TrophyManager {
     //初始化读取数据
     private static List<TrophyData> loadType(String type) throws IOException {
         Path file = PATH.resolve(type + ".json");
-        if (!Files.exists(file)) {
-            saveDefault(type, file);
-        }
+        BundledDefaults.install("trophy/" + type + ".json", file);
         try (Reader reader = Files.newBufferedReader(file)) {
             List<TrophyData> data = GSON.fromJson(reader, GROUPS);
             if (data == null)
@@ -88,25 +86,6 @@ public class TrophyManager {
         }
     }
 
-    //初始生成 json文件
-    private static void saveDefault(String type, Path file) throws IOException {
-        List<TrophyData> data = switch (type){
-            case NameTool.COMMON -> TrophyTool.setCommon();
-            case NameTool.EXQUISITE -> TrophyTool.setExquisite();
-            case NameTool.RARE -> TrophyTool.setRare();
-            case NameTool.EPIC -> TrophyTool.setEpic();
-            case NameTool.LEGEND -> TrophyTool.setLegend();
-            default -> new ArrayList<>();
-        };
-
-        if (data.isEmpty()) return;
-
-        try (Writer writer = Files.newBufferedWriter(file)) {
-            GSON.toJson(data, writer);
-        }
-    }
-
-    //获取物品
     public static List<ItemStack> getRewards(String type, float luck) {
 
         List<TrophyData> groups = TrophyManager.data.get(type);

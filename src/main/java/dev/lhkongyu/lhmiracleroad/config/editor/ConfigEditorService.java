@@ -71,14 +71,19 @@ public final class ConfigEditorService {
     }
 
     static void save(ServerPlayer player, ConfigSection section, String revision, String json) {
-        edit(player, section, revision, json);
+        edit(player, section, revision, json, null);
     }
 
     static void restore(ServerPlayer player, ConfigSection section, String revision) {
-        edit(player, section, revision, null);
+        edit(player, section, revision, null, null);
     }
 
-    private static void edit(ServerPlayer player, ConfigSection section, String revision, String json) {
+    static void resetDefaults(ServerPlayer player, ConfigSection section, String revision, String occupationId) {
+        edit(player, section, revision, null, occupationId);
+    }
+
+    private static void edit(ServerPlayer player, ConfigSection section, String revision, String json, String defaultsTarget) {
+        boolean reset = defaultsTarget != null;
         if (section == ConfigSection.CLIENT || !player.hasPermissions(2)) return;
         try {
             var current = storage(section).read(section);
@@ -87,22 +92,31 @@ public final class ConfigEditorService {
                         "配置已被修改，请重新加载并对照差异 / Configuration changed. Reload to compare.", false);
                 return;
             }
-            JsonObject next = json == null ? storage(section).previous(section).document()
-                    : JsonParser.parseString(json).getAsJsonObject();
-            ConfigEditorValidation.validate(section, current.document(), next, validationRules());
+            boolean restore = json == null && !reset;
+            JsonObject next;
+            if (reset) {
+                next = section == ConfigSection.OCCUPATION
+                        ? storage(section).withOccupationDefault(defaultsTarget, revision)
+                        : storage(section).defaults(section);
+            } else {
+                next = restore ? storage(section).previous(section).document()
+                        : JsonParser.parseString(json).getAsJsonObject();
+            }
+            // Server-owned templates can include items and attributes of optional mods.
+            ConfigEditorValidation.validate(section, reset ? next : current.document(), next, validationRules());
             MinecraftServer server = player.getServer();
             if (section == ConfigSection.OCCUPATION) {
                 checkOccupationReferences(server, current.document(), next);
             }
             var oldModifiers = capturesEquipment(section) ? equipmentModifiers(server) : Map.<ServerPlayer, Map<ModifierKey, AttributeModifier>>of();
-            var updated = json == null ? storage(section).restore(section, revision, () -> reloadConfig(section))
+            var updated = restore ? storage(section).restore(section, revision, () -> reloadConfig(section))
                     : storage(section).save(section, revision, next, () -> reloadConfig(section));
             if (section != ConfigSection.COMMON || !current.document().get("base").equals(next.get("base"))) {
                 publish(section, server, oldModifiers);
             }
             ConfigEditorPackets.respond(player, section, updated, "", false);
             LHMiracleRoad.LOGGER.info("{} {} {} configuration", player.getGameProfile().getName(),
-                    json == null ? "restored" : "edited", section);
+                    reset ? "reset to defaults" : restore ? "restored" : "edited", section);
         } catch (IOException | RuntimeException failure) {
             fail(player, section, failure, false);
         }

@@ -67,6 +67,7 @@ public final class ConfigEditorScreen extends Screen {
     private Button changesButton;
     private Button discardButton;
     private Button restoreButton;
+    private Button defaultsButton;
     private Button saveButton;
     private Button previousButton;
     private Button nextButton;
@@ -129,11 +130,12 @@ public final class ConfigEditorScreen extends Screen {
             return;
         }
         try {
-            boolean accept = status.isBlank() && (operation == Operation.SAVE || operation == Operation.RESTORE);
+            boolean accept = status.isBlank() && (operation == Operation.SAVE || operation == Operation.RESTORE || operation == Operation.DEFAULTS);
             page.draft.receive(revision, JsonParser.parseString(json).getAsJsonObject(), accept);
             if (accept) {
                 page.invalidNumbers.clear();
-                page.message = operation == Operation.RESTORE ? words("Previous version restored.", "已恢复上一版。")
+                page.message = operation == Operation.DEFAULTS ? words("Defaults restored.", "已恢复默认配置。")
+                        : operation == Operation.RESTORE ? words("Previous version restored.", "已恢复上一版。")
                         : responseSection == ConfigSection.CLIENT
                         ? words("Saved to this client.", "已保存到本机。")
                         : words("Saved to server.", "已保存到服务器。");
@@ -191,15 +193,17 @@ public final class ConfigEditorScreen extends Screen {
         addButton = button(words("Add", "添加"), right - 135, navigationY + 21, 59, this::addEntry);
         reloadButton = button(words("Reload", "重新读取"), right - 72, navigationY + 21, 62, () -> request(section));
 
-        int footerWidth = (panelWidth - 18) / 4;
+        int footerWidth = (panelWidth - 18) / 5;
         int footerY = height - 31;
         changesButton = button(words("Changes", "变更"), left + 9, footerY, footerWidth - 3,
                 () -> show(Mode.CHANGES));
         discardButton = button(words("Discard", "丢弃"), left + 9 + footerWidth, footerY, footerWidth - 3,
                 this::discard);
-        restoreButton = button(words("Restore", "恢复"), left + 9 + footerWidth * 2, footerY, footerWidth - 3,
+        restoreButton = button(words("Previous", "上一版"), left + 9 + footerWidth * 2, footerY, footerWidth - 3,
                 this::restore);
-        saveButton = button(words("Save", "保存"), left + 9 + footerWidth * 3, footerY, footerWidth - 3, this::save);
+        defaultsButton = button(words("Defaults", "恢复默认"), left + 9 + footerWidth * 3, footerY, footerWidth - 3,
+                this::resetDefaults);
+        saveButton = button(words("Save", "保存"), left + 9 + footerWidth * 4, footerY, footerWidth - 3, this::save);
         refreshRows();
     }
 
@@ -288,6 +292,7 @@ public final class ConfigEditorScreen extends Screen {
             ClientConfigEditor.Snapshot snapshot = switch (operation) {
                 case LOAD -> ClientConfigEditor.read();
                 case SAVE -> ClientConfigEditor.save(state.draft.revision, state.draft.document);
+                case DEFAULTS -> ClientConfigEditor.resetDefaults(state.draft.revision);
                 case RESTORE -> ClientConfigEditor.restore(state.draft.revision);
                 default -> throw new IllegalArgumentException("No client configuration operation");
             };
@@ -749,6 +754,22 @@ public final class ConfigEditorScreen extends Screen {
                 });
     }
 
+    private void resetDefaults() {
+        ConfigSection selected = section;
+        Page page = page();
+        Component title = words("Restore defaults for ", "恢复默认配置 · ").copy().append(subsectionLabel(selected));
+        confirm(title, words("Replace the entire selected category and discard its draft? Other categories stay unchanged.",
+                "确定重置该分类的全部设置并丢弃该分类草稿？其他分类不受影响。"), () -> {
+            if (selected == ConfigSection.CLIENT) {
+                updateClientConfig(Operation.DEFAULTS);
+                return;
+            }
+            page.pending = Operation.DEFAULTS;
+            ConfigEditorPackets.resetDefaults(selected, page.draft.revision);
+            refreshRows();
+        });
+    }
+
     private void restore() {
         ConfigSection selected = section;
         Page page = page();
@@ -811,6 +832,7 @@ public final class ConfigEditorScreen extends Screen {
         reloadButton.active = mode == Mode.EDIT && page.pending == Operation.NONE;
         changesButton.active = loaded && mode != Mode.CHANGES;
         discardButton.active = ready && page.dirty;
+        defaultsButton.active = ready && !page.conflicted;
         restoreButton.active = ready && !page.conflicted && (section != ConfigSection.CLIENT || page.localCanRestore);
         saveButton.active = ready && page.dirty && !page.invalid && !page.conflicted;
         copyHeldButton.active = heldItemId() != null;
@@ -878,7 +900,7 @@ public final class ConfigEditorScreen extends Screen {
     void requestClose(Screen current) {
         Minecraft minecraft = Minecraft.getInstance();
         if (occupationEditor.hasPendingWrite()
-                || pages.values().stream().anyMatch(page -> page.pending == Operation.SAVE || page.pending == Operation.RESTORE)) {
+                || pages.values().stream().anyMatch(page -> page.pending == Operation.SAVE || page.pending == Operation.RESTORE || page.pending == Operation.DEFAULTS)) {
             return;
         }
         if (occupationEditor.hasDraft() || pages.values().stream().anyMatch(page -> page.draft.dirty())) {
@@ -1131,7 +1153,7 @@ public final class ConfigEditorScreen extends Screen {
 
     private enum Mode { EDIT, CHANGES }
 
-    private enum Operation { NONE, LOAD, SAVE, RESTORE }
+    private enum Operation { NONE, LOAD, SAVE, RESTORE, DEFAULTS }
 
     private static final class Page {
         final ConfigEditorDraft draft = new ConfigEditorDraft();

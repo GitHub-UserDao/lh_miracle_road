@@ -1,0 +1,66 @@
+{
+  "occupation_id": "mage",
+  "occupationItems": [
+    {
+      "item": "minecraft:leather_chestplate",
+      "quantity": 1,
+      "tag": "{Damage:0}",
+      "is_split": false,
+      "is_wear": true,
+      "is_deputy": false,
+      "is_main_hand": false
+    },
+    {
+      "item": "minecraft:leather_boots",
+      "quantity": 1,
+      "tag": "{Damage:0}",
+      "is_split": false,
+      "is_wear": true,
+      "is_deputy": false,
+      "is_main_hand": false
+    },
+    {
+      "item": "minecraft:leather_leggings",
+      "quantity": 1,
+      "tag": "{Damage:0}",
+      "is_split": false,
+      "is_wear": true,
+      "is_deputy": false,
+      "is_main_hand": false
+    },
+    {
+      "item": "minecraft:leather_helmet",
+      "quantity": 1,
+      "tag": "{Damage:0}",
+      "is_split": false,
+      "is_wear": true,
+      "is_deputy": false,
+      "is_main_hand": false
+    },
+    {
+      "item": "minecraft:bread",
+      "quantity": 12,
+      "is_split": false,
+      "is_wear": false,
+      "is_deputy": false,
+      "is_main_hand": false
+    },
+    {
+      "item": "irons_spellbooks:copper_spell_book",
+      "quantity": 1,
+      "tag": "{ISB_spellbook:{activeSpellIndex:0,spellSlots:4,spells:[{level:1,sid:\"irons_spellbooks:firebolt\",slot:0}]}}",
+      "is_split": false,
+      "is_wear": false,
+      "is_deputy": false,
+      "is_main_hand": true
+    },
+    {
+      "item": "ars_nouveau:novice_spell_book",
+      "quantity": 1,
+      "is_split": false,
+      "is_wear": false,
+      "is_deputy": false,
+      "is_main_hand": false
+    }
+  ]
+}

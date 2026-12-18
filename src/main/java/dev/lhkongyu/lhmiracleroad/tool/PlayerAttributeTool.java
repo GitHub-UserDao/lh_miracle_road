@@ -142,7 +142,7 @@ public class PlayerAttributeTool {
                                           PlayerOccupationAttribute data, boolean recoverHealth) {
         int initial = data.getInitialOccupationLevel() == null ? data.getOccupationLevel() : data.getInitialOccupationLevel();
         int index = 0;
-        for (OccupationConfig.LevelReward reward : occupation.getLevelRewards()) {
+        for (OccupationConfig.LevelReward reward : occupation.allLevelRewards()) {
             int row = index++;
             if (reward == null || reward.attribute_id() == null) continue;
             Attribute attribute = LHMiracleRoadTool.stringConversionAttribute(reward.attribute_id());

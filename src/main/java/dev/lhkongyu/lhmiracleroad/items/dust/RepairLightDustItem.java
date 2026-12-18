@@ -35,5 +35,6 @@ public final class RepairLightDustItem extends HandAppliedDustItem {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("tooltip.lhmiracleroad.repair_light_dust", skillKey(), REPAIR_PERCENT));
+        tooltip.add(Component.translatable("tooltip.lhmiracleroad.dust_inventory"));
     }
 }

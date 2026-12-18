@@ -7,6 +7,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
+import dev.lhkongyu.lhmiracleroad.config.BundledDefaults;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -51,15 +52,15 @@ public class InitItemConfig {
         try {
             Files.createDirectories(PATH);
 
-            List<Path> files = findJsonFiles();
+            List<Path> files = findJsonFiles(PATH);
             if (files.isEmpty()) {
-                for (OccupationInitItem initItem : createDefaults()) {
-                    if (initItem == null || initItem.occupation_id == null || initItem.occupation_id.isBlank()) {
-                        continue;
-                    }
-                    writeFile(PATH.resolve(initItem.occupation_id + ".json"), initItem);
+                Path defaults = BundledDefaults.directory("initItem");
+                for (Path source : findJsonFiles(defaults)) {
+                    Path target = PATH.resolve(defaults.relativize(source).toString());
+                    Files.createDirectories(target.getParent());
+                    Files.copy(source, target);
                 }
-                files = findJsonFiles();
+                files = findJsonFiles(PATH);
             }
 
             replace(readAll(files));
@@ -89,8 +90,8 @@ public class InitItemConfig {
         INIT_ITEM_BY_OCCUPATION_ID.putAll(loaded);
     }
 
-    private static List<Path> findJsonFiles() throws IOException {
-        try (Stream<Path> paths = Files.walk(PATH)) {
+    private static List<Path> findJsonFiles(Path directory) throws IOException {
+        try (Stream<Path> paths = Files.walk(directory)) {
             return paths
                     .filter(Files::isRegularFile)
                     .filter(path -> path.getFileName().toString().endsWith(".json"))
@@ -241,77 +242,11 @@ public class InitItemConfig {
         }
     }
 
-    private static List<OccupationInitItem> createDefaults() {
-        return List.of(
-                createInitItem("assassin",
-                        item("minecraft:iron_sword", 1, false, false, false,true),
-                        item("epicfight:iron_dagger", 2, true, false, false),
-                        item("minecraft:bread", 12, false, false, false),
-                        item("minecraft:chainmail_helmet", 1, false, true, false),
-                        item("minecraft:chainmail_chestplate", 1, false, true, false),
-                        item("minecraft:chainmail_leggings", 1, false, true, false),
-                        item("minecraft:chainmail_boots", 1, false, true, false)
-                ),
-                createInitItem("knight",
-                        item("minecraft:iron_sword", 1, false, false, false,true),
-                        item("epicfight:iron_longsword", 1, false, false, false),
-                        item("minecraft:bread", 12, false, false, false),
-                        item("minecraft:iron_helmet", 1, false, true, false),
-                        item("minecraft:iron_chestplate", 1, false, true, false),
-                        item("minecraft:iron_leggings", 1, false, true, false),
-                        item("minecraft:iron_boots", 1, false, true, false),
-                        item("minecraft:shield", 1, false, false, true)
-                ),
-                createInitItem("mage",
-                        item("minecraft:leather_chestplate", 1, "{Damage:0}", false, true, false),
-                        item("minecraft:leather_boots", 1, "{Damage:0}", false, true, false),
-                        item("minecraft:leather_leggings", 1, "{Damage:0}", false, true, false),
-                        item("minecraft:leather_helmet", 1, "{Damage:0}", false, true, false),
-                        item("minecraft:bread", 12, false, false, false),
-                        item("irons_spellbooks:copper_spell_book", 1, "{ISB_spellbook:{activeSpellIndex:0,spellSlots:4,spells:[{level:1,sid:\"irons_spellbooks:firebolt\",slot:0}]}}", false, false, false,true),
-                        item("ars_nouveau:novice_spell_book", 1, false, false, false)
-                ),
-                createInitItem("outcast",
-                        item("minecraft:bread", 6, false, false, false)
-                ),
-                createInitItem("samurai",
-                        item("minecraft:iron_sword", 1, false, false, false,true),
-                        item("epicfight:iron_tachi", 1, false, false, false),
-                        item("minecraft:bread", 12, false, false, false),
-                        item("minecraft:iron_helmet", 1, false, true, false),
-                        item("minecraft:iron_chestplate", 1, false, true, false),
-                        item("minecraft:iron_leggings", 1, false, true, false),
-                        item("minecraft:iron_boots", 1, false, true, false)
-                ),
-                createInitItem("ranger",
-                        item("minecraft:bow", 1, false, false, false,true),
-                        item("minecraft:arrow", 24, false, false, false),
-                        item("minecraft:bread", 12, false, false, false),
-                        item("minecraft:leather_helmet", 1, false, true, false),
-                        item("minecraft:leather_chestplate", 1, false, true, false),
-                        item("minecraft:leather_leggings", 1, false, true, false),
-                        item("minecraft:leather_boots", 1, false, true, false)
-                )
-        );
-    }
-
     private static OccupationInitItem createInitItem(String occupationId, OccupationItem... items) {
         OccupationInitItem initItem = new OccupationInitItem();
         initItem.occupation_id = occupationId;
         initItem.occupationItems = List.of(items);
         return initItem;
-    }
-
-    private static OccupationItem item(String item, int quantity, boolean isSplit, boolean isWear, boolean isDeputy) {
-        return item(item, quantity, null, isSplit, isWear, isDeputy,false);
-    }
-
-    private static OccupationItem item(String item, int quantity, String tag, boolean isSplit, boolean isWear, boolean isDeputy) {
-        return item(item, quantity, tag, isSplit, isWear, isDeputy,false);
-    }
-
-    private static OccupationItem item(String item, int quantity, boolean isSplit, boolean isWear, boolean isDeputy,boolean isMainHand) {
-        return item(item, quantity, null, isSplit, isWear, isDeputy,isMainHand);
     }
 
     private static OccupationItem item(String item, int quantity, String tag, boolean isSplit, boolean isWear, boolean isDeputy,boolean isMainHand) {

@@ -13,6 +13,7 @@ import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import net.minecraftforge.event.LootTableLoadEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -38,15 +39,7 @@ public class LootEvent {
                 && (path.contains("/chests/") || path.contains("/chest/")))) {
             commonLootTable(event);
             commonCuriosLoot(event);
-        }
-
-        if (event.getName().equals(BuiltInLootTables.DESERT_PYRAMID)
-                || event.getName().equals(BuiltInLootTables.SHIPWRECK_MAP)
-                || event.getName().equals(BuiltInLootTables.SHIPWRECK_SUPPLY)
-                || event.getName().equals(BuiltInLootTables.SHIPWRECK_TREASURE)
-                || event.getName().equals(BuiltInLootTables.BURIED_TREASURE)
-                || event.getName().equals(BuiltInLootTables.WOODLAND_MANSION)) {
-            rareLootTable(event);
+            meteoricIronLoot(event);
         }
 
         //堡垒系列
@@ -54,24 +47,12 @@ public class LootEvent {
                 || event.getName().equals(BuiltInLootTables.BASTION_HOGLIN_STABLE) || event.getName().equals(BuiltInLootTables.BASTION_TREASURE)) {
             //贪婪银蛇戒指
             event.getTable().addPool(LootPool.lootPool()
-                    .when(LootItemRandomChanceCondition.randomChance(0.05f))
+                    .when(LootItemRandomChanceCondition.randomChance(0.03f))
                     .add(LootItem.lootTableItem(ItemsRegistry.GREEDY_SILVER_SERPENT_RING.get()))
                     .build());
 
             event.getTable().addPool(LootPool.lootPool()
-                    .when(LootItemRandomChanceCondition.randomChance(0.0075f))
-                    .add(LootItem.lootTableItem(ItemsRegistry.EPIC_TROPHY.get()))
-                    .apply(CurioFunction.builder())
-                    .build());
-
-            event.getTable().addPool(LootPool.lootPool()
-                    .when(LootItemRandomChanceCondition.randomChance(0.0025f))
-                    .add(LootItem.lootTableItem(ItemsRegistry.LEGEND_TROPHY.get()))
-                    .apply(CurioFunction.builder())
-                    .build());
-
-            event.getTable().addPool(LootPool.lootPool()
-                    .when(LootItemRandomChanceCondition.randomChance(0.005f))
+                    .when(LootItemRandomChanceCondition.randomChance(0.003f))
                     .add(LootItem.lootTableItem(ItemsRegistry.METEORIC_IRON_BLOCK.get()))
                     .apply(CurioFunction.builder())
                     .build());
@@ -79,7 +60,6 @@ public class LootEvent {
 
         //丛林神庙
         if (event.getName().equals(BuiltInLootTables.JUNGLE_TEMPLE) || event.getName().equals(BuiltInLootTables.JUNGLE_TEMPLE_DISPENSER)) {
-            rareLootTable(event);
 
             event.getTable().addPool(LootPool.lootPool()
                     .when(LootItemRandomChanceCondition.randomChance(0.05f))
@@ -87,26 +67,8 @@ public class LootEvent {
                     .build());
         }
 
-        //下界要塞系列
-        if (event.getName().equals(BuiltInLootTables.NETHER_BRIDGE) || event.getName().equals(BuiltInLootTables.BASTION_BRIDGE)) {
-            rareLootTable(event);
-
-            //贪婪银蛇戒指
-            event.getTable().addPool(LootPool.lootPool()
-                    .when(LootItemRandomChanceCondition.randomChance(0.03f))
-                    .add(LootItem.lootTableItem(ItemsRegistry.GREEDY_SILVER_SERPENT_RING.get()))
-                    .build());
-
-            event.getTable().addPool(LootPool.lootPool()
-                    .when(LootItemRandomChanceCondition.randomChance(0.015f))
-                    .add(LootItem.lootTableItem(ItemsRegistry.EPIC_TROPHY.get()))
-                    .apply(CurioFunction.builder())
-                    .build());
-        }
-
         //古城
         if (event.getName().equals(BuiltInLootTables.ANCIENT_CITY)) {
-            rareLootTable(event);
 
             superlativeCurrencyLootTable(event);
 
@@ -131,113 +93,71 @@ public class LootEvent {
     }
 
     private static void commonLootTable(final LootTableLoadEvent event){
+        var config = LHMiracleRoadConfig.COMMON;
+        // 灵魂道具
         event.getTable().addPool(LootPool.lootPool()
-                .when(LootItemRandomChanceCondition.randomChance(LHMiracleRoadConfig.COMMON.LARGE_BLOCK_SOUL_PROBABILITY.get().floatValue()))
-                .add(LootItem.lootTableItem(ItemsRegistry.LARGE_BLOCK_SOUL.get()))
+                .when(LootItemRandomChanceCondition.randomChance(config.COMMON_SOUL_CHANCE.get().floatValue()))
+                .setRolls(UniformGenerator.between(1, 3))
+                .add(LootItem.lootTableItem(ItemsRegistry.LARGE_BLOCK_SOUL.get()).setWeight(12))
+                .add(LootItem.lootTableItem(ItemsRegistry.STRAY_LARGE_BLOCK_SOUL.get()).setWeight(8))
+                .add(LootItem.lootTableItem(ItemsRegistry.ADVENTURER_LARGE_BLOCK_SOUL.get()).setWeight(4))
+                .add(LootItem.lootTableItem(ItemsRegistry.UNKNOWN_SOLDIER_SOUL.get()).setWeight(3))
+                .add(LootItem.lootTableItem(ItemsRegistry.UNKNOWN_SOLDIER_LARGE_BLOCK_SOUL.get()).setWeight(2))
+                .add(LootItem.lootTableItem(ItemsRegistry.EXHAUSTED_KNIGHT_SOUL.get()).setWeight(1))
                 .build());
 
+        //战利品袋道具
         event.getTable().addPool(LootPool.lootPool()
-                .when(LootItemRandomChanceCondition.randomChance(LHMiracleRoadConfig.COMMON.STRAY_LARGE_BLOCK_SOUL_PROBABILITY.get().floatValue()))
-                .add(LootItem.lootTableItem(ItemsRegistry.STRAY_LARGE_BLOCK_SOUL.get()))
+                .when(LootItemRandomChanceCondition.randomChance(config.COMMON_TROPHY_CHANCE.get().floatValue()))
+                .setRolls(UniformGenerator.between(1, 3))
+                .add(LootItem.lootTableItem(ItemsRegistry.COMMON_TROPHY.get()).setWeight(45))
+                .add(LootItem.lootTableItem(ItemsRegistry.EXQUISITE_TROPHY.get()).setWeight(30))
+                .add(LootItem.lootTableItem(ItemsRegistry.RARE_TROPHY.get()).setWeight(20))
+                .add(LootItem.lootTableItem(ItemsRegistry.EPIC_TROPHY.get()).setWeight(config.EPIC_TROPHY_WEIGHT.get()))
+                .add(LootItem.lootTableItem(ItemsRegistry.LEGEND_TROPHY.get()).setWeight(config.LEGEND_TROPHY_WEIGHT.get()))
                 .build());
 
+        //粉末道具
+        float powderChance = LHMiracleRoadConfig.COMMON.COMMON_POWDER_CHANCE.get().floatValue();
         event.getTable().addPool(LootPool.lootPool()
-                .when(LootItemRandomChanceCondition.randomChance(LHMiracleRoadConfig.COMMON.ADVENTURER_LARGE_BLOCK_SOUL_PROBABILITY.get().floatValue()))
-                .add(LootItem.lootTableItem(ItemsRegistry.ADVENTURER_LARGE_BLOCK_SOUL.get()))
+                .when(LootItemRandomChanceCondition.randomChance(powderChance))
+                .setRolls(UniformGenerator.between(1, 3))
+                .add(LootItem.lootTableItem(ItemsRegistry.FLAME_DUST.get()).setWeight(10))
+                .add(LootItem.lootTableItem(ItemsRegistry.LIGHTNING_DUST.get()).setWeight(10))
+                .add(LootItem.lootTableItem(ItemsRegistry.DARK_DUST.get()).setWeight(10))
+                .add(LootItem.lootTableItem(ItemsRegistry.BLOOD_DUST.get()).setWeight(10))
+                .add(LootItem.lootTableItem(ItemsRegistry.ICE_DUST.get()).setWeight(10))
+                .add(LootItem.lootTableItem(ItemsRegistry.POISON_DUST.get()).setWeight(10))
+                .add(LootItem.lootTableItem(ItemsRegistry.HOLY_DUST.get()).setWeight(10))
+                .add(LootItem.lootTableItem(ItemsRegistry.SOUL_DUST.get()).setWeight(10))
+                .add(LootItem.lootTableItem(ItemsRegistry.SAKURA_DUST.get()).setWeight(10))
+                .add(LootItem.lootTableItem(ItemsRegistry.REPAIR_LIGHT_DUST.get()).setWeight(10))
+                .add(LootItem.lootTableItem(ItemsRegistry.BLACK_FLAME_DUST.get()).setWeight(5))
                 .build());
-
-        event.getTable().addPool(LootPool.lootPool()
-                .when(LootItemRandomChanceCondition.randomChance(LHMiracleRoadConfig.COMMON.UNKNOWN_SOLDIER_SOUL_PROBABILITY.get().floatValue()))
-                .add(LootItem.lootTableItem(ItemsRegistry.UNKNOWN_SOLDIER_SOUL.get()))
-                .build());
-
-        addItemDrops(event, LHMiracleRoadConfig.COMMON.COMMON_CURIO_CHANCE.get().floatValue() * 1.5f, List.of(
-                ItemsRegistry.FLAME_DUST, ItemsRegistry.LIGHTNING_DUST, ItemsRegistry.DARK_DUST,
-                ItemsRegistry.BLOOD_DUST, ItemsRegistry.ICE_DUST, ItemsRegistry.POISON_DUST,
-                ItemsRegistry.HOLY_DUST, ItemsRegistry.SOUL_DUST, ItemsRegistry.SAKURA_DUST));
-        addItemDrops(event, 0.03f, List.of(ItemsRegistry.REPAIR_LIGHT_DUST));
-        addItemDrops(event, 0.015f, List.of(ItemsRegistry.BLACK_FLAME_DUST));
     }
 
-    private static void commonCuriosLoot(final LootTableLoadEvent event){
-        float commonCurioChance = LHMiracleRoadConfig.COMMON.COMMON_CURIO_CHANCE.get().floatValue();
+    private static void commonCuriosLoot(final LootTableLoadEvent event) {
+        float curioChance = LHMiracleRoadConfig.COMMON.COMMON_CURIO_CHANCE.get().floatValue();
         event.getTable().addPool(LootPool.lootPool()
-                .when(LootItemRandomChanceCondition.randomChance(commonCurioChance))
-                .add(LootItem.lootTableItem(ItemsRegistry.LIFE_RING.get()))
-                .build());
-
-        event.getTable().addPool(LootPool.lootPool()
-                .when(LootItemRandomChanceCondition.randomChance(commonCurioChance))
-                .add(LootItem.lootTableItem(ItemsRegistry.RECOVERY_RING.get()))
-                .build());
-
-        event.getTable().addPool(LootPool.lootPool()
-                .when(LootItemRandomChanceCondition.randomChance(commonCurioChance))
-                .add(LootItem.lootTableItem(ItemsRegistry.CAT_RING.get()))
-                .build());
-
-        event.getTable().addPool(LootPool.lootPool()
-                .when(LootItemRandomChanceCondition.randomChance(commonCurioChance))
-                .add(LootItem.lootTableItem(ItemsRegistry.BERSERK_BRACELET.get()))
-                .build());
-
-        event.getTable().addPool(LootPool.lootPool()
-                .when(LootItemRandomChanceCondition.randomChance(commonCurioChance))
-                .add(LootItem.lootTableItem(ItemsRegistry.HEAVY_BRACELET.get()))
-                .build());
-
-        event.getTable().addPool(LootPool.lootPool()
-                .when(LootItemRandomChanceCondition.randomChance(commonCurioChance))
-                .add(LootItem.lootTableItem(ItemsRegistry.LUCKY_BRACELET.get()))
-                .build());
-
-        event.getTable().addPool(LootPool.lootPool()
-                .when(LootItemRandomChanceCondition.randomChance(commonCurioChance))
-                .add(LootItem.lootTableItem(ItemsRegistry.CREED_TALISMAN.get()))
+                .when(LootItemRandomChanceCondition.randomChance(curioChance))
+                .setRolls(UniformGenerator.between(1, 1))
+                .add(LootItem.lootTableItem(ItemsRegistry.LIFE_RING.get()).setWeight(10))
+                .add(LootItem.lootTableItem(ItemsRegistry.RECOVERY_RING.get()).setWeight(10))
+                .add(LootItem.lootTableItem(ItemsRegistry.CAT_RING.get()).setWeight(10))
+                .add(LootItem.lootTableItem(ItemsRegistry.BERSERK_BRACELET.get()).setWeight(10))
+                .add(LootItem.lootTableItem(ItemsRegistry.HEAVY_BRACELET.get()).setWeight(10))
+                .add(LootItem.lootTableItem(ItemsRegistry.LUCKY_BRACELET.get()).setWeight(10))
+                .add(LootItem.lootTableItem(ItemsRegistry.CREED_TALISMAN.get()).setWeight(5))
+                .add(LootItem.lootTableItem(ItemsRegistry.WARRIOR_TALISMAN.get()).setWeight(10))
+                .add(LootItem.lootTableItem(ItemsRegistry.ABYSSBIND_BRACELET.get()).setWeight(10))
                 .apply(CurioFunction.builder())
                 .build());
+    }
 
-        event.getTable().addPool(LootPool.lootPool()
-                .when(LootItemRandomChanceCondition.randomChance(commonCurioChance))
-                .add(LootItem.lootTableItem(ItemsRegistry.WARRIOR_TALISMAN.get()))
-                .apply(CurioFunction.builder())
-                .build());
-
-        event.getTable().addPool(LootPool.lootPool()
-                .when(LootItemRandomChanceCondition.randomChance(commonCurioChance / 2))
-                .add(LootItem.lootTableItem(ItemsRegistry.ABYSSBIND_BRACELET.get()))
-                .apply(CurioFunction.builder())
-                .build());
-
-        event.getTable().addPool(LootPool.lootPool()
-                .when(LootItemRandomChanceCondition.randomChance(commonCurioChance))
-                .add(LootItem.lootTableItem(ItemsRegistry.COMMON_TROPHY.get()))
-                .apply(CurioFunction.builder())
-                .build());
-
-        event.getTable().addPool(LootPool.lootPool()
-                .when(LootItemRandomChanceCondition.randomChance(commonCurioChance))
-                .add(LootItem.lootTableItem(ItemsRegistry.EXQUISITE_TROPHY.get()))
-                .apply(CurioFunction.builder())
-                .build());
-
-        event.getTable().addPool(LootPool.lootPool()
-                .when(LootItemRandomChanceCondition.randomChance(commonCurioChance / 2))
-                .add(LootItem.lootTableItem(ItemsRegistry.RARE_TROPHY.get()))
-                .apply(CurioFunction.builder())
-                .build());
-
-        event.getTable().addPool(LootPool.lootPool()
-                .when(LootItemRandomChanceCondition.randomChance(commonCurioChance))
-                .add(LootItem.lootTableItem(ItemsRegistry.METEORIC_IRON_FRAGMENT.get()))
-                .apply(CurioFunction.builder())
-                .build());
-
-        event.getTable().addPool(LootPool.lootPool()
-                .when(LootItemRandomChanceCondition.randomChance(commonCurioChance / 2))
-                .add(LootItem.lootTableItem(ItemsRegistry.METEORIC_IRON_BIG_FRAGMENT.get()))
-                .apply(CurioFunction.builder())
-                .build());
+    private static void meteoricIronLoot(final LootTableLoadEvent event) {
+        float fragmentChance = LHMiracleRoadConfig.COMMON.METEORIC_FRAGMENT_CHANCE.get().floatValue();
+        addItemDrops(event, fragmentChance, List.of(ItemsRegistry.METEORIC_IRON_FRAGMENT));
+        addItemDrops(event, fragmentChance / 2, List.of(ItemsRegistry.METEORIC_IRON_BIG_FRAGMENT));
     }
 
     private static void addItemDrops(LootTableLoadEvent event, float chance, List<RegistryObject<Item>> items) {
@@ -247,18 +167,6 @@ public class LootEvent {
                     .add(LootItem.lootTableItem(item.get()))
                     .build());
         }
-    }
-
-    private static void rareLootTable(final  LootTableLoadEvent event){
-        event.getTable().addPool(LootPool.lootPool()
-                .when(LootItemRandomChanceCondition.randomChance(LHMiracleRoadConfig.COMMON.UNKNOWN_SOLDIER_LARGE_BLOCK_SOUL_PROBABILITY.get().floatValue()))
-                .add(LootItem.lootTableItem(ItemsRegistry.UNKNOWN_SOLDIER_LARGE_BLOCK_SOUL.get()))
-                .build());
-
-        event.getTable().addPool(LootPool.lootPool()
-                .when(LootItemRandomChanceCondition.randomChance(LHMiracleRoadConfig.COMMON.EXHAUSTED_KNIGHT_SOUL_PROBABILITY.get().floatValue()))
-                .add(LootItem.lootTableItem(ItemsRegistry.EXHAUSTED_KNIGHT_SOUL.get()))
-                .build());
     }
 
     private static void superlativeCurrencyLootTable(final  LootTableLoadEvent event){
@@ -278,26 +186,8 @@ public class LootEvent {
                 .build());
 
         event.getTable().addPool(LootPool.lootPool()
-                .when(LootItemRandomChanceCondition.randomChance(0.04f))
-                .add(LootItem.lootTableItem(ItemsRegistry.CREED_TALISMAN.get()))
-                .apply(CurioFunction.builder())
-                .build());
-
-        event.getTable().addPool(LootPool.lootPool()
                 .when(LootItemRandomChanceCondition.randomChance(0.015f))
                 .add(LootItem.lootTableItem(ItemsRegistry.MIRACULOUS_TALISMAN.get()))
-                .apply(CurioFunction.builder())
-                .build());
-
-        event.getTable().addPool(LootPool.lootPool()
-                .when(LootItemRandomChanceCondition.randomChance(0.025f))
-                .add(LootItem.lootTableItem(ItemsRegistry.EPIC_TROPHY.get()))
-                .apply(CurioFunction.builder())
-                .build());
-
-        event.getTable().addPool(LootPool.lootPool()
-                .when(LootItemRandomChanceCondition.randomChance(0.01f))
-                .add(LootItem.lootTableItem(ItemsRegistry.LEGEND_TROPHY.get()))
                 .apply(CurioFunction.builder())
                 .build());
 

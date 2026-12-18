@@ -1,0 +1,61 @@
+{
+  "occupation_id": "ranger",
+  "occupationItems": [
+    {
+      "item": "minecraft:bow",
+      "quantity": 1,
+      "is_split": false,
+      "is_wear": false,
+      "is_deputy": false,
+      "is_main_hand": true
+    },
+    {
+      "item": "minecraft:arrow",
+      "quantity": 24,
+      "is_split": false,
+      "is_wear": false,
+      "is_deputy": false,
+      "is_main_hand": false
+    },
+    {
+      "item": "minecraft:bread",
+      "quantity": 12,
+      "is_split": false,
+      "is_wear": false,
+      "is_deputy": false,
+      "is_main_hand": false
+    },
+    {
+      "item": "minecraft:leather_helmet",
+      "quantity": 1,
+      "is_split": false,
+      "is_wear": true,
+      "is_deputy": false,
+      "is_main_hand": false
+    },
+    {
+      "item": "minecraft:leather_chestplate",
+      "quantity": 1,
+      "is_split": false,
+      "is_wear": true,
+      "is_deputy": false,
+      "is_main_hand": false
+    },
+    {
+      "item": "minecraft:leather_leggings",
+      "quantity": 1,
+      "is_split": false,
+      "is_wear": true,
+      "is_deputy": false,
+      "is_main_hand": false
+    },
+    {
+      "item": "minecraft:leather_boots",
+      "quantity": 1,
+      "is_split": false,
+      "is_wear": true,
+      "is_deputy": false,
+      "is_main_hand": false
+    }
+  ]
+}

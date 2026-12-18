@@ -16,7 +16,6 @@ import java.io.Reader;
 import java.math.RoundingMode;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -34,11 +33,7 @@ public final class SoulItemConfig {
     public static void load() {
         Path file = configFile();
         try {
-            Files.createDirectories(file.getParent());
-            if (Files.notExists(file)) {
-                Files.writeString(file, GSON.toJson(toJson(DEFAULTS)) + "\n",
-                        StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
-            }
+            BundledDefaults.install(FILE_NAME, file);
             reloadFromEditor();
         } catch (IOException | JsonParseException ex) {
             LHMiracleRoad.LOGGER.warn("Could not read soul item config {}. Using defaults.", file, ex);
@@ -119,20 +114,18 @@ public final class SoulItemConfig {
     }
 
     private static Rewards createDefaults() {
+        JsonObject json = BundledDefaults.json(FILE_NAME).getAsJsonObject();
         Map<String, Integer> items = new LinkedHashMap<>();
-        String prefix = LHMiracleRoad.MODID + ":";
-        items.put(prefix + "soon_elapse_soul", 100);
-        items.put(prefix + "incomplete_soul", 300);
-        items.put(prefix + "large_block_soul", 1000);
-        items.put(prefix + "stray_large_block_soul", 1500);
-        items.put(prefix + "adventurer_large_block_soul", 2000);
-        items.put(prefix + "unknown_soldier_soul", 4000);
-        items.put(prefix + "unknown_soldier_large_block_soul", 8000);
-        items.put(prefix + "exhausted_knight_soul", 15000);
-        items.put(prefix + "exhausted_general_soul", 30000);
-        items.put(prefix + "liege_soul", 50000);
-        items.put(prefix + "king_soul", 100000);
-        return new Rewards(items, new DeathSoul(2.5, 2));
+        json.getAsJsonObject("soul_items").entrySet().forEach(entry -> {
+            int amount = readInt(entry.getValue(), -1);
+            if (amount < 0) throw new JsonParseException("Invalid default soul amount for " + entry.getKey());
+            items.put(entry.getKey(), amount);
+        });
+        JsonObject death = json.getAsJsonObject("death_soul");
+        double multiplier = readMultiplier(death.get("soul_multiplier"), -1);
+        int points = readInt(death.get("skill_points"), -1);
+        if (multiplier < 0 || points < 0) throw new JsonParseException("Invalid death_soul defaults");
+        return new Rewards(items, new DeathSoul(multiplier, points));
     }
 
     public record Rewards(Map<String, Integer> soulItems, DeathSoul deathSoul) {

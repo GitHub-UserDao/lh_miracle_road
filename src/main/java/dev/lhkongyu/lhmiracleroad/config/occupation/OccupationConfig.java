@@ -8,6 +8,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
+import dev.lhkongyu.lhmiracleroad.config.BundledDefaults;
 import dev.lhkongyu.lhmiracleroad.config.initItem.InitItemConfig;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.loading.FMLPaths;
@@ -22,6 +23,7 @@ import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -59,14 +61,42 @@ public class OccupationConfig {
         }
     }
 
-    public static List<LevelReward> defaultLevelRewards() {
-        return List.of(
-                new LevelReward(LHMiracleRoad.MODID + ":attribute_damage_resistance", "addition", 1, "odd", null),
-                new LevelReward(LHMiracleRoad.MODID + ":abnormal_buildup_resistance", "addition", 1, "even", null));
+    // Older files stored milestones alongside per-level rewards. Keep explicit empty lists empty.
+    public static void normalizeRewards(JsonObject job) {
+        JsonArray levels = new JsonArray();
+        JsonArray milestones = new JsonArray();
+        JsonElement source = job.get("levelRewards");
+        if (source == null || source.isJsonNull()) {
+            String id = job.has("id") && job.get("id").isJsonPrimitive() ? job.get("id").getAsString() : "";
+            source = defaultRewards(id, "levelRewards");
+        }
+        for (JsonElement entry : source.getAsJsonArray()) {
+            if (entry.isJsonObject() && entry.getAsJsonObject().has("level")
+                    && !entry.getAsJsonObject().get("level").isJsonNull()) milestones.add(entry);
+            else levels.add(entry);
+        }
+        if (job.has("milestoneRewards") && !job.get("milestoneRewards").isJsonNull()) {
+            for (JsonElement entry : job.getAsJsonArray("milestoneRewards")) {
+                if (!entry.isJsonObject() || !entry.getAsJsonObject().has("level")
+                        || entry.getAsJsonObject().get("level").isJsonNull()) {
+                    throw new JsonParseException("A milestone reward requires a level");
+                }
+                milestones.add(entry);
+            }
+        }
+        job.add("levelRewards", levels);
+        job.add("milestoneRewards", milestones);
     }
 
-    public static JsonArray defaultLevelRewardJson() {
-        return GSON.toJsonTree(defaultLevelRewards()).getAsJsonArray();
+    public static JsonArray defaultRewards(String id, String key) {
+        // Old custom occupations without a reward list inherit a copy of the outcast template.
+        String file = "Occupation/outcast.json";
+        if (id.matches("[a-zA-Z0-9_-][a-zA-Z0-9_.-]*") && !"outcast".equals(id)) {
+            String candidate = "Occupation/" + id + ".json";
+            if (BundledDefaults.exists(candidate)) file = candidate;
+        }
+        JsonObject template = BundledDefaults.json(file).getAsJsonObject();
+        return template.has(key) && template.get(key).isJsonArray() ? template.getAsJsonArray(key) : new JsonArray();
     }
 
     public static void load() {
@@ -142,10 +172,16 @@ public class OccupationConfig {
         JsonElement element = readJson(file);
         if (element == null || element.isJsonNull()) return Collections.emptyList();
         if (element.isJsonArray()) {
+            for (JsonElement entry : element.getAsJsonArray()) {
+                if (entry.isJsonObject()) normalizeRewards(entry.getAsJsonObject());
+            }
             List<Occupation> occupations = GSON.fromJson(element, OCCUPATION_LIST_TYPE);
             return occupations == null ? Collections.emptyList() : occupations;
         }
-        if (element.isJsonObject()) return List.of(GSON.fromJson(element, Occupation.class));
+        if (element.isJsonObject()) {
+            normalizeRewards(element.getAsJsonObject());
+            return List.of(GSON.fromJson(element, Occupation.class));
+        }
         throw new JsonParseException("Occupation config must be a json object or array: " + file);
     }
 
@@ -280,152 +316,23 @@ public class OccupationConfig {
         }
     }
 
-    private static List<Occupation> createDefaults() {
-        return List.of(
-                createOccupation("assassin", "assassin",
-                        attribute("hp", 9),
-                        attribute("focus", 9),
-                        attribute("power", 15),
-                        attribute("sturdy", 9),
-                        attribute("brain", 12),
-                        attribute("agile", 19),
-                        attribute("luck", 12),
-                        attribute("reaction", 9)
-                ),
-                createOccupation("knight", "knight",
-                        attribute("hp", 18),
-                        attribute("focus", 9),
-                        attribute("power", 16),
-                        attribute("sturdy", 16),
-                        attribute("brain", 8),
-                        attribute("agile", 13),
-                        attribute("luck", 9),
-                        attribute("reaction", 9)
-                ),
-                createOccupation("mage", "mage",
-                        attribute("hp", 8),
-                        attribute("focus", 17),
-                        attribute("power", 9),
-                        attribute("sturdy", 8),
-                        attribute("brain", 19),
-                        attribute("agile", 12),
-                        attribute("luck", 10),
-                        attribute("reaction", 9)
-                ),
-                defaultOutcast(),
-                createOccupation("samurai", "samurai",
-                        attribute("hp", 14),
-                        attribute("focus", 8),
-                        attribute("power", 14),
-                        attribute("sturdy", 13),
-                        attribute("brain", 9),
-                        attribute("agile", 16),
-                        attribute("luck", 8),
-                        attribute("reaction", 15)
-                ),
-                createOccupation("ranger", "ranger",
-                        attribute("hp", 11),
-                        attribute("focus", 8),
-                        attribute("power", 17),
-                        attribute("sturdy", 9),
-                        attribute("brain", 9),
-                        attribute("agile", 17),
-                        attribute("luck", 9),
-                        attribute("reaction", 12)
-                )
-        );
+    private static List<Occupation> createDefaults() throws IOException {
+        List<Occupation> templates = new ArrayList<>();
+        for (Path file : findJsonFiles(BundledDefaults.directory("Occupation"))) {
+            for (Occupation job : readFile(file)) {
+                if (job == null || job.id == null || !job.id.matches("[a-zA-Z0-9_-][a-zA-Z0-9_.-]*")) {
+                    throw new IOException("Invalid occupation ID in " + file);
+                }
+                templates.add(job);
+            }
+        }
+        if (templates.isEmpty()) throw new IOException("Missing default occupations");
+        return templates;
     }
 
-    private static Occupation createOccupation(String id, String name, OccupationAttribute... attributes) {
-        Occupation occupation = new Occupation();
-        occupation.id = id;
-        occupation.name = name;
-        occupation.occupationAttributes = List.of(attributes);
-        return occupation;
-    }
-
-    private static Occupation defaultOutcast() {
-        return createOccupation("outcast", "outcast", attribute("hp", 10), attribute("focus", 10),
-                attribute("power", 10), attribute("sturdy", 10), attribute("brain", 10),
-                attribute("agile", 10), attribute("luck", 10), attribute("reaction", 10));
-    }
-
-    private static OccupationAttribute attribute(String typeId, int initLv) {
-        OccupationAttribute attribute = new OccupationAttribute();
-        attribute.type_id = typeId;
-        attribute.init_lv = initLv;
-        attribute.max_lv = 99;
-        attribute.pointsRewards = createPointsRewards(typeId);
-        return attribute;
-    }
-
-    private static List<PointsReward> createPointsRewards(String typeId) {
-        return switch (typeId) {
-            case "hp" -> List.of(
-                    reward("minecraft", "max_health", 2, 11, -1, "addition", 1),
-                    reward("lhmiracleroad", "healing", 0.02, 20, -0.5, "multiply_base", 0.005)
-            );
-            case "focus" -> List.of(
-                    reward("irons_spellbooks", "max_mana", 20, 0, 0, "addition", 0),
-                    reward("ars_nouveau", "ars_nouveau.perk.max_mana", 20, 0, 0, "addition", 0),
-                    reward("irons_spellbooks", "mana_regen", 0.015, 0, 0, "multiply_base", 0),
-                    reward("ars_nouveau", "ars_nouveau.perk.mana_regen", 0.1, 0, 0, "addition", 0),
-                    reward("irons_spellbooks", "cooldown_reduction", 0.01, 20, -0.005, "multiply_base", 0.005)
-            );
-            case "power" -> List.of(
-                    reward("minecraft", "attack_damage", 0.02, 20, -0.005, "multiply_base", 0.005),
-                    reward("lhmiracleroad", "ranged_damage", 0.03, 20, -0.01, "multiply_base", 0.01),
-                    reward("lhmiracleroad", "mining_speed", 0.03, 0, 0, "multiply_base", 0)
-            );
-            case "sturdy" -> List.of(
-                    reward("lhmiracleroad", "burden", 2, 20, -1, "addition", 1),
-                    reward("lhmiracleroad", "hunger", 0.01, 0, 0, "multiply_base", 0),
-                    reward("minecraft", "armor", 0.5, 20, -0.25, "addition", 0.25),
-                    reward("minecraft", "armor_toughness", 0.25, 0, 0, "addition", 0),
-                    reward("epicfight", "staminar", 1, 0, 0, "addition", 0)
-            );
-            case "brain" -> List.of(
-                    reward("irons_spellbooks", "spell_power", 0.03, 25, -0.005, "multiply_base", 0.005),
-                    reward("lhmiracleroad", "magic_damage_addition", 0.03, 25, -0.005, "multiply_base", 0.005),
-                    reward("ars_nouveau", "ars_nouveau.perk.spell_damage", 1, 20, -0.25, "addition", 0.25)
-            );
-            case "agile" -> List.of(
-                    reward("minecraft", "attack_damage", 0.2, 15, -0.05, "addition", 0.05),
-                    reward("minecraft", "attack_speed", 0.015, 25, -0.005, "multiply_base", 0.0025),
-                    reward("minecraft", "movement_speed", 0.003, 30, -0.0005, "multiply_base", 0.001),
-                    reward("irons_spellbooks", "cast_time_reduction", 0.01, 30, -0.005, "multiply_base", 0.005)
-            );
-            case "luck" -> List.of(
-                    reward("minecraft", "luck", 0.1, 0, 0, "addition", 0),
-                    reward("lhmiracleroad", "critical_hit_rate", 2, 8, -0.5, "addition", 1),
-                    reward("lhmiracleroad", "critical_hit_damage", 0.015, 20, -0.005, "addition", 0.005)
-            );
-            case "reaction" -> List.of(
-                    reward("lhmiracleroad", "abnormal_damage", 0.01, 30, -0.0025, "multiply_base", 0.0025),
-                    reward("lhmiracleroad", "abnormal_buildup", 0.02, 30, -0.0025, "multiply_base", 0.005)
-            );
-            default -> Collections.emptyList();
-        };
-    }
-
-    private static PointsReward reward(
-            String mod_id,
-            String attribute_id,
-            double value,
-            int lv_promote,
-            double lv_promote_value,
-            String operation,
-            double min
-    ) {
-        PointsReward reward = new PointsReward();
-        reward.mod_id = mod_id;
-        reward.attribute_id = attribute_id;
-        reward.value = value;
-        reward.lv_promote = lv_promote;
-        reward.lv_promote_value = lv_promote_value;
-        reward.operation = operation;
-        reward.min = min;
-        return reward;
+    private static Occupation defaultOutcast() throws IOException {
+        return createDefaults().stream().filter(job -> "outcast".equals(job.id)).findFirst()
+                .orElseThrow(() -> new IOException("Missing default outcast occupation"));
     }
 
     public static Occupation getOccupation(String id) {

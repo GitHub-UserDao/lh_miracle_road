@@ -15,6 +15,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.ItemAttributeModifierEvent;
@@ -24,6 +25,12 @@ import java.util.function.Supplier;
 
 public final class DustInfusion {
     public static final int DEFAULT_DURATION_SECONDS = 90;
+    public static final double DEFAULT_MAGIC_DAMAGE = 3.0;
+    public static final double DEFAULT_STATUS_BUILDUP = 28.0;
+    public static final double DEFAULT_ATTACK_BONUS = 1.0;
+    public static final double DEFAULT_RANGED_BONUS = 0.1;
+    private static final UUID RANGED_BONUS_ID = UUID.fromString("6d3e30fa-2376-4bfc-a0ab-d0ad89e746fb");
+    private static final UUID ATTACK_BONUS_ID = UUID.fromString("0665fb59-0794-42ed-842b-9a06416f5ed9");
     public static final double DEFAULT_MATCHING_GEM_BONUS_MULTIPLIER = 0.5;
     private static final String TAG = "lh_dust";
     private static final String PROJECTILE_TAG = "lhmiracleroad:projectile_dust";
@@ -32,25 +39,25 @@ public final class DustInfusion {
     private DustInfusion() {}
 
     public enum Type {
-        FLAME(NameTool.FLAME, () -> LHMiracleRoadAttributes.FLAME_ATTRIBUTE_DAMAGE, 5),
-        LIGHTNING(NameTool.LIGHTNING, () -> LHMiracleRoadAttributes.LIGHTNING_ATTRIBUTE_DAMAGE, 5),
-        DARK(NameTool.DARK, () -> LHMiracleRoadAttributes.DARK_ATTRIBUTE_DAMAGE, 5),
-        BLOOD(NameTool.BLOOD, () -> LHMiracleRoadAttributes.ABNORMAL_BLEED_BUILDUP, 32),
-        POISON(NameTool.POISON, () -> LHMiracleRoadAttributes.ABNORMAL_POISON_BUILDUP, 32),
-        ICE(NameTool.ICE, () -> LHMiracleRoadAttributes.ABNORMAL_FROST_BUILDUP, 32),
-        HOLY(NameTool.HOLY, () -> LHMiracleRoadAttributes.HOLY_ATTRIBUTE_DAMAGE, 5),
-        SOUL(NameTool.SOUL, () -> LHMiracleRoadAttributes.SOUL_ATTRIBUTE_DAMAGE, 5),
-        BLACK_FLAME(NameTool.BLACK_FLAME, () -> LHMiracleRoadAttributes.BLACK_FLAME_ATTRIBUTE_DAMAGE, 5),
-        SAKURA(NameTool.SAKURA, () -> LHMiracleRoadAttributes.ABNORMAL_SAKURA_SLASH_BUILDUP, 32);
+        FLAME(NameTool.FLAME, () -> LHMiracleRoadAttributes.FLAME_ATTRIBUTE_DAMAGE, false),
+        LIGHTNING(NameTool.LIGHTNING, () -> LHMiracleRoadAttributes.LIGHTNING_ATTRIBUTE_DAMAGE, false),
+        DARK(NameTool.DARK, () -> LHMiracleRoadAttributes.DARK_ATTRIBUTE_DAMAGE, false),
+        BLOOD(NameTool.BLOOD, () -> LHMiracleRoadAttributes.ABNORMAL_BLEED_BUILDUP, true),
+        POISON(NameTool.POISON, () -> LHMiracleRoadAttributes.ABNORMAL_POISON_BUILDUP, true),
+        ICE(NameTool.ICE, () -> LHMiracleRoadAttributes.ABNORMAL_FROST_BUILDUP, true),
+        HOLY(NameTool.HOLY, () -> LHMiracleRoadAttributes.HOLY_ATTRIBUTE_DAMAGE, false),
+        SOUL(NameTool.SOUL, () -> LHMiracleRoadAttributes.SOUL_ATTRIBUTE_DAMAGE, false),
+        BLACK_FLAME(NameTool.BLACK_FLAME, () -> LHMiracleRoadAttributes.BLACK_FLAME_ATTRIBUTE_DAMAGE, false),
+        SAKURA(NameTool.SAKURA, () -> LHMiracleRoadAttributes.ABNORMAL_SAKURA_SLASH_BUILDUP, true);
 
         private final String gem;
         private final Supplier<Attribute> attribute;
-        private final int amount;
+        private final boolean buildup;
 
-        Type(String gem, Supplier<Attribute> attribute, int amount) {
+        Type(String gem, Supplier<Attribute> attribute, boolean buildup) {
             this.gem = gem;
             this.attribute = attribute;
-            this.amount = amount;
+            this.buildup = buildup;
         }
 
         public String gem() {
@@ -75,9 +82,14 @@ public final class DustInfusion {
     }
 
     public record Coating(Type type, long endTick, int durationTicks,
-                          double matchingGemBonusMultiplier, boolean matchingGem) {
+                          double matchingGemBonusMultiplier, boolean matchingGem,
+                          double baseAmount, double baseAttack, double baseRanged) {
+        private double scaled(double value) {
+            return matchingGem ? value * matchingGemBonusMultiplier : value;
+        }
+
         private double amount() {
-            return matchingGem ? type.amount * matchingGemBonusMultiplier : type.amount;
+            return scaled(baseAmount);
         }
 
         public float remainingFraction(long gameTime, float partialTick) {
@@ -91,6 +103,11 @@ public final class DustInfusion {
             tag.putLong("end_tick", endTick);
             tag.putInt("duration_ticks", durationTicks);
             tag.putDouble("matching_gem_bonus_multiplier", matchingGemBonusMultiplier);
+            tag.putDouble("base_amount", baseAmount);
+            if (type.buildup) {
+                tag.putDouble("base_attack", baseAttack);
+                tag.putDouble("base_ranged", baseRanged);
+            }
             if (matchingGem) tag.putBoolean("reduced", true);
             return tag;
         }
@@ -103,8 +120,12 @@ public final class DustInfusion {
             if (durationTicks <= 0) durationTicks = DEFAULT_DURATION_SECONDS * 20;
             double matchingGemBonusMultiplier = tag.contains("matching_gem_bonus_multiplier", Tag.TAG_DOUBLE)
                     ? tag.getDouble("matching_gem_bonus_multiplier") : DEFAULT_MATCHING_GEM_BONUS_MULTIPLIER;
+            double amount = tag.contains("base_amount", Tag.TAG_DOUBLE) ? tag.getDouble("base_amount")
+                    : (type.buildup ? DEFAULT_STATUS_BUILDUP : DEFAULT_MAGIC_DAMAGE);
+            double attack = tag.contains("base_attack", Tag.TAG_DOUBLE) ? tag.getDouble("base_attack")
+                    : (type.buildup ? DEFAULT_ATTACK_BONUS : 0.0);
             return new Coating(type, tag.getLong("end_tick"), durationTicks, matchingGemBonusMultiplier,
-                    tag.getBoolean("reduced"));
+                    tag.getBoolean("reduced"), amount, attack, tag.getDouble("base_ranged"));
         }
     }
 
@@ -121,8 +142,14 @@ public final class DustInfusion {
         var config = LHMiracleRoadConfig.COMMON;
         int durationTicks = config.POWDER_DURATION_SECONDS.get() * 20;
         double matchingGemBonusMultiplier = config.POWDER_MATCHING_GEM_BONUS_MULTIPLIER.get();
+        // Keep the weapon, client tooltip and launched projectiles on the same coating values.
+        double amount = type.buildup ? config.POWDER_STATUS_BUILDUP.get() : config.POWDER_MAGIC_DAMAGE.get();
+        double attack = type.buildup && LHMiracleRoadTool.itemIsWeapons(weapon)
+                ? config.POWDER_ATTACK_BONUS.get() : 0.0;
+        double ranged = type.buildup && LHMiracleRoadTool.itemIsRangedWeapons(weapon)
+                ? config.POWDER_RANGED_BONUS.get() : 0.0;
         weapon.addTagElement(TAG, new Coating(type, gameTime + durationTicks, durationTicks,
-                matchingGemBonusMultiplier, false).save());
+                matchingGemBonusMultiplier, false, amount, attack, ranged).save());
     }
 
     private static boolean matchesGem(ItemStack weapon, Type type) {
@@ -131,14 +158,22 @@ public final class DustInfusion {
     }
 
     private static Coating getWeaponCoating(ItemStack weapon) {
-        Coating coating = Coating.load(weapon.getTagElement(TAG));
+        CompoundTag tag = weapon.getTagElement(TAG);
+        Coating coating = Coating.load(tag);
         if (coating == null) return null;
 
         String gem = GemTool.getInfusion(weapon);
         if (!gem.isEmpty() && !gem.equals(coating.type().gem())) return null;
         boolean matchingGem = !gem.isEmpty() && !GemTool.hasFixedInfusion(weapon);
+        double attack = coating.baseAttack();
+        double ranged = coating.baseRanged();
+        // Pre-split coatings granted melee damage to bows as well.
+        if (coating.type().buildup && !tag.contains("base_ranged")) {
+            if (!LHMiracleRoadTool.itemIsWeapons(weapon)) attack = 0;
+            if (LHMiracleRoadTool.itemIsRangedWeapons(weapon)) ranged = DEFAULT_RANGED_BONUS;
+        }
         return new Coating(coating.type(), coating.endTick(), coating.durationTicks(),
-                coating.matchingGemBonusMultiplier(), matchingGem);
+                coating.matchingGemBonusMultiplier(), matchingGem, coating.baseAmount(), attack, ranged);
     }
 
     public static Coating getActive(ItemStack weapon, long gameTime) {
@@ -157,8 +192,31 @@ public final class DustInfusion {
         if (coating == null) return;
         // The equipment update needs the old tagged stack's modifier to remove it on expiration.
         Type type = coating.type();
-        event.addModifier(type.attribute.get(), new AttributeModifier(MODIFIER_ID,
-                "lh_dust_" + type.gem(), coating.amount(), AttributeModifier.Operation.ADDITION));
+        if (coating.amount() > 0) {
+            event.addModifier(type.attribute.get(), new AttributeModifier(MODIFIER_ID,
+                    "lh_dust_" + type.gem(), coating.amount(), AttributeModifier.Operation.ADDITION));
+        }
+        double attack = coating.scaled(coating.baseAttack());
+        if (type.buildup && attack > 0) {
+            event.addModifier(Attributes.ATTACK_DAMAGE, new AttributeModifier(ATTACK_BONUS_ID,
+                    "lh_dust_attack", attack, AttributeModifier.Operation.ADDITION));
+        }
+        double ranged = coating.scaled(coating.baseRanged());
+        if (type.buildup && ranged > 0) {
+            event.addModifier(LHMiracleRoadAttributes.RANGED_DAMAGE, new AttributeModifier(RANGED_BONUS_ID,
+                    "lh_dust_ranged", ranged, AttributeModifier.Operation.MULTIPLY_BASE));
+        }
+    }
+
+    // Replace just the held coating's multiplier with the shooter's launch-time bonus.
+    public static double rangedAdjustment(Player player, Entity directEntity) {
+        if (!(directEntity instanceof Projectile shot)
+                || !shot.getPersistentData().contains(PROJECTILE_TAG, Tag.TAG_COMPOUND)) return 0;
+        var instance = player.getAttribute(LHMiracleRoadAttributes.RANGED_DAMAGE);
+        var held = instance == null ? null : instance.getModifier(RANGED_BONUS_ID);
+        Coating launched = getAttackCoating(player, shot);
+        double bonus = launched == null ? 0 : launched.scaled(launched.baseRanged());
+        return bonus - (held == null ? 0 : held.getAmount());
     }
 
     public static void snapshotProjectile(Projectile projectile, Coating coating) {

@@ -89,6 +89,13 @@ public class LHMiracleRoadConfig {
         public final ForgeConfigSpec.IntValue LOOT_STRENGTHEN_MIN;
         public final ForgeConfigSpec.IntValue LOOT_STRENGTHEN_MAX;
 
+        public final ForgeConfigSpec.BooleanValue ENABLE_MOB_WEAPON_STRENGTHEN;
+        public final ForgeConfigSpec.BooleanValue ENABLE_MOB_WEAPON_INFUSION;
+        public final ForgeConfigSpec.DoubleValue MOB_WEAPON_STRENGTHEN_CHANCE;
+        public final ForgeConfigSpec.DoubleValue MOB_WEAPON_INFUSION_CHANCE;
+        public final ForgeConfigSpec.IntValue MOB_STRENGTHEN_MIN;
+        public final ForgeConfigSpec.IntValue MOB_STRENGTHEN_MAX;
+
         public final ForgeConfigSpec.BooleanValue IS_OFFHAND_CALCULATE_HEAVY;
 
         public final ForgeConfigSpec.DoubleValue PUNISHMENT_LIGHT;
@@ -110,24 +117,18 @@ public class LHMiracleRoadConfig {
         public final ForgeConfigSpec.BooleanValue IS_SKILL_POINTS_RESTRICT;
 
         public final ForgeConfigSpec.DoubleValue COMMON_CURIO_CHANCE;
+        public final ForgeConfigSpec.DoubleValue COMMON_POWDER_CHANCE;
+        public final ForgeConfigSpec.DoubleValue COMMON_SOUL_CHANCE;
+        public final ForgeConfigSpec.DoubleValue COMMON_TROPHY_CHANCE;
+        public final ForgeConfigSpec.IntValue EPIC_TROPHY_WEIGHT;
+        public final ForgeConfigSpec.IntValue LEGEND_TROPHY_WEIGHT;
+        public final ForgeConfigSpec.DoubleValue METEORIC_FRAGMENT_CHANCE;
 
         public final ForgeConfigSpec.DoubleValue FORGET_WATER_PROBABILITY;
 
         public final ForgeConfigSpec.DoubleValue DEATH_SOUL_PROBABILITY;
 
         public final ForgeConfigSpec.DoubleValue KING_SOUL_PROBABILITY;
-
-        public final ForgeConfigSpec.DoubleValue LARGE_BLOCK_SOUL_PROBABILITY;
-
-        public final ForgeConfigSpec.DoubleValue STRAY_LARGE_BLOCK_SOUL_PROBABILITY;
-
-        public final ForgeConfigSpec.DoubleValue ADVENTURER_LARGE_BLOCK_SOUL_PROBABILITY;
-
-        public final ForgeConfigSpec.DoubleValue UNKNOWN_SOLDIER_SOUL_PROBABILITY;
-
-        public final ForgeConfigSpec.DoubleValue UNKNOWN_SOLDIER_LARGE_BLOCK_SOUL_PROBABILITY;
-
-        public final ForgeConfigSpec.DoubleValue EXHAUSTED_KNIGHT_SOUL_PROBABILITY;
 
         public final ForgeConfigSpec.IntValue ATTRIBUTE_MAX_LEVEL;
 
@@ -179,6 +180,10 @@ public class LHMiracleRoadConfig {
         public final ForgeConfigSpec.DoubleValue BLACK_FLAME_MAX_HEALTH_FACTOR;
 
         public final ForgeConfigSpec.IntValue POWDER_DURATION_SECONDS;
+        public final ForgeConfigSpec.DoubleValue POWDER_MAGIC_DAMAGE;
+        public final ForgeConfigSpec.DoubleValue POWDER_STATUS_BUILDUP;
+        public final ForgeConfigSpec.DoubleValue POWDER_ATTACK_BONUS;
+        public final ForgeConfigSpec.DoubleValue POWDER_RANGED_BONUS;
         public final ForgeConfigSpec.DoubleValue POWDER_MATCHING_GEM_BONUS_MULTIPLIER;
 
         public final ForgeConfigSpec.DoubleValue HOLY_STRIKE_DAMAGE_MULTIPLIER;
@@ -245,19 +250,41 @@ public class LHMiracleRoadConfig {
                     .defineInRange("loot_strengthen_max", 9, 1, 10);
             builder.pop();
 
+            builder.comment("Independent rolls for each weapon carried by a newly spawned mob.")
+                    .push("mob_equipment");
+            ENABLE_MOB_WEAPON_STRENGTHEN = builder.comment("Allow mob weapons to spawn strengthened.")
+                    .define("enable_mob_weapon_strengthen", true);
+            MOB_WEAPON_STRENGTHEN_CHANCE = builder.comment("Strengthening chance per weapon (0 to 1).")
+                    .defineInRange("mob_weapon_strengthen_chance", 0.20, 0.0, 1.0);
+            MOB_STRENGTHEN_MIN = builder.comment("Minimum strengthening level for mob weapons.")
+                    .defineInRange("mob_strengthen_min", 1, 1, 10);
+            MOB_STRENGTHEN_MAX = builder.comment("Maximum strengthening level for mob weapons.")
+                    .defineInRange("mob_strengthen_max", 9, 1, 10);
+            ENABLE_MOB_WEAPON_INFUSION = builder.comment("Allow mob weapons to spawn with a gem infusion.")
+                    .define("enable_mob_weapon_infusion", true);
+            MOB_WEAPON_INFUSION_CHANCE = builder.comment("Gem infusion chance per weapon (0 to 1).")
+                    .defineInRange("mob_weapon_infusion_chance", 0.15, 0.0, 1.0);
+            builder.pop();
+
             builder.push("items loot probability");
-            COMMON_CURIO_CHANCE = builder.comment("Base chest drop chance for ordinary curios, shared trophies and powders")
-                    .defineInRange("common_curio_chance", 0.015, 0.0, 1.0);
+            COMMON_CURIO_CHANCE = builder.comment("Chance to draw 1 to 2 common curios per chest loot table. Creed Talisman has weight 5, all others 10.")
+                    .defineInRange("common_curio_chance", 0.03, 0.0, 1.0);
+            COMMON_POWDER_CHANCE = builder.comment("Chance to draw 1 to 3 powders per chest loot table. Black flame has weight 5, all others 10.")
+                    .defineInRange("common_powder_chance", 0.05, 0.0, 1.0);
+            COMMON_SOUL_CHANCE = builder.comment("Chance to draw 1 to 3 common soul items per chest loot table.")
+                    .defineInRange("common_soul_chance", 0.05, 0.0, 1.0);
+            COMMON_TROPHY_CHANCE = builder.comment("Chance to draw 1 to 3 loot bags per chest loot table. Repeats are possible.")
+                    .defineInRange("common_trophy_chance", 0.04, 0.0, 1.0);
+            EPIC_TROPHY_WEIGHT = builder.comment("Epic bag weight against the first three tiers (45, 30, 20). Set to 0 to disable.")
+                    .defineInRange("epic_trophy_weight", 8, 0, 1000000);
+            LEGEND_TROPHY_WEIGHT = builder.comment("Legendary bag weight in the chest bag pool. Set to 0 to disable.")
+                    .defineInRange("legend_trophy_weight", 2, 0, 1000000);
+            METEORIC_FRAGMENT_CHANCE = builder.comment("Chest chance for a meteoric iron fragment. Large fragments roll separately at half this chance.")
+                    .defineInRange("meteoric_fragment_chance", 0.008, 0.0, 1.0);
             FORGET_WATER_PROBABILITY = builder.comment("The probability of Forget Water appearing in a treasure chest").defineInRange("forget_water_probability",0.025,0,1);
             DEATH_SOUL_PROBABILITY = builder.comment("The probability of Death Soul appearing in a treasure chest").defineInRange("death_soul_probability",0.03,0,1);
             KING_SOUL_PROBABILITY = builder.comment("The probability of King Soul appearing in a treasure chest").defineInRange("king_soul_probability",0.03,0,1);
 
-            LARGE_BLOCK_SOUL_PROBABILITY = builder.comment("The probability of Large Block Soul appearing in a treasure chest").defineInRange("large_block_soul",0.175,0,1);
-            STRAY_LARGE_BLOCK_SOUL_PROBABILITY = builder.comment("The probability of Stray Large Block Soul appearing in a treasure chest").defineInRange("stray_large_block_soul",0.15,0,1);
-            ADVENTURER_LARGE_BLOCK_SOUL_PROBABILITY = builder.comment("The probability of Adventurer Large Block Soul appearing in a treasure chest").defineInRange("adventurer_large_block_soul",0.125,0,1);
-            UNKNOWN_SOLDIER_SOUL_PROBABILITY = builder.comment("The probability of Unknown Soldier Soul appearing in a treasure chest").defineInRange("unknown_soldier_soul",0.1,0,1);
-            UNKNOWN_SOLDIER_LARGE_BLOCK_SOUL_PROBABILITY = builder.comment("The probability of Unknown Soldier Large Block Soul appearing in a treasure chest").defineInRange("unknown_soldier_large_block_soul",0.075,0,1);
-            EXHAUSTED_KNIGHT_SOUL_PROBABILITY = builder.comment("The probability of Exhausted Knight Soul appearing in a treasure chest").defineInRange("exhausted_knight_soul",0.05,0,1);
             builder.pop();
 
             builder.push("mob loot");
@@ -323,6 +350,14 @@ public class LHMiracleRoadConfig {
             builder.push("weapon_powder");
             POWDER_DURATION_SECONDS = builder.comment("Weapon powder coating duration in seconds.")
                     .defineInRange("duration_seconds", DustInfusion.DEFAULT_DURATION_SECONDS, 1, Integer.MAX_VALUE / 20);
+            POWDER_MAGIC_DAMAGE = builder.comment("Bonus elemental damage from damage powders.")
+                    .defineInRange("powder_magic_damage", DustInfusion.DEFAULT_MAGIC_DAMAGE, 0.0, Float.MAX_VALUE);
+            POWDER_STATUS_BUILDUP = builder.comment("Status buildup from ice, blood, poison and sakura powders.")
+                    .defineInRange("powder_status_buildup", DustInfusion.DEFAULT_STATUS_BUILDUP, 0.0, Float.MAX_VALUE);
+            POWDER_ATTACK_BONUS = builder.comment("Extra melee attack damage from ice, blood, poison and sakura powders only.")
+                    .defineInRange("powder_attack_bonus", DustInfusion.DEFAULT_ATTACK_BONUS, 0.0, Float.MAX_VALUE);
+            POWDER_RANGED_BONUS = builder.comment("Ranged damage bonus from ice, blood, poison and sakura powders. 0.1 means 10%.")
+                    .defineInRange("powder_ranged_bonus", DustInfusion.DEFAULT_RANGED_BONUS, 0.0, Float.MAX_VALUE);
             POWDER_MATCHING_GEM_BONUS_MULTIPLIER = builder.comment("Fraction of the powder's usual bonus applied to weapons upgraded with a matching gem. 0.5 means 50%.")
                     .defineInRange("matching_gem_bonus_multiplier", DustInfusion.DEFAULT_MATCHING_GEM_BONUS_MULTIPLIER, 0.0, Float.MAX_VALUE);
             builder.pop();

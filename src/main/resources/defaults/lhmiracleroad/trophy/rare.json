@@ -1,0 +1,370 @@
+[
+  {
+    "name": "diamond",
+    "roll_count_min": 1,
+    "roll_count_max": 1,
+    "luckWeight": 0.0,
+    "weight": 30,
+    "allowRepeat": true,
+    "entries": [
+      {
+        "item": "minecraft:diamond",
+        "weight": 1,
+        "min": 2,
+        "max": 5,
+        "nbt": "",
+        "luckWeight": 0.0
+      }
+    ]
+  },
+  {
+    "name": "large_block_soul",
+    "roll_count_min": 1,
+    "roll_count_max": 1,
+    "luckWeight": 0.0,
+    "weight": 35,
+    "allowRepeat": true,
+    "entries": [
+      {
+        "item": "lhmiracleroad:large_block_soul",
+        "weight": 1,
+        "min": 2,
+        "max": 5,
+        "nbt": "",
+        "luckWeight": 0.0
+      }
+    ]
+  },
+  {
+    "name": "meteoric_iron_fragment",
+    "roll_count_min": 1,
+    "roll_count_max": 1,
+    "luckWeight": 0.0,
+    "weight": 30,
+    "allowRepeat": true,
+    "entries": [
+      {
+        "item": "lhmiracleroad:meteoric_iron_fragment",
+        "weight": 1,
+        "min": 2,
+        "max": 5,
+        "nbt": "",
+        "luckWeight": 0.0
+      }
+    ]
+  },
+  {
+    "name": "exquisite_trophy",
+    "roll_count_min": 1,
+    "roll_count_max": 1,
+    "luckWeight": 0.0,
+    "weight": 20,
+    "allowRepeat": true,
+    "entries": [
+      {
+        "item": "lhmiracleroad:exquisite_trophy",
+        "weight": 1,
+        "min": 1,
+        "max": 3,
+        "nbt": "",
+        "luckWeight": 0.0
+      }
+    ]
+  },
+  {
+    "name": "stray_large_block_soul",
+    "roll_count_min": 1,
+    "roll_count_max": 1,
+    "luckWeight": 0.0,
+    "weight": 25,
+    "allowRepeat": true,
+    "entries": [
+      {
+        "item": "lhmiracleroad:stray_large_block_soul",
+        "weight": 1,
+        "min": 1,
+        "max": 3,
+        "nbt": "",
+        "luckWeight": 0.0
+      }
+    ]
+  },
+  {
+    "name": "adventurer_large_block_soul",
+    "roll_count_min": 1,
+    "roll_count_max": 1,
+    "luckWeight": 0.0,
+    "weight": 20,
+    "allowRepeat": true,
+    "entries": [
+      {
+        "item": "lhmiracleroad:adventurer_large_block_soul",
+        "weight": 1,
+        "min": 1,
+        "max": 3,
+        "nbt": "",
+        "luckWeight": 0.0
+      }
+    ]
+  },
+  {
+    "name": "unknown_soldier_soul",
+    "roll_count_min": 1,
+    "roll_count_max": 1,
+    "luckWeight": 0.0,
+    "weight": 16,
+    "allowRepeat": true,
+    "entries": [
+      {
+        "item": "lhmiracleroad:unknown_soldier_soul",
+        "weight": 1,
+        "min": 1,
+        "max": 3,
+        "nbt": "",
+        "luckWeight": 0.0
+      }
+    ]
+  },
+  {
+    "name": "meteoric_iron_big_fragment",
+    "roll_count_min": 1,
+    "roll_count_max": 1,
+    "luckWeight": 1.0,
+    "weight": 12,
+    "allowRepeat": true,
+    "entries": [
+      {
+        "item": "lhmiracleroad:meteoric_iron_big_fragment",
+        "weight": 1,
+        "min": 1,
+        "max": 2,
+        "nbt": "",
+        "luckWeight": 0.0
+      }
+    ]
+  },
+  {
+    "name": "whetstone",
+    "roll_count_min": 1,
+    "roll_count_max": 1,
+    "luckWeight": 0.0,
+    "weight": 20,
+    "allowRepeat": true,
+    "entries": [
+      {
+        "item": "lhmiracleroad:whetstone",
+        "weight": 1,
+        "min": 1,
+        "max": 3,
+        "nbt": "",
+        "luckWeight": 0.0
+      }
+    ]
+  },
+  {
+    "name": "meteoric_iron_block",
+    "roll_count_min": 1,
+    "roll_count_max": 1,
+    "luckWeight": 1.5,
+    "weight": 6,
+    "allowRepeat": true,
+    "entries": [
+      {
+        "item": "lhmiracleroad:meteoric_iron_block",
+        "weight": 1,
+        "min": 1,
+        "max": 2,
+        "nbt": "",
+        "luckWeight": 0.0
+      }
+    ]
+  },
+  {
+    "name": "curios",
+    "roll_count_min": 1,
+    "roll_count_max": 1,
+    "luckWeight": 1.5,
+    "weight": 5,
+    "allowRepeat": true,
+    "entries": [
+      {
+        "item": "lhmiracleroad:life_ring",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:recovery_ring",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:berserk_bracelet",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:heavy_bracelet",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:lucky_bracelet",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:creed_talisman",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:warrior_talisman",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:cat_ring",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:abyssbind_bracelet",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:hawk_talisman",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      }
+    ]
+  },
+  {
+    "name": "dust",
+    "roll_count_min": 11,
+    "roll_count_max": 11,
+    "luckWeight": 0.0,
+    "weight": 15,
+    "allowRepeat": false,
+    "entries": [
+      {
+        "item": "lhmiracleroad:flame_dust",
+        "weight": 1,
+        "min": 1,
+        "max": 3,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:lightning_dust",
+        "weight": 1,
+        "min": 1,
+        "max": 3,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:dark_dust",
+        "weight": 1,
+        "min": 1,
+        "max": 3,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:blood_dust",
+        "weight": 1,
+        "min": 1,
+        "max": 3,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:ice_dust",
+        "weight": 1,
+        "min": 1,
+        "max": 3,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:poison_dust",
+        "weight": 1,
+        "min": 1,
+        "max": 3,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:holy_dust",
+        "weight": 1,
+        "min": 1,
+        "max": 3,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:soul_dust",
+        "weight": 1,
+        "min": 1,
+        "max": 3,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:repair_light_dust",
+        "weight": 1,
+        "min": 1,
+        "max": 3,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:sakura_dust",
+        "weight": 1,
+        "min": 1,
+        "max": 3,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:black_flame_dust",
+        "weight": 1,
+        "min": 1,
+        "max": 3,
+        "nbt": "",
+        "luckWeight": 0.0
+      }
+    ]
+  }
+]

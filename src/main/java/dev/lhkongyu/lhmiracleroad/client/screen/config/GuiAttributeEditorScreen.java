@@ -55,6 +55,7 @@ final class GuiAttributeEditorScreen extends Screen {
     private EditBox search;
     private Button add;
     private Button save;
+    private Button defaults;
     private Button back;
 
     GuiAttributeEditorScreen(Screen parent) {
@@ -71,7 +72,7 @@ final class GuiAttributeEditorScreen extends Screen {
     }
 
     boolean isSaving() {
-        return pending == Operation.SAVE;
+        return pending == Operation.SAVE || pending == Operation.DEFAULTS;
     }
 
     void loadIfNeeded() {
@@ -95,6 +96,7 @@ final class GuiAttributeEditorScreen extends Screen {
                     throw new JsonParseException("Missing GUI attributes");
                 }
                 draft.receive(revision, snapshot, !error);
+                if (!error && operation == Operation.DEFAULTS) message = words("Defaults restored.", "已恢复默认配置。");
                 if (!error && operation == Operation.SAVE) message = words("Saved.", "已保存。");
             } catch (IllegalStateException | JsonParseException exception) {
                 error = true;
@@ -130,6 +132,8 @@ final class GuiAttributeEditorScreen extends Screen {
         save = button(words("Save", "保存"), words("Save GUI attributes", "保存界面属性"),
                 right - 67, y, 58, 18, this::confirmSave);
 
+        defaults = button(words("Defaults", "恢复默认"), words("Reset only GUI attributes", "仅恢复界面属性默认值"),
+                right - 91, footerY, 82, 19, this::confirmDefaults);
         back = button(words("Back", "返回"), words("Back to the occupation editor", "返回职业编辑页"),
                 left + 9, footerY, 62, 19, this::onClose);
         refreshRows();
@@ -155,6 +159,7 @@ final class GuiAttributeEditorScreen extends Screen {
         boolean loaded = entries != null;
         search.setEditable(loaded);
         add.active = loaded && !isBusy();
+        defaults.active = loaded && !isBusy() && !draft.conflicted();
         save.active = loaded && !isBusy() && hasDraft() && !draft.conflicted();
         back.active = !isSaving();
     }
@@ -250,6 +255,16 @@ final class GuiAttributeEditorScreen extends Screen {
 
     private void choose(Component title, List<ConfigEditorPickerScreen.Choice> choices, Consumer<String> accept) {
         minecraft.setScreen(new ConfigEditorPickerScreen(this, title, choices, false, accept));
+    }
+
+    private void confirmDefaults() {
+        minecraft.setScreen(new ConfirmScreen(confirmed -> {
+            if (confirmed) pending = Operation.DEFAULTS;
+            minecraft.setScreen(this);
+            if (confirmed) ConfigEditorPackets.resetDefaults(SECTION, draft.revision);
+        }, words("Restore GUI attribute defaults?", "恢复默认界面属性？"),
+                words("Replace the display list and discard this draft? Occupation bonuses stay unchanged.",
+                        "确定重置属性显示列表并丢弃此页草稿？职业奖励不受影响。")));
     }
 
     private void confirmSave() {
@@ -402,7 +417,7 @@ final class GuiAttributeEditorScreen extends Screen {
         }
     }
 
-    private enum Operation { NONE, LOAD, SAVE }
+    private enum Operation { NONE, LOAD, SAVE, DEFAULTS }
 
     private record Row(int index, JsonObject entry, String id, Component name, String type) {}
 }

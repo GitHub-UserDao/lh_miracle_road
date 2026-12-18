@@ -46,17 +46,15 @@ public final class GemVisualRegistry {
         registerAlternatingBlade(NameTool.ICE, () -> ParticleRegistry.DARK_FROST.get(), () -> ParticleRegistry.FROST.get());
         registerAlternatingBlade(NameTool.HOLY, () -> ParticleRegistry.DARK_HOLY.get(), () -> ParticleRegistry.HOLY.get());
         registerBladePattern(NameTool.LIGHTNING, new BladePattern(BladeMode.SINGLE,
-                () -> ParticleRegistry.LIGHTNING_BRANCH.get(), null, 2, 0.36));
+                () -> ParticleRegistry.LIGHTNING_ARC.get(), null, 2, 0.36));
         registerAlternatingBlade(NameTool.POISON, () -> ParticleRegistry.POISON_SPEW.get(),
                 () -> (SimpleParticleType) ParticleRegistry.POISON.get());
         registerAlternatingBlade(NameTool.SOUL, () -> ParticleRegistry.DARK_SOUL.get(), () -> FREE_SOUL);
         registerBladeParticle(NameTool.DARK, () -> (SimpleParticleType) ParticleRegistry.DARK.get());
-        // 每次散花本身会生成三片花瓣。
         registerBladePattern(NameTool.SAKURA, new BladePattern(BladeMode.SPARSE,
                 () -> ParticleRegistry.SAKURA_PETALS.get(), null, 2, 0.65));
     }
 
-    /** 刀光单独注册，延迟到生成粒子时再访问 Forge 注册表。 */
     public static void registerBladeParticle(String gem, Supplier<? extends ParticleOptions> particle) {
         registerBladePattern(gem, new BladePattern(BladeMode.SINGLE, particle, null, 6, 0.14));
     }

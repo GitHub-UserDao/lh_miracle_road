@@ -49,11 +49,20 @@ public final class ConfigEditorPackets {
     }
 
     public static void request(ConfigSection section) {
-        PlayerChannel.sendToServer(new Request(section, false, ""));
+        PlayerChannel.sendToServer(new Request(section, Action.READ, "", ""));
     }
 
     public static void restore(ConfigSection section, String revision) {
-        PlayerChannel.sendToServer(new Request(section, true, revision));
+        PlayerChannel.sendToServer(new Request(section, Action.RESTORE, revision, ""));
+    }
+
+    public static void resetDefaults(ConfigSection section, String revision) {
+        if (section == ConfigSection.OCCUPATION) throw new IllegalArgumentException("Missing occupation ID");
+        PlayerChannel.sendToServer(new Request(section, Action.DEFAULTS, revision, ""));
+    }
+
+    public static void resetOccupation(String revision, String id) {
+        PlayerChannel.sendToServer(new Request(ConfigSection.OCCUPATION, Action.DEFAULTS, revision, id));
     }
 
     public static void save(ConfigSection section, String revision, JsonObject document) {
@@ -96,14 +105,16 @@ public final class ConfigEditorPackets {
         return document.toString().getBytes(StandardCharsets.UTF_8);
     }
 
-    private record Request(ConfigSection section, boolean restore, String revision) {
+    private enum Action { READ, RESTORE, DEFAULTS }
+
+    private record Request(ConfigSection section, Action action, String revision, String occupationId) {
         Request(FriendlyByteBuf buf) {
-            this(buf.readEnum(ConfigSection.class), buf.readBoolean(), buf.readUtf(128));
+            this(buf.readEnum(ConfigSection.class), buf.readEnum(Action.class), buf.readUtf(128), buf.readUtf(128));
         }
 
         void encode(FriendlyByteBuf buf) {
-            buf.writeEnum(section).writeBoolean(restore);
-            buf.writeUtf(revision, 128);
+            buf.writeEnum(section).writeEnum(action);
+            buf.writeUtf(revision, 128).writeUtf(occupationId, 128);
         }
 
         void handle(Supplier<NetworkEvent.Context> supplier) {
@@ -112,8 +123,11 @@ public final class ConfigEditorPackets {
             if (section == ConfigSection.CLIENT) return;
             ServerPlayer player = context.getSender();
             if (player != null && player.hasPermissions(2)) {
-                if (restore) ConfigEditorService.restore(player, section, revision);
-                else ConfigEditorService.read(player, section, false);
+                switch (action) {
+                    case READ -> ConfigEditorService.read(player, section, false);
+                    case RESTORE -> ConfigEditorService.restore(player, section, revision);
+                    case DEFAULTS -> ConfigEditorService.resetDefaults(player, section, revision, occupationId);
+                }
             } else if (player != null) {
                 respond(player, section, null, "需要管理员权限 / Operator permission required.", false);
             }

@@ -1,0 +1,408 @@
+[
+  {
+    "name": "epic_trophy",
+    "roll_count_min": 1,
+    "roll_count_max": 1,
+    "luckWeight": 0.0,
+    "weight": 15,
+    "allowRepeat": true,
+    "entries": [
+      {
+        "item": "lhmiracleroad:epic_trophy",
+        "weight": 1,
+        "min": 1,
+        "max": 3,
+        "nbt": "",
+        "luckWeight": 0.0
+      }
+    ]
+  },
+  {
+    "name": "curios_epic",
+    "roll_count_min": 1,
+    "roll_count_max": 1,
+    "luckWeight": 0.0,
+    "weight": 30,
+    "allowRepeat": true,
+    "entries": [
+      {
+        "item": "lhmiracleroad:greedy_gold_serpent_ring",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:greedy_silver_serpent_ring",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:desire_ring",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:ancient_spellcraft_ring",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:hunter_mark",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:big_shield_talisman",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:consecrated_combat_plume",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:hunting_bow_talisman",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:many_weapons_talisman",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:spanning_wings",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:flame_ring",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:soul_ring",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:holy_ring",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:lightning_ring",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:magic_ring",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:dark_ring",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:frost_talisman",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:poison_talisman",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:flame_talisman",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:blood_talisman",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      }
+    ]
+  },
+  {
+    "name": "attribute_gem",
+    "roll_count_min": 1,
+    "roll_count_max": 1,
+    "luckWeight": 0.0,
+    "weight": 30,
+    "allowRepeat": true,
+    "entries": [
+      {
+        "item": "lhmiracleroad:sharp_gem",
+        "weight": 20,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:heavy_gem",
+        "weight": 20,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:flame_gem",
+        "weight": 15,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:blood_gem",
+        "weight": 15,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:ice_gem",
+        "weight": 15,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:poison_gem",
+        "weight": 15,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:lightning_gem",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 1.0
+      },
+      {
+        "item": "lhmiracleroad:dark_gem",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 1.0
+      },
+      {
+        "item": "lhmiracleroad:holy_gem",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 1.0
+      },
+      {
+        "item": "lhmiracleroad:soul_gem",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 1.0
+      },
+      {
+        "item": "lhmiracleroad:mysterious_runestone",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 1.0
+      }
+    ]
+  },
+  {
+    "name": "soul",
+    "roll_count_min": 1,
+    "roll_count_max": 1,
+    "luckWeight": 1.0,
+    "weight": 10,
+    "allowRepeat": true,
+    "entries": [
+      {
+        "item": "lhmiracleroad:king_soul",
+        "weight": 20,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:death_soul",
+        "weight": 20,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      }
+    ]
+  },
+  {
+    "name": "meteorite_disk",
+    "roll_count_min": 1,
+    "roll_count_max": 1,
+    "luckWeight": 2.0,
+    "weight": 10,
+    "allowRepeat": true,
+    "entries": [
+      {
+        "item": "lhmiracleroad:meteorite_disk",
+        "weight": 1,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      }
+    ]
+  },
+  {
+    "name": "ancient_core",
+    "roll_count_min": 1,
+    "roll_count_max": 1,
+    "luckWeight": 1.5,
+    "weight": 10,
+    "allowRepeat": true,
+    "entries": [
+      {
+        "item": "lhmiracleroad:ancient_core",
+        "weight": 1,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      }
+    ]
+  },
+  {
+    "name": "curios_legend",
+    "roll_count_min": 1,
+    "roll_count_max": 1,
+    "luckWeight": 2.0,
+    "weight": 10,
+    "allowRepeat": true,
+    "entries": [
+      {
+        "item": "lhmiracleroad:endless_desire",
+        "weight": 10,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:radiance_ring",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:cosset_ring",
+        "weight": 10,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:miraculous_talisman",
+        "weight": 10,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:tainted_goddess_statue",
+        "weight": 10,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:heart_of_bloodlust",
+        "weight": 10,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      }
+    ]
+  }
+]

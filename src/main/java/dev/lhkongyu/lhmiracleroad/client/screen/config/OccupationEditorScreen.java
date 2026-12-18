@@ -55,6 +55,7 @@ public final class OccupationEditorScreen extends Screen {
     private final Pane jobPane = new Pane();
     private final Pane attributePane = new Pane();
     private String selectedId;
+    private String resettingId;
     private Operation pending = Operation.NONE;
     private Component message = Component.empty();
     private boolean error;
@@ -67,6 +68,7 @@ public final class OccupationEditorScreen extends Screen {
     private Button reload;
     private Button discard;
     private Button restore;
+    private Button defaults;
     private Button save;
     private Button close;
     private int left;
@@ -93,7 +95,7 @@ public final class OccupationEditorScreen extends Screen {
     }
 
     boolean hasPendingWrite() {
-        return pending == Operation.SAVE || pending == Operation.RESTORE || guiAttributes.isSaving();
+        return pending == Operation.SAVE || pending == Operation.RESTORE || pending == Operation.DEFAULTS || guiAttributes.isSaving();
     }
 
     void receiveSnapshot(String revision, String json, String status) {
@@ -112,6 +114,8 @@ public final class OccupationEditorScreen extends Screen {
 
     private void applySnapshot(String revision, String json, String status) {
         Operation operation = pending;
+        String resetId = resettingId;
+        resettingId = null;
         pending = Operation.NONE;
         error = !status.isBlank();
         message = error ? Component.literal(status) : Component.empty();
@@ -119,15 +123,23 @@ public final class OccupationEditorScreen extends Screen {
         try {
             JsonObject snapshot = JsonParser.parseString(json).getAsJsonObject();
             JsonObject previous = draft.document;
-            boolean accept = !error && (operation == Operation.SAVE || operation == Operation.RESTORE);
-            draft.receive(revision, snapshot, accept);
+            boolean accept = !error && (operation == Operation.SAVE || operation == Operation.RESTORE || operation == Operation.DEFAULTS);
+            if (accept && operation == Operation.DEFAULTS) {
+                JsonObject oldJob = object(previous, resetId);
+                draft.receiveOccupationReset(revision, snapshot, resetId);
+                clearJobState(oldJob);
+                resetRewardEdit();
+            } else {
+                draft.receive(revision, snapshot, accept);
+            }
             if (draft.document != previous) {
                 invalidNumbers.clear();
                 expanded.clear();
                 resetRewardEdit();
             }
             if (accept) {
-                message = operation == Operation.SAVE
+                message = operation == Operation.DEFAULTS ? words("Selected occupation reset.", "已恢复所选职业的默认配置。")
+                        : operation == Operation.SAVE
                         ? words("Saved to server.", "已保存到服务器。")
                         : words("Previous version restored.", "已恢复上一版。");
             } else if (!error && operation == Operation.LOAD) {
@@ -182,7 +194,7 @@ public final class OccupationEditorScreen extends Screen {
         Component add = words("+ Add", "+ 新增");
         int addWidth = font.width(add) + 10;
         addLevelReward = button(add, add, attributeAction.getX() - GAP - addWidth, TOP + 4, addWidth, 19,
-                () -> pickLevelAttribute(ensureArray(selectedOccupation(), "levelRewards"), null, milestones));
+                () -> pickLevelAttribute(ensureArray(selectedOccupation(), milestones ? "milestoneRewards" : "levelRewards"), null, milestones));
         int tabLeft = divider + 9;
         int tabWidth = (right - 5 - tabLeft - GAP) / 2;
         perLevelTab = button(words("Per level", "升级奖励"), words("Every, odd or even level", "每级、单数级或双数级"),
@@ -192,17 +204,19 @@ public final class OccupationEditorScreen extends Screen {
 
         int footerX = left + 5;
         int footerY = height - 29;
-        int stride = (panelWidth - 7) / 5;
+        int stride = (panelWidth - 7) / 6;
         reload = footer(words("Reload", "读取"), words("Read occupations and GUI attributes from the server", "从服务器读取职业与界面属性"),
                 footerX, footerY, stride, this::reloadConfigs);
         discard = footer(words("Discard", "丢弃"), words("Discard the draft and load the last server version", "丢弃草稿并载入最近读取的服务器版本"),
                 footerX + stride, footerY, stride, this::discard);
-        restore = footer(words("Restore", "恢复上一版"), words("Restore the previous version on the server", "在服务器上恢复上一版"),
+        restore = footer(words("Restore", "上一版"), words("Restore the previous version on the server", "在服务器上恢复上一版"),
                 footerX + 2 * stride, footerY, stride, this::restore);
+        defaults = footer(words("Defaults", "恢复默认"), words("Reset the selected occupation", "仅重置当前选中的职业"),
+                footerX + 3 * stride, footerY, stride, this::confirmOccupationReset);
         save = footer(words("Save", "保存"), words("Save all edited occupations", "保存所有已修改的职业"),
-                footerX + 3 * stride, footerY, stride, this::save);
+                footerX + 4 * stride, footerY, stride, this::save);
         close = footer(words("Close", "关闭"), words("Close the editor", "关闭编辑器"),
-                footerX + 4 * stride, footerY, stride, this::requestCloseEditor);
+                footerX + 5 * stride, footerY, stride, this::requestCloseEditor);
         refresh();
     }
 
@@ -259,7 +273,8 @@ public final class OccupationEditorScreen extends Screen {
     private void createOccupation() {
         JsonObject occupations = draft.document;
         minecraft.setScreen(new OccupationEditorCreateScreen(this, occupations::has, (id, occupation) -> {
-            occupation.add("levelRewards", OccupationConfig.defaultLevelRewardJson());
+            occupation.add("levelRewards", OccupationConfig.defaultRewards(id, "levelRewards"));
+            occupation.add("milestoneRewards", new JsonArray());
             occupations.add(id, occupation);
             selectOccupation(id);
         }));
@@ -345,7 +360,7 @@ public final class OccupationEditorScreen extends Screen {
         perLevelTab.visible = milestoneTab.visible = addLevelReward.visible = editingLevels;
         attributePane.top = TOP + (editingLevels ? 48 : 26);
         if (editingLevels && selectedOccupation() != null) {
-            levelRewardRows(ensureArray(selectedOccupation(), "levelRewards"));
+            levelRewardRows(ensureArray(selectedOccupation(), milestones ? "milestoneRewards" : "levelRewards"));
             attributePane.showRows();
             return;
         }
@@ -743,12 +758,34 @@ public final class OccupationEditorScreen extends Screen {
         return value != null && value.isJsonPrimitive() ? value.getAsString() : fallback;
     }
 
+    private void clearJobState(JsonElement entry) {
+        if (entry instanceof JsonObject job) {
+            invalidNumbers.remove(job);
+            expanded.remove(job);
+            job.entrySet().forEach(field -> clearJobState(field.getValue()));
+        } else if (entry instanceof JsonArray array) {
+            array.forEach(this::clearJobState);
+        }
+    }
+
+    private void confirmOccupationReset() {
+        String id = selectedId;
+        Component name = occupationLabel(id, selectedOccupation());
+        confirm(words("Restore defaults for ", "恢复默认配置 · ").copy().append(name).append(" (" + id + ")"),
+                words("Only this occupation and its draft will be reset. Other occupations and their drafts will be kept.",
+                        "确定恢复该职业的默认配置并丢弃它的草稿？其他职业及其草稿不受影响。"), () -> {
+                    resettingId = id;
+                    request(Operation.DEFAULTS);
+                });
+    }
+
     private void request(Operation operation) {
         pending = operation;
         updateActions();
         switch (operation) {
             case LOAD -> ConfigEditorPackets.request(SECTION);
             case SAVE -> ConfigEditorPackets.save(SECTION, draft.revision, draft.document.deepCopy());
+            case DEFAULTS -> ConfigEditorPackets.resetOccupation(draft.revision, resettingId);
             case RESTORE -> ConfigEditorPackets.restore(SECTION, draft.revision);
             default -> throw new IllegalArgumentException("No operation");
         }
@@ -800,6 +837,7 @@ public final class OccupationEditorScreen extends Screen {
         milestoneTab.active = addLevelReward.active && !milestones;
         reload.active = ready && !guiAttributes.isBusy();
         discard.active = ready && dirty;
+        defaults.active = ready && loaded && selectedId != null && draft.baseline.has(selectedId) && !conflicted;
         restore.active = ready && loaded && !conflicted;
         save.active = ready && dirty && invalidNumbers.isEmpty() && !conflicted;
         close.active = !hasPendingWrite();
@@ -936,7 +974,7 @@ public final class OccupationEditorScreen extends Screen {
 
     private enum NumberKind { TEXT, INTEGER, DECIMAL, PERCENT }
 
-    private enum Operation { NONE, LOAD, SAVE, RESTORE }
+    private enum Operation { NONE, LOAD, SAVE, RESTORE, DEFAULTS }
 
     @FunctionalInterface
     private interface RowContent {

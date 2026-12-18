@@ -19,6 +19,10 @@ public final class ClientConfigEditor {
         return snapshot(STORAGE.save(SECTION, revision, document, ForgeTomlConfigEditor.CLIENT::reload));
     }
 
+    public static Snapshot resetDefaults(String revision) throws IOException {
+        return save(revision, STORAGE.defaults(SECTION));
+    }
+
     public static Snapshot restore(String revision) throws IOException {
         return snapshot(STORAGE.restore(SECTION, revision, ForgeTomlConfigEditor.CLIENT::reload));
     }

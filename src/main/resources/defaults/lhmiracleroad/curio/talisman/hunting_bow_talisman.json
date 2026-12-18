@@ -1,0 +1,6 @@
+{
+  "ranged_damage": 0.3,
+  "distance": 9,
+  "distance_damage_addition": 0.0125,
+  "distance_max_damage_addition": 35
+}

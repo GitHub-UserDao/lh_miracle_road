@@ -1,0 +1,230 @@
+[
+  {
+    "name": "exquisite",
+    "roll_count_min": 1,
+    "roll_count_max": 1,
+    "luckWeight": 0.0,
+    "weight": 20,
+    "allowRepeat": true,
+    "entries": [
+      {
+        "item": "minecraft:iron_ingot",
+        "weight": 50,
+        "min": 2,
+        "max": 6,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "minecraft:gold_ingot",
+        "weight": 35,
+        "min": 2,
+        "max": 5,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "minecraft:emerald",
+        "weight": 50,
+        "min": 2,
+        "max": 5,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "minecraft:scute",
+        "weight": 30,
+        "min": 1,
+        "max": 2,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "minecraft:experience_bottle",
+        "weight": 20,
+        "min": 2,
+        "max": 5,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "minecraft:diamond",
+        "weight": 12,
+        "min": 1,
+        "max": 2,
+        "nbt": "",
+        "luckWeight": 1.5
+      },
+      {
+        "item": "minecraft:ender_pearl",
+        "weight": 20,
+        "min": 1,
+        "max": 3,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:soon_elapse_soul",
+        "weight": 20,
+        "min": 2,
+        "max": 6,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:incomplete_soul",
+        "weight": 18,
+        "min": 1,
+        "max": 2,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:large_block_soul",
+        "weight": 12,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:meteoric_iron_fragment",
+        "weight": 10,
+        "min": 1,
+        "max": 2,
+        "nbt": "",
+        "luckWeight": 1.0
+      },
+      {
+        "item": "lhmiracleroad:common_trophy",
+        "weight": 20,
+        "min": 1,
+        "max": 3,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:meteoric_iron_big_fragment",
+        "weight": 5,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 1.0
+      },
+      {
+        "item": "lhmiracleroad:stray_large_block_soul",
+        "weight": 8,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 1.0
+      },
+      {
+        "item": "lhmiracleroad:whetstone",
+        "weight": 12,
+        "min": 1,
+        "max": 2,
+        "nbt": "",
+        "luckWeight": 1.0
+      }
+    ]
+  },
+  {
+    "name": "dust",
+    "roll_count_min": 11,
+    "roll_count_max": 11,
+    "luckWeight": 0.0,
+    "weight": 15,
+    "allowRepeat": false,
+    "entries": [
+      {
+        "item": "lhmiracleroad:flame_dust",
+        "weight": 1,
+        "min": 1,
+        "max": 3,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:lightning_dust",
+        "weight": 1,
+        "min": 1,
+        "max": 3,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:dark_dust",
+        "weight": 1,
+        "min": 1,
+        "max": 3,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:blood_dust",
+        "weight": 1,
+        "min": 1,
+        "max": 3,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:ice_dust",
+        "weight": 1,
+        "min": 1,
+        "max": 3,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:poison_dust",
+        "weight": 1,
+        "min": 1,
+        "max": 3,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:holy_dust",
+        "weight": 1,
+        "min": 1,
+        "max": 3,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:soul_dust",
+        "weight": 1,
+        "min": 1,
+        "max": 3,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:repair_light_dust",
+        "weight": 1,
+        "min": 1,
+        "max": 3,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:sakura_dust",
+        "weight": 1,
+        "min": 1,
+        "max": 3,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:black_flame_dust",
+        "weight": 1,
+        "min": 1,
+        "max": 3,
+        "nbt": "",
+        "luckWeight": 0.0
+      }
+    ]
+  }
+]

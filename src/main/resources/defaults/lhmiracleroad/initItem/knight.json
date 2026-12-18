@@ -1,0 +1,69 @@
+{
+  "occupation_id": "knight",
+  "occupationItems": [
+    {
+      "item": "minecraft:iron_sword",
+      "quantity": 1,
+      "is_split": false,
+      "is_wear": false,
+      "is_deputy": false,
+      "is_main_hand": true
+    },
+    {
+      "item": "epicfight:iron_longsword",
+      "quantity": 1,
+      "is_split": false,
+      "is_wear": false,
+      "is_deputy": false,
+      "is_main_hand": false
+    },
+    {
+      "item": "minecraft:bread",
+      "quantity": 12,
+      "is_split": false,
+      "is_wear": false,
+      "is_deputy": false,
+      "is_main_hand": false
+    },
+    {
+      "item": "minecraft:iron_helmet",
+      "quantity": 1,
+      "is_split": false,
+      "is_wear": true,
+      "is_deputy": false,
+      "is_main_hand": false
+    },
+    {
+      "item": "minecraft:iron_chestplate",
+      "quantity": 1,
+      "is_split": false,
+      "is_wear": true,
+      "is_deputy": false,
+      "is_main_hand": false
+    },
+    {
+      "item": "minecraft:iron_leggings",
+      "quantity": 1,
+      "is_split": false,
+      "is_wear": true,
+      "is_deputy": false,
+      "is_main_hand": false
+    },
+    {
+      "item": "minecraft:iron_boots",
+      "quantity": 1,
+      "is_split": false,
+      "is_wear": true,
+      "is_deputy": false,
+      "is_main_hand": false
+    },
+    {
+      "item": "minecraft:shield",
+      "quantity": 1,
+      "is_split": false,
+      "is_wear": false,
+      "is_deputy": true,
+      "is_main_hand": false
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import dev.lhkongyu.lhmiracleroad.config.ShowGuiAttributeConfig;
 import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig;
+import dev.lhkongyu.lhmiracleroad.config.occupation.OccupationConfig;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.HashSet;
@@ -101,12 +102,17 @@ final class ConfigEditorValidation {
             require(id.equals(text(job, "id")), "Occupation ID differs from entry key: " + id);
             require(!text(job, "name").isBlank(), id + ": empty name");
             optionalText(job, "description");
-            if (job.has("levelRewards") && !job.get("levelRewards").isJsonNull()) {
-                for (JsonElement element : array(job, "levelRewards")) {
+            for (String key : List.of("levelRewards", "milestoneRewards")) {
+                if (!job.has(key) || job.get(key).isJsonNull()) continue;
+                for (JsonElement element : array(job, key)) {
                     JsonObject reward = object(element, id + " level reward");
-                    if (contains(previous, "levelRewards", reward)) continue;
+                    if (contains(previous, key, reward)) continue;
+                    boolean milestone = reward.has("level") && !reward.get("level").isJsonNull();
+                    require(milestone == key.equals("milestoneRewards"), "Reward in wrong level category");
                     String target = text(reward, "attribute_id");
-                    require(rules.knownAttribute().test(target), "Unknown player attribute: " + target);
+                    // Bundled defaults may reference an optional mod absent on this server.
+                    require(rules.knownAttribute().test(target) || OccupationConfig.defaultRewards(id, key).contains(reward),
+                            "Unknown player attribute: " + target);
                     operation(reward);
                     number(reward, "value", -1000000, 1000000);
                     String parity = optionalText(reward, "parity");

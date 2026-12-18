@@ -1,0 +1,61 @@
+{
+  "occupation_id": "assassin",
+  "occupationItems": [
+    {
+      "item": "minecraft:iron_sword",
+      "quantity": 1,
+      "is_split": false,
+      "is_wear": false,
+      "is_deputy": false,
+      "is_main_hand": true
+    },
+    {
+      "item": "epicfight:iron_dagger",
+      "quantity": 2,
+      "is_split": true,
+      "is_wear": false,
+      "is_deputy": false,
+      "is_main_hand": false
+    },
+    {
+      "item": "minecraft:bread",
+      "quantity": 12,
+      "is_split": false,
+      "is_wear": false,
+      "is_deputy": false,
+      "is_main_hand": false
+    },
+    {
+      "item": "minecraft:chainmail_helmet",
+      "quantity": 1,
+      "is_split": false,
+      "is_wear": true,
+      "is_deputy": false,
+      "is_main_hand": false
+    },
+    {
+      "item": "minecraft:chainmail_chestplate",
+      "quantity": 1,
+      "is_split": false,
+      "is_wear": true,
+      "is_deputy": false,
+      "is_main_hand": false
+    },
+    {
+      "item": "minecraft:chainmail_leggings",
+      "quantity": 1,
+      "is_split": false,
+      "is_wear": true,
+      "is_deputy": false,
+      "is_main_hand": false
+    },
+    {
+      "item": "minecraft:chainmail_boots",
+      "quantity": 1,
+      "is_split": false,
+      "is_wear": true,
+      "is_deputy": false,
+      "is_main_hand": false
+    }
+  ]
+}

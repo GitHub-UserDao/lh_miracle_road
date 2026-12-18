@@ -1,0 +1,326 @@
+{
+  "id": "ranger",
+  "name": "ranger",
+  "occupationAttributes": [
+    {
+      "type_id": "hp",
+      "init_lv": 11,
+      "max_lv": 99,
+      "pointsRewards": [
+        {
+          "mod_id": "minecraft",
+          "attribute_id": "max_health",
+          "value": 2.0,
+          "lv_promote": 11,
+          "lv_promote_value": -1.0,
+          "operation": "addition",
+          "min": 1.0
+        },
+        {
+          "mod_id": "lhmiracleroad",
+          "attribute_id": "healing",
+          "value": 0.02,
+          "lv_promote": 20,
+          "lv_promote_value": -0.5,
+          "operation": "multiply_base",
+          "min": 0.005
+        }
+      ]
+    },
+    {
+      "type_id": "focus",
+      "init_lv": 8,
+      "max_lv": 99,
+      "pointsRewards": [
+        {
+          "mod_id": "irons_spellbooks",
+          "attribute_id": "max_mana",
+          "value": 20.0,
+          "lv_promote": 0,
+          "lv_promote_value": 0.0,
+          "operation": "addition",
+          "min": 0.0
+        },
+        {
+          "mod_id": "ars_nouveau",
+          "attribute_id": "ars_nouveau.perk.max_mana",
+          "value": 20.0,
+          "lv_promote": 0,
+          "lv_promote_value": 0.0,
+          "operation": "addition",
+          "min": 0.0
+        },
+        {
+          "mod_id": "irons_spellbooks",
+          "attribute_id": "mana_regen",
+          "value": 0.015,
+          "lv_promote": 0,
+          "lv_promote_value": 0.0,
+          "operation": "multiply_base",
+          "min": 0.0
+        },
+        {
+          "mod_id": "ars_nouveau",
+          "attribute_id": "ars_nouveau.perk.mana_regen",
+          "value": 0.1,
+          "lv_promote": 0,
+          "lv_promote_value": 0.0,
+          "operation": "addition",
+          "min": 0.0
+        },
+        {
+          "mod_id": "irons_spellbooks",
+          "attribute_id": "cooldown_reduction",
+          "value": 0.01,
+          "lv_promote": 20,
+          "lv_promote_value": -0.005,
+          "operation": "multiply_base",
+          "min": 0.005
+        }
+      ]
+    },
+    {
+      "type_id": "power",
+      "init_lv": 17,
+      "max_lv": 99,
+      "pointsRewards": [
+        {
+          "mod_id": "minecraft",
+          "attribute_id": "attack_damage",
+          "value": 0.02,
+          "lv_promote": 20,
+          "lv_promote_value": -0.005,
+          "operation": "multiply_base",
+          "min": 0.005
+        },
+        {
+          "mod_id": "lhmiracleroad",
+          "attribute_id": "ranged_damage",
+          "value": 0.03,
+          "lv_promote": 20,
+          "lv_promote_value": -0.01,
+          "operation": "multiply_base",
+          "min": 0.01
+        },
+        {
+          "mod_id": "lhmiracleroad",
+          "attribute_id": "mining_speed",
+          "value": 0.03,
+          "lv_promote": 0,
+          "lv_promote_value": 0.0,
+          "operation": "multiply_base",
+          "min": 0.0
+        }
+      ]
+    },
+    {
+      "type_id": "sturdy",
+      "init_lv": 9,
+      "max_lv": 99,
+      "pointsRewards": [
+        {
+          "mod_id": "lhmiracleroad",
+          "attribute_id": "burden",
+          "value": 2.0,
+          "lv_promote": 20,
+          "lv_promote_value": -1.0,
+          "operation": "addition",
+          "min": 1.0
+        },
+        {
+          "mod_id": "lhmiracleroad",
+          "attribute_id": "hunger",
+          "value": 0.01,
+          "lv_promote": 0,
+          "lv_promote_value": 0.0,
+          "operation": "multiply_base",
+          "min": 0.0
+        },
+        {
+          "mod_id": "minecraft",
+          "attribute_id": "armor",
+          "value": 0.5,
+          "lv_promote": 20,
+          "lv_promote_value": -0.25,
+          "operation": "addition",
+          "min": 0.25
+        },
+        {
+          "mod_id": "minecraft",
+          "attribute_id": "armor_toughness",
+          "value": 0.25,
+          "lv_promote": 0,
+          "lv_promote_value": 0.0,
+          "operation": "addition",
+          "min": 0.0
+        },
+        {
+          "mod_id": "epicfight",
+          "attribute_id": "staminar",
+          "value": 1.0,
+          "lv_promote": 0,
+          "lv_promote_value": 0.0,
+          "operation": "addition",
+          "min": 0.0
+        }
+      ]
+    },
+    {
+      "type_id": "brain",
+      "init_lv": 9,
+      "max_lv": 99,
+      "pointsRewards": [
+        {
+          "mod_id": "irons_spellbooks",
+          "attribute_id": "spell_power",
+          "value": 0.03,
+          "lv_promote": 25,
+          "lv_promote_value": -0.005,
+          "operation": "multiply_base",
+          "min": 0.005
+        },
+        {
+          "mod_id": "lhmiracleroad",
+          "attribute_id": "magic_damage_addition",
+          "value": 0.03,
+          "lv_promote": 25,
+          "lv_promote_value": -0.005,
+          "operation": "multiply_base",
+          "min": 0.005
+        },
+        {
+          "mod_id": "ars_nouveau",
+          "attribute_id": "ars_nouveau.perk.spell_damage",
+          "value": 1.0,
+          "lv_promote": 20,
+          "lv_promote_value": -0.25,
+          "operation": "addition",
+          "min": 0.25
+        }
+      ]
+    },
+    {
+      "type_id": "agile",
+      "init_lv": 17,
+      "max_lv": 99,
+      "pointsRewards": [
+        {
+          "mod_id": "minecraft",
+          "attribute_id": "attack_damage",
+          "value": 0.2,
+          "lv_promote": 15,
+          "lv_promote_value": -0.05,
+          "operation": "addition",
+          "min": 0.05
+        },
+        {
+          "mod_id": "minecraft",
+          "attribute_id": "attack_speed",
+          "value": 0.015,
+          "lv_promote": 25,
+          "lv_promote_value": -0.005,
+          "operation": "multiply_base",
+          "min": 0.0025
+        },
+        {
+          "mod_id": "minecraft",
+          "attribute_id": "movement_speed",
+          "value": 0.003,
+          "lv_promote": 30,
+          "lv_promote_value": -5.0E-4,
+          "operation": "multiply_base",
+          "min": 0.001
+        },
+        {
+          "mod_id": "irons_spellbooks",
+          "attribute_id": "cast_time_reduction",
+          "value": 0.01,
+          "lv_promote": 30,
+          "lv_promote_value": -0.005,
+          "operation": "multiply_base",
+          "min": 0.005
+        }
+      ]
+    },
+    {
+      "type_id": "luck",
+      "init_lv": 9,
+      "max_lv": 99,
+      "pointsRewards": [
+        {
+          "mod_id": "minecraft",
+          "attribute_id": "luck",
+          "value": 0.1,
+          "lv_promote": 0,
+          "lv_promote_value": 0.0,
+          "operation": "addition",
+          "min": 0.0
+        },
+        {
+          "mod_id": "lhmiracleroad",
+          "attribute_id": "critical_hit_rate",
+          "value": 2.0,
+          "lv_promote": 8,
+          "lv_promote_value": -0.5,
+          "operation": "addition",
+          "min": 1.0
+        },
+        {
+          "mod_id": "lhmiracleroad",
+          "attribute_id": "critical_hit_damage",
+          "value": 0.015,
+          "lv_promote": 20,
+          "lv_promote_value": -0.005,
+          "operation": "addition",
+          "min": 0.005
+        }
+      ]
+    },
+    {
+      "type_id": "reaction",
+      "init_lv": 12,
+      "max_lv": 99,
+      "pointsRewards": [
+        {
+          "mod_id": "lhmiracleroad",
+          "attribute_id": "abnormal_damage",
+          "value": 0.01,
+          "lv_promote": 30,
+          "lv_promote_value": -0.0025,
+          "operation": "multiply_base",
+          "min": 0.0025
+        },
+        {
+          "mod_id": "lhmiracleroad",
+          "attribute_id": "abnormal_buildup",
+          "value": 0.02,
+          "lv_promote": 30,
+          "lv_promote_value": -0.0025,
+          "operation": "multiply_base",
+          "min": 0.005
+        }
+      ]
+    }
+  ],
+  "levelRewards": [
+    {
+      "attribute_id": "lhmiracleroad:attribute_damage_resistance",
+      "operation": "addition",
+      "value": 1,
+      "parity": "odd"
+    },
+    {
+      "attribute_id": "lhmiracleroad:abnormal_buildup_resistance",
+      "operation": "addition",
+      "value": 1,
+      "parity": "even"
+    },
+    {
+      "attribute_id": "irons_spellbooks:spell_resist",
+      "operation": "multiply_base",
+      "value": 0.001,
+      "parity": "odd"
+    }
+  ],
+  "milestoneRewards": []
+}

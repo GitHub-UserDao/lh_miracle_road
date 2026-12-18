@@ -28,6 +28,7 @@ import dev.lhkongyu.lhmiracleroad.client.particle.ice.FrostParticle;
 import dev.lhkongyu.lhmiracleroad.client.particle.ice.SnowFlakeParticle;
 import dev.lhkongyu.lhmiracleroad.client.particle.lightning.LightningBranchParticle;
 import dev.lhkongyu.lhmiracleroad.client.particle.lightning.LightningParticle;
+import dev.lhkongyu.lhmiracleroad.client.particle.lightning.LightningArcParticle;
 import dev.lhkongyu.lhmiracleroad.client.particle.poison.PoisonParticle;
 import dev.lhkongyu.lhmiracleroad.client.particle.poison.PoisonSpewParticle;
 import dev.lhkongyu.lhmiracleroad.client.particle.soul.RotatingSoulParticle;
@@ -80,6 +81,7 @@ public class RegistryEvent {
         event.registerSpriteSet(ParticleRegistry.BLEED_GROUND.get(), BleedGroundParticle.Provider::new);
         event.registerSpriteSet(ParticleRegistry.PHOTON.get(), PhotonParticle.Provider::new);
         event.registerSpriteSet(ParticleRegistry.LIGHTNING.get(), LightningParticle.Provider::new);
+        event.registerSpriteSet(ParticleRegistry.LIGHTNING_ARC.get(), LightningArcParticle.Provider::new);
         event.registerSpriteSet(ParticleRegistry.POISON.get(), PoisonParticle.Provider::new);
         event.registerSpriteSet(ParticleRegistry.DARK.get(), DarkParticle.Provider::new);
         event.registerSpriteSet(ParticleRegistry.SNOW_FLAKE.get(), SnowFlakeParticle.Provider::new);

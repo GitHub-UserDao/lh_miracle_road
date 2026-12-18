@@ -8,6 +8,7 @@ import dev.lhkongyu.lhmiracleroad.client.particle.common.PhotonParticleOption;
 import dev.lhkongyu.lhmiracleroad.packet.DustCoatingAnimationMessage;
 import dev.lhkongyu.lhmiracleroad.registry.GemVisualRegistry;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -59,6 +60,12 @@ public final class DustCoatingAnimation {
 
     private DustCoatingAnimation() {}
 
+    public static void startCreative(DustCoatingAnimationMessage message) {
+        if (Minecraft.getInstance().screen instanceof CreativeModeInventoryScreen) {
+            start(message);
+        }
+    }
+
     public static void start(DustCoatingAnimationMessage message) {
         ClientLevel level = Minecraft.getInstance().level;
         switchLevel(level);
@@ -71,7 +78,7 @@ public final class DustCoatingAnimation {
 
         ACTIVE.put(player.getId(), new Animation(message.playerUuid(), message.powderHand(),
                 message.powder(), Item.byId(message.weaponId()), message.gem(),
-                player.tickCount));
+                player.tickCount, message.fromInventory()));
     }
 
     private static void switchLevel(@Nullable ClientLevel level) {
@@ -94,13 +101,14 @@ public final class DustCoatingAnimation {
     }
 
     public static boolean blocksSkill(Player player) {
+        Animation animation = ACTIVE.get(player.getId());
+        if (animation == null || animation.fromInventory()) return false;
         Frame frame = frame(player, 0);
         return frame != null && frame.age() < COATING_TICKS;
     }
 
     public static void interruptFlourish(Player player) {
-        Frame frame = frame(player, 0);
-        if (frame != null && frame.age() >= COATING_TICKS) ACTIVE.remove(player.getId());
+        if (!blocksSkill(player)) ACTIVE.remove(player.getId());
     }
 
     static void recordContact(Player player, Vec3 contact) {
@@ -370,7 +378,8 @@ public final class DustCoatingAnimation {
         }
     }
 
-    private record Animation(UUID uuid, InteractionHand powderHand, ItemStack powder, Item weapon, String gem, int startTick) {
+    private record Animation(UUID uuid, InteractionHand powderHand, ItemStack powder, Item weapon, String gem,
+                             int startTick, boolean fromInventory) {
         @Nullable
         Frame frame(Player player, float partialTick) {
             float age = player.tickCount - startTick + partialTick;
@@ -381,7 +390,8 @@ public final class DustCoatingAnimation {
             InteractionHand weaponHand = powderHand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
             ItemStack heldWeapon = player.getItemInHand(weaponHand);
             ItemStack heldPowder = player.getItemInHand(powderHand);
-            if (!heldWeapon.is(weapon) || (!heldPowder.isEmpty() && !heldPowder.is(powder.getItem()))) return null;
+            if (!heldWeapon.is(weapon)) return null;
+            if (!fromInventory && !heldPowder.isEmpty() && !heldPowder.is(powder.getItem())) return null;
 
             HumanoidArm arm = powderHand == InteractionHand.MAIN_HAND ? player.getMainArm() : player.getMainArm().getOpposite();
             float lift = smooth(age / RAISE_TICKS) * smooth((COATING_TICKS - age) / LOWER_TICKS);

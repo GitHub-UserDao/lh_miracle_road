@@ -26,7 +26,14 @@ public final class LootEquipmentUpgrades {
                 || !LHMiracleRoadTool.itemIsWeaponsAndEquipmentAll(stack)) return stack;
 
         var config = LHMiracleRoadConfig.COMMON;
-        ItemStack result = rollUpgrades(stack, random, luck, LHMiracleRoadTool.itemIsWeaponsAll(stack));
+        boolean weapon = LHMiracleRoadTool.itemIsWeaponsAll(stack);
+        double strengthenChance = config.ENABLE_LOOT_STRENGTHEN.get()
+                ? chance(weapon ? config.LOOT_WEAPON_STRENGTHEN_CHANCE.get()
+                        : config.LOOT_EQUIPMENT_STRENGTHEN_CHANCE.get(), luck) : 0.0;
+        double infusionChance = weapon && config.ENABLE_LOOT_INFUSION.get()
+                ? chance(config.LOOT_INFUSION_CHANCE.get(), luck) : 0.0;
+        ItemStack result = rollUpgrades(stack, random, strengthenChance, infusionChance,
+                config.LOOT_STRENGTHEN_MIN.get(), config.LOOT_STRENGTHEN_MAX.get());
         if (config.ENABLE_LOOT_OCCUPATION_BONUS.get() && result.getTagElement(EquipmentLevelBonus.TAG) == null
                 && random.nextDouble() < chance(config.LOOT_OCCUPATION_BONUS_CHANCE.get(), luck)) {
             return rollOccupationBonus(result, random, luck);
@@ -35,21 +42,23 @@ public final class LootEquipmentUpgrades {
     }
 
     public static ItemStack rollSpawnWeapon(ItemStack stack, RandomSource random) {
-        // 出生武器只抽强化和质变，不抽职业词条。
-        return rollUpgrades(stack, random, 0.0F, true);
+        // 出生武器独立判定，不受战利品开关、幸运值和职业词条影响。
+        var config = LHMiracleRoadConfig.COMMON;
+        return rollUpgrades(stack, random,
+                config.ENABLE_MOB_WEAPON_STRENGTHEN.get() ? config.MOB_WEAPON_STRENGTHEN_CHANCE.get() : 0.0,
+                config.ENABLE_MOB_WEAPON_INFUSION.get() ? config.MOB_WEAPON_INFUSION_CHANCE.get() : 0.0,
+                config.MOB_STRENGTHEN_MIN.get(), config.MOB_STRENGTHEN_MAX.get());
     }
 
-    private static ItemStack rollUpgrades(ItemStack stack, RandomSource random, float luck, boolean weapon) {
-        var config = LHMiracleRoadConfig.COMMON;
+    private static ItemStack rollUpgrades(ItemStack stack, RandomSource random, double strengthenChance,
+                                          double infusionChance, int minLevel, int maxLevel) {
         var gemTag = stack.getTagElement("lh_gem");
-        boolean strengthen = config.ENABLE_LOOT_STRENGTHEN.get() && (gemTag == null || gemTag.getInt("strengthen_lv") <= 0)
-                && random.nextDouble() < chance(weapon ? config.LOOT_WEAPON_STRENGTHEN_CHANCE.get()
-                        : config.LOOT_EQUIPMENT_STRENGTHEN_CHANCE.get(), luck);
-        boolean infuse = config.ENABLE_LOOT_INFUSION.get() && weapon && GemTool.getInfusion(stack).isEmpty()
-                && random.nextDouble() < chance(config.LOOT_INFUSION_CHANCE.get(), luck);
+        boolean strengthen = strengthenChance > 0 && (gemTag == null || gemTag.getInt("strengthen_lv") <= 0)
+                && random.nextDouble() < strengthenChance;
+        boolean infuse = infusionChance > 0 && GemTool.getInfusion(stack).isEmpty()
+                && random.nextDouble() < infusionChance;
 
-        ItemStack result = strengthen ? StrengthenGem.strengthenTo(stack,
-                rollLevel(random, config.LOOT_STRENGTHEN_MIN.get(), config.LOOT_STRENGTHEN_MAX.get())) : stack;
+        ItemStack result = strengthen ? StrengthenGem.strengthenTo(stack, rollLevel(random, minLevel, maxLevel)) : stack;
         if (infuse) {
             var gems = BuiltInRegistries.ITEM.getTag(TagsRegistry.GEM).stream()
                     .flatMap(group -> group.stream()).map(Holder::value).map(Item::getDefaultInstance)
