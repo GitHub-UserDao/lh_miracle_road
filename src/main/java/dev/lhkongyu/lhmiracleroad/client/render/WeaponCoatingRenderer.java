@@ -7,6 +7,7 @@ import dev.lhkongyu.lhmiracleroad.config.LHMiracleRoadConfig;
 import dev.lhkongyu.lhmiracleroad.data.ClientData;
 import dev.lhkongyu.lhmiracleroad.items.dust.DustInfusion;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -20,6 +21,10 @@ import java.util.function.Consumer;
 
 /** 只采样动作变换后的模型表面，排除描边外壳。所有坐标都已转换到视图空间。 */
 public final class WeaponCoatingRenderer {
+    // 附着阶段单独采样光照贴图，避免跟随武器进出阴影时忽明忽暗。
+    // 两个通道都避开满亮值，保留普通裁切材质和粒子原图的逐帧明暗，不走自发光通道。
+    private static final int COATING_LIGHT = LightTexture.pack(11, 11);
+
     private WeaponCoatingRenderer() {}
 
     public static boolean held(ItemDisplayContext context) {
@@ -28,7 +33,7 @@ public final class WeaponCoatingRenderer {
     }
 
     // 仅在正常绘制物品时调用，跳过阴影绘制和延迟描边重绘。
-    public static void render(ItemStack stack, Level level, boolean left, int packedLight, MultiBufferSource buffers,
+    public static void render(ItemStack stack, Level level, boolean left, int ignoredModelLight, MultiBufferSource buffers,
                               Consumer<VertexConsumer> model) {
         if (level == null) return;
         var rules = ClientData.getEquipmentRules();
@@ -75,7 +80,7 @@ public final class WeaponCoatingRenderer {
                 WeaponParticleRelease.petal(stack, sprite.id, sprite.center, petal, sprite.frame,
                         sprite.radius * size, sprite.angle, sprite.flip, size);
             } else {
-                sprite.draw(buffers, size, packedLight);
+                sprite.draw(buffers, size);
             }
         }
     }
@@ -139,22 +144,22 @@ public final class WeaponCoatingRenderer {
             radius = scale * Math.min(1, (1 - t) * 5);
         }
 
-        void draw(MultiBufferSource buffers, float size, int packedLight) {
+        void draw(MultiBufferSource buffers, float size) {
             center.add(offsetX * size, offsetY * size, 0);
             var out = buffers.getBuffer(RenderType.entityCutoutNoCull(layer.frames().get(frame), false));
             float c = (float) Math.cos(angle) * radius * size;
             float s = (float) Math.sin(angle) * radius * size;
-            corner(out, c, s, 0, 1, packedLight);
-            corner(out, c, s, 1, 1, packedLight);
-            corner(out, c, s, 1, 0, packedLight);
-            corner(out, c, s, 0, 0, packedLight);
+            corner(out, c, s, 0, 1);
+            corner(out, c, s, 1, 1);
+            corner(out, c, s, 1, 0);
+            corner(out, c, s, 0, 0);
         }
 
-        void corner(VertexConsumer out, float c, float s, float u, float v, int packedLight) {
+        void corner(VertexConsumer out, float c, float s, float u, float v) {
             float x = (2 * u - 1) * flip, y = 1 - 2 * v;
             out.vertex(center.x + c * x - s * y, center.y + s * x + c * y,
                     center.z + radius * 0.07F, 1, 1, 1, 1, u, v,
-                    OverlayTexture.NO_OVERLAY, packedLight, 0, 0, 1);
+                    OverlayTexture.NO_OVERLAY, COATING_LIGHT, 0, 0, 1);
         }
     }
 

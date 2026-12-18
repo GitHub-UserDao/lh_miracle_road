@@ -134,6 +134,27 @@ public class LootEvent {
                 .add(LootItem.lootTableItem(ItemsRegistry.REPAIR_LIGHT_DUST.get()).setWeight(10))
                 .add(LootItem.lootTableItem(ItemsRegistry.BLACK_FLAME_DUST.get()).setWeight(5))
                 .build());
+
+        // 神秘符石独立判定，可以与宝石同时出现。
+        event.getTable().addPool(LootPool.lootPool()
+                .when(LootItemRandomChanceCondition.randomChance(config.COMMON_MYSTERIOUS_RUNESTONE_CHANCE.get().floatValue()))
+                .setRolls(ConstantValue.exactly(1))
+                .add(LootItem.lootTableItem(ItemsRegistry.MYSTERIOUS_RUNESTONE.get()))
+                .apply(CurioFunction.builder())
+                .build());
+
+        // 整个宝石池只判定一次，命中后等权抽取一颗。
+        var gemPool = LootPool.lootPool()
+                .when(LootItemRandomChanceCondition.randomChance(config.COMMON_GEM_CHANCE.get().floatValue()))
+                .setRolls(ConstantValue.exactly(1));
+        for (var gem : List.of(
+                ItemsRegistry.FLAME_GEM, ItemsRegistry.LIGHTNING_GEM, ItemsRegistry.DARK_GEM,
+                ItemsRegistry.BLOOD_GEM, ItemsRegistry.ICE_GEM, ItemsRegistry.HOLY_GEM,
+                ItemsRegistry.SOUL_GEM, ItemsRegistry.HEAVY_GEM, ItemsRegistry.POISON_GEM,
+                ItemsRegistry.SHARP_GEM)) {
+            gemPool.add(LootItem.lootTableItem(gem.get()).setWeight(1));
+        }
+        event.getTable().addPool(gemPool.build());
     }
 
     private static void commonCuriosLoot(final LootTableLoadEvent event) {
@@ -196,12 +217,6 @@ public class LootEvent {
                 .add(LootItem.lootTableItem(ItemsRegistry.METEORIC_IRON_BLOCK.get()))
                 .apply(CurioFunction.builder())
                 .build());
-
-        addItemDrops(event, 0.025f, List.of(
-                ItemsRegistry.FLAME_GEM, ItemsRegistry.LIGHTNING_GEM, ItemsRegistry.DARK_GEM,
-                ItemsRegistry.BLOOD_GEM, ItemsRegistry.ICE_GEM, ItemsRegistry.HOLY_GEM,
-                ItemsRegistry.SOUL_GEM, ItemsRegistry.HEAVY_GEM, ItemsRegistry.POISON_GEM,
-                ItemsRegistry.SHARP_GEM, ItemsRegistry.MYSTERIOUS_RUNESTONE));
     }
 
     private static void entityLoot(final  LootTableLoadEvent event){

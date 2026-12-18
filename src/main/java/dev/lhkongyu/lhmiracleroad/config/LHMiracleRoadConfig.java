@@ -125,6 +125,8 @@ public class LHMiracleRoadConfig {
         public final ForgeConfigSpec.DoubleValue COMMON_TROPHY_CHANCE;
         public final ForgeConfigSpec.IntValue EPIC_TROPHY_WEIGHT;
         public final ForgeConfigSpec.IntValue LEGEND_TROPHY_WEIGHT;
+        public final ForgeConfigSpec.DoubleValue COMMON_GEM_CHANCE;
+        public final ForgeConfigSpec.DoubleValue COMMON_MYSTERIOUS_RUNESTONE_CHANCE;
         public final ForgeConfigSpec.DoubleValue METEORIC_FRAGMENT_CHANCE;
 
         public final ForgeConfigSpec.DoubleValue FORGET_WATER_PROBABILITY;
@@ -276,18 +278,23 @@ public class LHMiracleRoadConfig {
             builder.pop();
 
             builder.push("items loot probability");
-            COMMON_CURIO_CHANCE = builder.comment("Chance to draw 1 to 2 common curios per chest loot table. Creed Talisman has weight 5, all others 10.")
-                    .defineInRange("common_curio_chance", 0.03, 0.0, 1.0);
-            COMMON_POWDER_CHANCE = builder.comment("Chance to draw 1 to 3 powders per chest loot table. Black flame has weight 5, all others 10.")
-                    .defineInRange("common_powder_chance", 0.05, 0.0, 1.0);
-            COMMON_SOUL_CHANCE = builder.comment("Chance to draw 1 to 3 common soul items per chest loot table.")
-                    .defineInRange("common_soul_chance", 0.05, 0.0, 1.0);
-            COMMON_TROPHY_CHANCE = builder.comment("Chance to draw 1 to 3 loot bags per chest loot table. Repeats are possible.")
-                    .defineInRange("common_trophy_chance", 0.04, 0.0, 1.0);
+            builder.comment("Chance to draw one common curio per chest loot table. Creed Talisman has weight 5, all others 10. Defaults to 0.02 (2%).");
+            COMMON_CURIO_CHANCE = builder
+                    .defineInRange("common_curio_chance", 0.02, 0.0, 1.0);
+            COMMON_POWDER_CHANCE = builder.comment("Chance to draw 1 to 3 powders per chest loot table. Black flame has weight 5, all others 10. Defaults to 0.04 (4%).")
+                    .defineInRange("common_powder_chance", 0.04, 0.0, 1.0);
+            COMMON_SOUL_CHANCE = builder.comment("Chance to draw 1 to 3 common soul items per chest loot table. Defaults to 0.04 (4%).")
+                    .defineInRange("common_soul_chance", 0.04, 0.0, 1.0);
+            COMMON_TROPHY_CHANCE = builder.comment("Chance to draw 1 to 3 loot bags per chest loot table. Repeats are possible. Defaults to 0.03 (3%).")
+                    .defineInRange("common_trophy_chance", 0.03, 0.0, 1.0);
             EPIC_TROPHY_WEIGHT = builder.comment("Epic bag weight against the first three tiers (45, 30, 20). Set to 0 to disable.")
                     .defineInRange("epic_trophy_weight", 8, 0, 1000000);
             LEGEND_TROPHY_WEIGHT = builder.comment("Legendary bag weight in the chest bag pool. Set to 0 to disable.")
                     .defineInRange("legend_trophy_weight", 2, 0, 1000000);
+            COMMON_GEM_CHANCE = builder.comment("Chance per chest loot table to draw one of ten equally weighted gems. Defaults to 0.0025 (0.25%).")
+                    .defineInRange("common_gem_chance", 0.0025, 0.0, 1.0);
+            COMMON_MYSTERIOUS_RUNESTONE_CHANCE = builder.comment("Independent chance per chest loot table to draw one Mysterious Runestone. Defaults to 0.005 (0.5%).")
+                    .defineInRange("common_mysterious_runestone_chance", 0.005, 0.0, 1.0);
             METEORIC_FRAGMENT_CHANCE = builder.comment("Chest chance for a meteoric iron fragment. Large fragments roll separately at half this chance.")
                     .defineInRange("meteoric_fragment_chance", 0.008, 0.0, 1.0);
             FORGET_WATER_PROBABILITY = builder.comment("The probability of Forget Water appearing in a treasure chest").defineInRange("forget_water_probability",0.025,0,1);
