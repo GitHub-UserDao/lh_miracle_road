@@ -30,6 +30,15 @@ import org.jetbrains.annotations.NotNull;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.TreeMap;
+import java.util.Map;
+import java.util.HashMap;
+import dev.lhkongyu.lhmiracleroad.packet.PlayerAttributeValuesSnapshot.ModifierValue;
+import java.util.LinkedHashMap;
+import java.util.UUID;
+import net.minecraft.client.Minecraft;
+import dev.lhkongyu.lhmiracleroad.abnormal.PlayerAbnormalHud;
+import dev.lhkongyu.lhmiracleroad.packet.UpgradeResultMessage;
+import dev.lhkongyu.lhmiracleroad.tool.particle.ParticleTool;
 import java.util.List;
 
 public class UpgradeInterfaceScreen extends OccupationTextureScreen {
@@ -66,8 +75,22 @@ public class UpgradeInterfaceScreen extends OccupationTextureScreen {
     private final List<UpgradeRow> rows = new ArrayList<>();
 
     private Occupation buttonOccupation;
+    private final Map<String, Integer> pending = new LinkedHashMap<>();
+    private int total;
+    private UUID request;
+    private OccupationImageButton settle;
+    private PlayerAttributeTool.UpgradePayment payment;
+    private QuoteKey lastQuote;
+    private boolean canPayOne;
+    private boolean canPayTen;
+
+    private record QuoteKey(int level, int max, int points, long souls, String formula, int total) {}
 
     private List<AttributeValue> valueAttributes = List.of();
+    private List<AttributeValue> displayOrder = List.of();
+    private int pageBeforePreview;
+
+    private final Map<ResourceLocation, String> projectedValues = new HashMap<>();
 
     private boolean attributeValuesRequested;
 
@@ -98,7 +121,15 @@ public class UpgradeInterfaceScreen extends OccupationTextureScreen {
             PlayerChannel.sendToServer(new PlayerAttributeValuesRequest());
         }
         rows.clear();
+        if (buttonOccupation != displayedOccupation()) {
+            pending.clear();
+            projectedValues.clear();
+            displayOrder = valueAttributes;
+            total = 0;
+        }
         buttonOccupation = displayedOccupation();
+        settle = addUpgradeConfirmButton(button -> submit());
+        settle.active = false;
         if (buttonOccupation == null || buttonOccupation.getOccupationAttributes() == null) return;
 
         int tenX = ATTRIBUTE_RIGHT_X - UPGRADE_ICON_SIZE;
@@ -110,6 +141,7 @@ public class UpgradeInterfaceScreen extends OccupationTextureScreen {
             rows.add(new UpgradeRow(attribute, addUpgradeButton(attribute, ONE_UPGRADE, oneX, y, 1),
                     addUpgradeButton(attribute, TEN_UPGRADE, tenX, y, 10)));
         }
+        onAttributeScroll();
         updateUpgradeButtons();
     }
 
@@ -122,20 +154,114 @@ public class UpgradeInterfaceScreen extends OccupationTextureScreen {
         }
     }
 
-    private void updateUpgradeButtons() {
-        if (rows.isEmpty()) return;
-        PlayerOccupationAttribute attributes = playerOccupationAttribute();
-        boolean canPayOne = attributes != null && PlayerAttributeTool.canPayForUpgrade(attributes, 1);
-        boolean canPayTen = attributes != null && PlayerAttributeTool.canPayForUpgrade(attributes, 10);
+    @Override
+    protected int visibleRows() {
+        return 7;
+    }
 
-        for (UpgradeRow row : rows) {
-            OccupationAttribute type = row.attribute();
-            Integer level = attributes == null ? null : attributes.getOccupationAttributeLevel().get(type.getType_id());
-            row.one().active = canPayOne && level != null
-                    && PlayerAttributeTool.isWithinAttributeLimit(attributes, level, type.getMax_lv(), 1);
-            row.ten().active = canPayTen && level != null
-                    && PlayerAttributeTool.isWithinAttributeLimit(attributes, level, type.getMax_lv(), 10);
+    @Override
+    protected int attributeCount() {
+        return rows.size();
+    }
+
+    @Override
+    protected void onAttributeScroll() {
+        for (int i = 0; i < rows.size(); i++) {
+            UpgradeRow row = rows.get(i);
+            row.one().visible = row.ten().visible = rowVisible(i);
+            int y = attributeRowY(i) - (row.one().getHeight() - font.lineHeight) / 2;
+            row.one().setY(y);
+            row.ten().setY(y);
+            if (!rowVisible(i) && (getFocused() == row.one() || getFocused() == row.ten())) setFocused(null);
         }
+    }
+
+    private void updateUpgradeButtons() {
+        var data = playerOccupationAttribute();
+        if (data == null || settle == null) return;
+        total = pending.values().stream().mapToInt(Integer::intValue).sum();
+        String formula = data.getEmpiricalCalculationFormula();
+        var key = new QuoteKey(data.getOccupationLevel(), data.getMaxLevel(), data.getPoints(),
+                data.getOccupationExperience(), formula, total);
+        if (!key.equals(lastQuote)) {
+            payment = PlayerAttributeTool.quoteUpgrade(data, total, formula);
+            canPayOne = PlayerAttributeTool.canPayForUpgrade(data, total + 1);
+            canPayTen = PlayerAttributeTool.canPayForUpgrade(data, total + 10);
+            lastQuote = key;
+            rebuildValuePreview();
+        }
+        settle.active = request == null && total > 0 && payment != null;
+        for (UpgradeRow row : rows) {
+            var type = row.attribute();
+            String id = type.getType_id();
+            Integer level = data.getOccupationAttributeLevel().get(id);
+            int added = pending.getOrDefault(id, 0);
+            if (added > 0 && (level == null || !PlayerAttributeTool.isWithinAttributeLimit(data, level, type.getMax_lv(), added))) {
+                settle.active = false;
+            }
+            row.one().active = request == null && canPayOne && level != null
+                    && PlayerAttributeTool.isWithinAttributeLimit(data, level, type.getMax_lv(), added + 1);
+            row.ten().active = request == null && canPayTen && level != null
+                    && PlayerAttributeTool.isWithinAttributeLimit(data, level, type.getMax_lv(), added + 10);
+        }
+    }
+
+    private void preview(String id, int delta) {
+        if (request != null) return;
+        int current = pending.getOrDefault(id, 0);
+        if (current == 0 && delta < 0) return;
+        if (pending.isEmpty()) pageBeforePreview = valuePage;
+        int next = current + delta;
+        if (next <= 0) pending.remove(id);
+        else pending.put(id, next);
+        updateUpgradeButtons();
+        setValuePage(pending.isEmpty() ? pageBeforePreview : 0);
+    }
+
+    @Override
+    public boolean mouseClicked(double x, double y, int button) {
+        if (button == 1 && request == null) {
+            for (UpgradeRow row : rows) {
+                if (!row.one().visible) continue;
+                for (var icon : List.of(row.one(), row.ten())) {
+                    // 即使已经达到上限，加点按钮变灰后也允许右键撤回。
+                    if (x >= icon.getX() && x < icon.getX() + icon.getWidth()
+                            && y >= icon.getY() && y < icon.getY() + icon.getHeight()) {
+                        preview(row.attribute().getType_id(), icon == row.one() ? -1 : -10);
+                        return true;
+                    }
+                }
+            }
+        }
+        return super.mouseClicked(x, y, button);
+    }
+
+    private void submit() {
+        var data = playerOccupationAttribute();
+        updateUpgradeButtons();
+        if (data == null || !settle.active || displayedOccupation() != buttonOccupation) return;
+        request = UUID.randomUUID();
+        updateUpgradeButtons();
+        PlayerChannel.sendToServer(new PlayerAttributePointsMessage(request, data.getOccupationId(),
+                data.getOccupationLevel(), new LinkedHashMap<>(pending)));
+    }
+
+    public static void receiveResult(UpgradeResultMessage result) {
+        var mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) return;
+        var player = mc.level.getPlayerByUUID(result.playerId());
+        if (result.success() && player != null) ParticleTool.spawnUpgradeEmbers(player);
+        if (!mc.player.getUUID().equals(result.playerId())) return;
+        if (mc.screen instanceof UpgradeInterfaceScreen screen && result.request().equals(screen.request)) {
+            if (result.success()) screen.onClose();
+            else {
+                screen.request = null;
+                screen.pending.clear();
+                screen.updateUpgradeButtons();
+                mc.player.displayClientMessage(Component.translatable("lhmiracleroad.upgrade.rejected"), false);
+            }
+        }
+        if (result.success()) PlayerAbnormalHud.showUpgrade();
     }
 
     @Override
@@ -152,7 +278,7 @@ public class UpgradeInterfaceScreen extends OccupationTextureScreen {
 
         int level = playerAttributes.getOccupationLevel();
         int bonus = playerAttributes.getCurioAttributeLevel().values().stream().mapToInt(Integer::intValue).sum();
-        return Component.literal("LV:" + (level + bonus));
+        return Component.literal("LV:" + (level + bonus + total));
     }
 
     @Override
@@ -160,13 +286,23 @@ public class UpgradeInterfaceScreen extends OccupationTextureScreen {
         hoveredText = null;
         super.render(graphics, mouseX, mouseY, partialTick);
         for (UpgradeRow row : rows) {
+            if (!row.one().visible) continue;
             int count = row.one().isHovered() ? 1 : row.ten().isHovered() ? 10 : 0;
             if (count == 0) continue;
-            var lines = upgradeTooltip(row.attribute(), count);
+            var lines = new ArrayList<>(upgradeTooltip(row.attribute(), count));
+            lines.add(Component.translatable("lhmiracleroad.upgrade.controls").withStyle(ChatFormatting.GRAY));
             if (!lines.isEmpty()) graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
             return;
         }
-        if (hoveredText != null) {
+        if (settle.isHovered() && playerOccupationAttribute() != null) {
+            var data = playerOccupationAttribute();
+            Component hint = payment == null || (total > 0 && !settle.active && request == null)
+                    ? Component.translatable("lhmiracleroad.upgrade.rejected")
+                    : total == 0 ? Component.translatable("lhmiracleroad.upgrade.controls")
+                    : Component.translatable("lhmiracleroad.upgrade.cost", total, data.getPoints() - payment.remainingPoints(),
+                            data.getOccupationExperience() - payment.remainingSouls());
+            graphics.renderTooltip(font, hint, mouseX, mouseY);
+        } else if (hoveredText != null) {
             graphics.renderTooltip(font, hoveredText, mouseX, mouseY);
         }
     }
@@ -179,14 +315,17 @@ public class UpgradeInterfaceScreen extends OccupationTextureScreen {
         if (playerAttributes == null) return;
 
         for (int i = 0; i < rows.size(); i++) {
+            if (!rowVisible(i)) continue;
             OccupationAttribute attribute = rows.get(i).attribute();
             String typeId = attribute.getType_id();
             int level = playerAttributes.getOccupationAttributeLevel().getOrDefault(typeId, attribute.getInit_lv());
+            int added = pending.getOrDefault(typeId, 0);
+            level += added;
             int bonus = playerAttributes.getCurioAttributeLevelValue(typeId);
             int maxLevel = PlayerAttributeTool.attributeLevelLimit(playerAttributes, attribute.getMax_lv());
             int y = attributeRowY(i);
             Component name = attribute.displayName();
-            drawAttributeNameAndLevel(graphics, name, level, maxLevel, y, mouseX, mouseY, bonus);
+            drawAttributeNameAndLevel(graphics, name, level, maxLevel, y, mouseX, mouseY, bonus, added);
             if (isTextHovered(mouseX, mouseY, screenX(ATTRIBUTE_LEFT_X), y, font.width(name))) {
                 setAttributeHover(attribute, level + bonus);
             }
@@ -199,7 +338,8 @@ public class UpgradeInterfaceScreen extends OccupationTextureScreen {
         if (job == null || minecraft.player == null) return List.of();
         Integer invested = data.getOccupationAttributeLevel().get(type.getType_id());
         if (invested == null) return List.of();
-        int from = data.getOccupationLevel();
+        invested += pending.getOrDefault(type.getType_id(), 0);
+        int from = data.getOccupationLevel() + total;
         if ((long) from + count > data.getMaxLevel()
                 || !PlayerAttributeTool.isWithinAttributeLimit(data, invested, type.getMax_lv(), count)) {
             return List.of(Component.translatable("lhmiracleroad.upgrade.limit").withStyle(ChatFormatting.RED));
@@ -220,7 +360,7 @@ public class UpgradeInterfaceScreen extends OccupationTextureScreen {
             }
         }
 
-        int initial = data.getInitialOccupationLevel() == null ? from : data.getInitialOccupationLevel();
+        int initial = data.getInitialOccupationLevel() == null ? data.getOccupationLevel() : data.getInitialOccupationLevel();
         var groups = new TreeMap<Integer, List<Component>>();
         for (var reward : job.allLevelRewards()) {
             if (reward == null || !Double.isFinite(reward.value())) continue;
@@ -286,7 +426,62 @@ public class UpgradeInterfaceScreen extends OccupationTextureScreen {
 
     public void setAttributeValues(List<AttributeValue> values) {
         valueAttributes = List.copyOf(values);
+        rebuildValuePreview();
         setValuePage(valuePage);
+    }
+
+    private void rebuildValuePreview() {
+        projectedValues.clear();
+        displayOrder = valueAttributes;
+        var data = playerOccupationAttribute();
+        if (data == null || buttonOccupation == null || pending.isEmpty() || valueAttributes.isEmpty()) return;
+        Map<Attribute, Map<String, ModifierValue>> changes = new HashMap<>();
+        for (UpgradeRow row : rows) {
+            var type = row.attribute();
+            String id = type.getType_id();
+            Integer added = pending.get(id);
+            if (added == null || type.getPointsRewards() == null) continue;
+            int level = data.getOccupationAttributeLevel().getOrDefault(id, type.getInit_lv())
+                    + added + data.getCurioAttributeLevelValue(id);
+            for (var reward : type.getPointsRewards()) {
+                if (reward == null) continue;
+                putPreview(changes, PlayerAttributeTool.pointsRewardAttribute(reward), id,
+                        reward.getOperation(), pointsAmount(reward, level).doubleValue());
+            }
+        }
+
+        // 阶段奖励与每级奖励使用服务端相同的行号，不能把已经享受的奖励再加一次。
+        int target = data.getOccupationLevel() + total;
+        int initial = data.getInitialOccupationLevel() == null ? target : data.getInitialOccupationLevel();
+        int index = 0;
+        for (var reward : buttonOccupation.allLevelRewards()) {
+            String key = "level:" + index++;
+            if (reward == null || reward.attribute_id() == null) continue;
+            putPreview(changes, LHMiracleRoadTool.stringConversionAttribute(reward.attribute_id()), key,
+                    reward.operation(), reward.value() * reward.count(initial, target));
+        }
+        for (var value : valueAttributes) {
+            Attribute attribute = ForgeRegistries.ATTRIBUTES.getValue(value.id());
+            var replacements = changes.get(attribute);
+            if (replacements == null) continue;
+            String after = value.preview(attribute, replacements);
+            if (!after.equals(value.value())) projectedValues.put(value.id(), after);
+        }
+        // 从原始配置顺序稳定排序，撤回后不会保留上次预览的顺序。
+        if (!projectedValues.isEmpty()) {
+            displayOrder = new ArrayList<>(valueAttributes);
+            displayOrder.sort(java.util.Comparator.comparing(value -> !projectedValues.containsKey(value.id())));
+        }
+    }
+
+    private static void putPreview(Map<Attribute, Map<String, ModifierValue>> changes, Attribute attribute,
+                                   String suffix, String operation, double amount) {
+        if (attribute == null || !Double.isFinite(amount)) return;
+        var op = LHMiracleRoadTool.stringConversionOperation(operation);
+        if (op == null) return;
+        String key = ForgeRegistries.ATTRIBUTES.getKey(attribute) + "#" + suffix;
+        changes.computeIfAbsent(attribute, ignored -> new LinkedHashMap<>())
+                .put(key, new ModifierValue(key, op, amount));
     }
 
     private int valuePageCount() {
@@ -327,8 +522,28 @@ public class UpgradeInterfaceScreen extends OccupationTextureScreen {
         graphics.pose().translate(left, top, 0);
         graphics.pose().scale(VALUE_LIST_SCALE, VALUE_LIST_SCALE, 1.0F);
         for (int i = start; i < end; i++) {
-            AttributeValue attribute = valueAttributes.get(i);
+            AttributeValue attribute = displayOrder.get(i);
             String name = attributeValueName(attribute.id());
+            String after = projectedValues.get(attribute.id());
+            if (after != null) {
+                int y = (i - start) * font.lineHeight;
+                Component comparison = Component.literal(attribute.value() + " → ")
+                        .append(Component.literal(after).withStyle(ChatFormatting.GREEN));
+                int fullWidth = font.width(comparison);
+                int available = listWidth - VALUE_COLUMN_GAP - Math.min(34, font.width(name));
+                float scale = Math.min(1F, available / (float) fullWidth);
+                int x = listWidth - Math.round(fullWidth * scale);
+                graphics.drawString(font, font.plainSubstrByWidth(name, x - VALUE_COLUMN_GAP), 0, y, VALUE_TEXT_COLOR, false);
+                graphics.pose().pushPose();
+                graphics.pose().translate(x, y + font.lineHeight * (1 - scale) / 2, 0);
+                graphics.pose().scale(scale, scale, 1);
+                graphics.drawString(font, comparison, 0, 0, VALUE_TEXT_COLOR, false);
+                graphics.pose().popPose();
+                if (localMouseY >= y && localMouseY < y + font.lineHeight && localMouseX >= 0 && localMouseX < listWidth) {
+                    hoveredText = Component.literal(name + "  ").append(comparison);
+                }
+                continue;
+            }
             String visibleName = font.plainSubstrByWidth(name, nameWidth);
             String value = attribute.value();
             boolean clippedValue = font.width(value) > valueWidth;
@@ -370,10 +585,7 @@ public class UpgradeInterfaceScreen extends OccupationTextureScreen {
         int size = basePixels(UPGRADE_ICON_SIZE);
         int y = rowY - (size - font.lineHeight) / 2;
         return addRenderableWidget(new OccupationImageButton(x, y, size, size, Component.literal("+" + count),
-                button -> {
-                    PlayerChannel.sendToServer(new PlayerAttributePointsMessage(attribute.getType_id(), count));
-                    PlayerChannel.sendToServer(new PlayerAttributeValuesRequest());
-                },
+                button -> preview(attribute.getType_id(), count),
                 texture, 0, 0, 0, UPGRADE_FRAME_SIZE, UPGRADE_FRAME_SIZE, UPGRADE_FRAME_SIZE * 2,
                 size / (float) UPGRADE_FRAME_SIZE, UPGRADE_FRAME_SIZE, UPGRADE_FRAME_SIZE, false));
     }
@@ -386,11 +598,11 @@ public class UpgradeInterfaceScreen extends OccupationTextureScreen {
 
         PlayerOccupationAttribute occupationAttribute = playerOccupationAttribute();
         if (occupationAttribute != null) {
-            points = occupationAttribute.getPoints();
-            heldSoul = occupationAttribute.getOccupationExperience();
+            points = payment == null ? occupationAttribute.getPoints() : payment.remainingPoints();
+            heldSoul = payment == null ? occupationAttribute.getOccupationExperience() : payment.remainingSouls();
             String formula = occupationAttribute.getEmpiricalCalculationFormula();
             if (formula != null && !formula.isBlank()) {
-                requiredSoul = LHMiracleRoadTool.evaluateUpgradeSoulCost(formula, occupationAttribute.getOccupationLevel());
+                requiredSoul = LHMiracleRoadTool.evaluateUpgradeSoulCost(formula, occupationAttribute.getOccupationLevel() + total);
             }
         }
 

@@ -297,6 +297,10 @@
   "attribute.name.lhmiracleroad.armor_penetration": "护甲穿透",
 
   "lhmiracleroad.gui.attribute.text.heavy": "沉重 / 负重 %s / %s",
+  "lhmiracleroad.upgrade.success": "升级!",
+  "lhmiracleroad.upgrade.controls": "左键模拟加点，右键撤回，点击下方升级按钮结算",
+  "lhmiracleroad.upgrade.cost": "升 %s 级，消耗 %s 技能点和 %s 灵魂",
+  "lhmiracleroad.upgrade.rejected": "升级条件已变化，请重新分配属性点",
   "lhmiracleroad.upgrade.preview": "%s +%s  ·  职业等级 %s → %s",
   "lhmiracleroad.upgrade.extra": "升级额外属性",
   "lhmiracleroad.upgrade.milestone": "%s 级阶段奖励",

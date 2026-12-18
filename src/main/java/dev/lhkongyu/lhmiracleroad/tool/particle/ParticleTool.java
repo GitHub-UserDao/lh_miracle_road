@@ -1,6 +1,12 @@
 package dev.lhkongyu.lhmiracleroad.tool.particle;
 
 import dev.lhkongyu.lhmiracleroad.client.particle.common.GradientParticleOption;
+import dev.lhkongyu.lhmiracleroad.client.particle.common.ElementParticle;
+import dev.lhkongyu.lhmiracleroad.client.particle.common.ElementParticleOption;
+import net.minecraft.client.Minecraft;
+import net.minecraft.util.Mth;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import dev.lhkongyu.lhmiracleroad.client.particle.soul.SoulParticleOption;
 import dev.lhkongyu.lhmiracleroad.tool.GemVisualTool;
 import dev.lhkongyu.lhmiracleroad.registry.ParticleRegistry;
@@ -21,6 +27,35 @@ import java.util.List;
 
 public class ParticleTool {
     private static final float COMBAT_SLASH_SIZE = 0.75F;
+
+    /** 客户端升级余火。沿身体分层取样，按躯干朝向向后飘散，抬头低头不改变喷射方向。 */
+    @OnlyIn(Dist.CLIENT)
+    public static void spawnUpgradeEmbers(LivingEntity entity) {
+        var engine = Minecraft.getInstance().particleEngine;
+        var random = entity.getRandom();
+        float yaw = entity.yBodyRot * Mth.DEG_TO_RAD;
+        double sin = Mth.sin(yaw), cos = Mth.cos(yaw);
+        ElementParticleOption[] colors = {
+                new ElementParticleOption(1F, 0.16F, 0.025F),
+                new ElementParticleOption(1F, 0.42F, 0.045F),
+                new ElementParticleOption(1F, 0.78F, 0.28F)
+        };
+        int count = 144;
+        for (int i = 0; i < count; i++) {
+            double height = (i + random.nextDouble()) / count;
+            double width = entity.getBbWidth() * (height > 0.4 && height < 0.82 ? 1.15 : 0.75);
+            double side = (random.nextDouble() - 0.5) * width;
+            double depth = (random.nextDouble() - 0.5) * entity.getBbWidth() * 0.7;
+            double drift = side * 0.14 + random.nextGaussian() * 0.021;
+            double back = 0.035 + 0.16 * random.nextDouble();
+            double rise = 0.018 + 0.09 * random.nextDouble();
+            var spark = engine.createParticle(colors[random.nextInt(colors.length)],
+                    entity.getX() + cos * side + sin * depth, entity.getY(height),
+                    entity.getZ() + sin * side - cos * depth,
+                    cos * drift + sin * back, rise, sin * drift - cos * back);
+            if (spark instanceof ElementParticle element) element.asEmber();
+        }
+    }
 
     public static void spawnServerParticles(Level level, ParticleOptions particle, boolean distant, double x, double y, double z, int count, double diffuseX, double diffuseY, double diffuseZ, double speed) {
         ServerLevel serverLevel = (ServerLevel) level;

@@ -215,7 +215,9 @@ public class OccupationChooseScreen extends OccupationTextureScreen {
         for (OccupationAttribute attribute : occupation.getOccupationAttributes()) {
             if (attribute == null) continue;
 
-            int y = attributeRowY(rowIndex++);
+            int index = rowIndex++;
+            if (!rowVisible(index)) continue;
+            int y = attributeRowY(index);
             Component name = attribute.displayName();
             int level = attribute.getInit_lv();
             int maxLevel = attribute.getMax_lv();

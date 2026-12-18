@@ -24,6 +24,12 @@ public final class PlayerAbnormalHud implements IGuiOverlay {
     private static final AbnormalType[] TYPES = AbnormalType.values();
     private static final int STEP = ICON_FRAME_SIZE + 3;
     private static final int NOTICE_MILLIS = 1500;
+    private static long upgradeTime = Long.MIN_VALUE;
+
+    public static void showUpgrade() {
+        upgradeTime = Util.getMillis();
+    }
+
     private final List<Icon> icons = new ArrayList<>(TYPES.length);
 
     @Override
@@ -32,11 +38,15 @@ public final class PlayerAbnormalHud implements IGuiOverlay {
         var player = mc.player;
         var config = LHMiracleRoadConfig.CLIENT;
         if (player == null || !player.isAlive() || player.isSpectator() || mc.options.hideGui
-                || mc.screen != null || !config.PLAYER_ABNORMAL_HUD_ENABLED.get()) return;
+                || mc.screen != null) return;
+        long now = Util.getMillis();
+        boolean upgrading = upgradeTime != Long.MIN_VALUE && now - upgradeTime < NOTICE_MILLIS;
+        if (upgrading) drawBanner(graphics, mc.font, Component.translatable("lhmiracleroad.upgrade.success"),
+                now - upgradeTime, width, height);
+        if (!config.PLAYER_ABNORMAL_HUD_ENABLED.get()) return;
         var cap = player.getCapability(AbnormalProvider.CAPABILITY).orElse(null);
         if (cap == null) return;
 
-        long now = Util.getMillis();
         icons.clear();
         AbnormalTargetIcons.collect(icons, cap, true, player.level().getGameTime(), partialTick, now);
         if (!icons.isEmpty()) {
@@ -48,7 +58,7 @@ public final class PlayerAbnormalHud implements IGuiOverlay {
             drawRow(gui, graphics, cap, main, pos, now);
         }
         // 出血图标和进度条消失后，触发提示仍会短暂保留。
-        drawNotice(graphics, mc.font, cap, now, width, height);
+        if (!upgrading) drawNotice(graphics, mc.font, cap, now, width, height);
     }
 
     static int selectMeter(List<Icon> icons, IAbnormalCapability cap, long now) {
@@ -146,9 +156,6 @@ public final class PlayerAbnormalHud implements IGuiOverlay {
         for (AbnormalType type : TYPES) latest = Math.max(latest, cap.get(type).lastTriggerMillis);
         if (latest == Long.MIN_VALUE || now < latest || now - latest >= NOTICE_MILLIS) return;
         long age = now - latest;
-        float alpha = Math.min(1, Math.min(age / 90F, (NOTICE_MILLIS - age) / 400F));
-        if (alpha < 0.02F) return;
-
         // 一次攻击可能触发多种异常，将名称排列在同一行。
         var text = Component.empty();
         for (AbnormalType type : TYPES) {
@@ -156,6 +163,13 @@ public final class PlayerAbnormalHud implements IGuiOverlay {
             if (!text.getSiblings().isEmpty()) text.append("  ·  ");
             text.append(Component.translatable("lhmiracleroad.hud.abnormal." + type.name().toLowerCase(Locale.ROOT)));
         }
+        drawBanner(graphics, font, text, age, width, height);
+    }
+
+    private static void drawBanner(GuiGraphics graphics, Font font, Component text, long age, int width, int height) {
+        float alpha = Math.min(1, Math.min(age / 90F, (NOTICE_MILLIS - age) / 400F));
+        if (alpha < 0.02F) return;
+
         int textWidth = font.width(text);
         float scale = Math.min(1.5F, (width - 16F) / Math.max(1, textWidth));
         int half = Math.round(font.lineHeight * scale);

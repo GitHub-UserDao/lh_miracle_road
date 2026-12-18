@@ -45,17 +45,33 @@ public abstract class OccupationTextureScreen extends Screen {
 
     private static final int ATTRIBUTE_CENTER_X = 198;
 
-    protected static final int ATTRIBUTE_RIGHT_X = 242;
+    protected static final int ATTRIBUTE_RIGHT_X = 238;
 
-    private static final int ATTRIBUTE_START_Y = 30;
+    private static final int FRAME_TOP = 21;
+    private static final int FRAME_PADDING = 7;
 
-    private static final int ATTRIBUTE_ROW_STEP = 10;
+    private static final ImageDefinition INITIAL_FRAME = attributeFrame(97);
+    private static final ImageDefinition UPGRADE_FRAME = attributeFrame(79);
+
+    private static ImageDefinition attributeFrame(int height) {
+        return new ImageDefinition(150, FRAME_TOP, 96, height, new ResourceLocation(LHMiracleRoad.MODID,
+                "textures/gui/new/attribute_frame_96x" + height + ".png"));
+    }
+
+    private ImageDefinition attributeFrame() {
+        return visibleRows() == 7 ? UPGRADE_FRAME : INITIAL_FRAME;
+    }
 
     protected static final ResourceLocation PAGE =
             new ResourceLocation(LHMiracleRoad.MODID, "textures/gui/new/page.png");
 
     protected static final ResourceLocation SELECT =
             new ResourceLocation(LHMiracleRoad.MODID, "textures/gui/new/select.png");
+
+    private static final ResourceLocation UPGRADE_SELECT =
+            new ResourceLocation(LHMiracleRoad.MODID, "textures/gui/new/upgrade_select.png");
+    private static final int UPGRADE_SELECT_WIDTH = 44;
+    private static final int UPGRADE_SELECT_HEIGHT = 11;
 
     protected static final ResourceLocation TITLE =
             new ResourceLocation(LHMiracleRoad.MODID, "textures/gui/new/title.png");
@@ -157,6 +173,10 @@ public abstract class OccupationTextureScreen extends Screen {
     private List<ItemRenderData> itemRenderData = List.of();
 
     private AttributeHover attributeHover;
+    private int firstRow;
+    private int maxScroll;
+    private int scrollGrab = -1;
+    private Occupation panelOccupation;
 
     protected OccupationTextureScreen(ResourceLocation background, List<ButtonDefinition> buttonDefinitions,
                                       List<ImageDefinition> imageDefinitions, Component titleFrameText,
@@ -196,6 +216,7 @@ public abstract class OccupationTextureScreen extends Screen {
             itemRenderData = List.of();
         }
         attributeHover = null;
+        drawAttributePanel(graphics);
         renderAdditionalContent(graphics, mouseX, mouseY);
         super.render(graphics, mouseX, mouseY, partialTick);
         renderItemTooltip(graphics, mouseX, mouseY);
@@ -225,21 +246,123 @@ public abstract class OccupationTextureScreen extends Screen {
         return topPos + scalePosition(y);
     }
 
+    protected int visibleRows() {
+        return 9;
+    }
+
+    protected int attributeCount() {
+        Occupation job = displayedOccupation();
+        return job == null || job.getOccupationAttributes() == null ? 0
+                : (int) job.getOccupationAttributes().stream().filter(java.util.Objects::nonNull).count();
+    }
+
+    protected final boolean rowVisible(int row) {
+        return row >= firstRow && row < firstRow + visibleRows();
+    }
+
+    protected void onAttributeScroll() {
+    }
+
+    private void scrollTo(int row) {
+        int next = Math.max(0, Math.min(row, maxScroll));
+        if (next != firstRow) {
+            firstRow = next;
+            onAttributeScroll();
+        }
+    }
+
+    private int trackTop() {
+        int center = screenY(FRAME_TOP) + screenY(FRAME_TOP + attributeFrame().height());
+        return (center - trackHeight()) / 2;
+    }
+
+    private int trackHeight() {
+        int innerHeight = screenY(FRAME_TOP + attributeFrame().height() - FRAME_PADDING)
+                - screenY(FRAME_TOP + FRAME_PADDING);
+        return Math.round(innerHeight * 0.84F);
+    }
+
+    private int thumbHeight() {
+        return Math.max(8, trackHeight() * visibleRows() / (visibleRows() + maxScroll));
+    }
+
+    private int thumbTop() {
+        return trackTop() + Math.round(firstRow * (float) (trackHeight() - thumbHeight()) / Math.max(1, maxScroll));
+    }
+
+    private void drawAttributePanel(GuiGraphics graphics) {
+        Occupation job = displayedOccupation();
+        maxScroll = Math.max(0, attributeCount() - visibleRows());
+        if (job != panelOccupation) {
+            panelOccupation = job;
+            scrollGrab = -1;
+            scrollTo(0);
+        } else scrollTo(firstRow);
+
+        if (maxScroll == 0) return;
+        int x = screenX(241);
+        graphics.fill(x, trackTop(), x + 3, trackTop() + trackHeight(), 0x663B211A);
+        graphics.fill(x, thumbTop(), x + 3, thumbTop() + thumbHeight(), 0xFFFFCF85);
+    }
+
+    @Override
+    public boolean mouseScrolled(double x, double y, double delta) {
+        if (maxScroll > 0 && x >= screenX(150) && x < screenX(246)
+                && y >= screenY(FRAME_TOP) && y < screenY(FRAME_TOP + attributeFrame().height()) && delta != 0) {
+            scrollTo(firstRow - (int) Math.signum(delta));
+            return true;
+        }
+        return super.mouseScrolled(x, y, delta);
+    }
+
+    @Override
+    public boolean mouseClicked(double x, double y, int button) {
+        if (button == 0 && maxScroll > 0 && x >= screenX(239) && x < screenX(245)
+                && y >= trackTop() && y < trackTop() + trackHeight()) {
+            scrollGrab = y >= thumbTop() && y < thumbTop() + thumbHeight()
+                    ? (int) y - thumbTop() : thumbHeight() / 2;
+            return mouseDragged(x, y, button, 0, 0);
+        }
+        return super.mouseClicked(x, y, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
+        if (button == 0 && scrollGrab >= 0 && maxScroll > 0) {
+            scrollTo((int) Math.round((y - trackTop() - scrollGrab) * maxScroll / (trackHeight() - thumbHeight())));
+            return true;
+        }
+        return super.mouseDragged(x, y, button, dx, dy);
+    }
+
+    @Override
+    public boolean mouseReleased(double x, double y, int button) {
+        if (button == 0) scrollGrab = -1;
+        return super.mouseReleased(x, y, button);
+    }
+
     protected final int attributeRowY(int rowIndex) {
-        return screenY(ATTRIBUTE_START_Y + rowIndex * ATTRIBUTE_ROW_STEP);
+        rowIndex -= firstRow;
+        // 从边线内侧留白，首尾两行以按钮的实际高度为准。
+        int inset = 3 + FRAME_PADDING;
+        int top = screenY(FRAME_TOP + inset);
+        int bottom = screenY(FRAME_TOP + attributeFrame().height() - inset);
+        int rowHeight = Math.max(font.lineHeight, basePixels(8));
+        return top + (rowHeight - font.lineHeight) / 2
+                + Math.round((bottom - top - rowHeight) * rowIndex / (float) (visibleRows() - 1));
     }
 
     protected final void drawAttributeNameAndLevel(GuiGraphics graphics, Component name, int level, int maxLevel,
                                                   int y, int mouseX, int mouseY) {
-        drawAttributeNameAndLevel(graphics, name, level, maxLevel, y, mouseX, mouseY, 0);
+        drawAttributeNameAndLevel(graphics, name, level, maxLevel, y, mouseX, mouseY, 0, 0);
     }
 
     protected final void drawAttributeNameAndLevel(GuiGraphics graphics, Component name, int level, int maxLevel,
-                                                  int y, int mouseX, int mouseY, int bonus) {
-        String normal = level + (bonus > 0 ? "(+" + bonus + ")" : "");
+                                                  int y, int mouseX, int mouseY, int bonus, int pending) {
+        String normal = (pending > 0 ? (level - pending) + "→" : "") + level + (bonus > 0 ? "(+" + bonus + ")" : "");
         String expandedLevel = normal + "/" + maxLevel;
         int center = screenX(ATTRIBUTE_CENTER_X);
-        int maxWidth = 2 * (screenX(ATTRIBUTE_CENTER_X + 24) - center);
+        int maxWidth = 2 * (screenX(ATTRIBUTE_CENTER_X + 20) - center);
         int expandedWidth = Math.min(maxWidth, font.width(expandedLevel));
         boolean hovered = isTextHovered(mouseX, mouseY, center - expandedWidth / 2, y, expandedWidth);
         String levelText = hovered ? expandedLevel : normal;
@@ -254,7 +377,7 @@ public abstract class OccupationTextureScreen extends Screen {
         graphics.pose().pushPose();
         graphics.pose().translate(levelX, y + font.lineHeight * (1 - scale) / 2, 0);
         graphics.pose().scale(scale, scale, 1);
-        graphics.drawString(font, levelText, 0, 0, TEXT_COLOR, false);
+        graphics.drawString(font, levelText, 0, 0, pending > 0 ? 0xFFDE86 : TEXT_COLOR, false);
         graphics.pose().popPose();
     }
 
@@ -265,6 +388,9 @@ public abstract class OccupationTextureScreen extends Screen {
         graphics.pose().translate(leftPos, topPos, 0);
         graphics.pose().scale(LAYOUT_SCALE, LAYOUT_SCALE, 1.0F);
         graphics.blit(background, 0, 0, 0, 0, BACKGROUND_WIDTH, BACKGROUND_HEIGHT, BACKGROUND_WIDTH, BACKGROUND_HEIGHT);
+        // 旧标题装饰在背景里，用下方空白纸面盖住，再按原始像素绘制整张属性框。
+        graphics.blit(background, 150, FRAME_TOP, 150, 30, 96, 7, BACKGROUND_WIDTH, BACKGROUND_HEIGHT);
+        attributeFrame().render(graphics, font);
         for (ImageDefinition definition : imageDefinitions) {
             definition.render(graphics, font);
         }
@@ -287,6 +413,15 @@ public abstract class OccupationTextureScreen extends Screen {
     private static ButtonDefinition pageButton(int x, int y, int u, ButtonAction action) {
         return new ButtonDefinition(x, y, PAGE_BUTTON_WIDTH, PAGE_HEIGHT, Component.empty(), button -> {},
                 PAGE, u, 0, u, 7, PAGE_TEXTURE_WIDTH, PAGE_TEXTURE_HEIGHT, action);
+    }
+
+    protected final OccupationImageButton addUpgradeConfirmButton(Button.OnPress onPress) {
+        int width = basePixels(UPGRADE_SELECT_WIDTH);
+        int height = basePixels(UPGRADE_SELECT_HEIGHT);
+        return addRenderableWidget(new OccupationImageButton(screenX(ATTRIBUTE_CENTER_X) - width / 2, screenY(SELECT_Y),
+                width, height, Component.translatable("lhmiracleroad.gui.titles.upgrade"), onPress,
+                UPGRADE_SELECT, 0, 0, 0, 0, UPGRADE_SELECT_WIDTH, UPGRADE_SELECT_HEIGHT,
+                BASE_SCALE, UPGRADE_SELECT_WIDTH, UPGRADE_SELECT_HEIGHT));
     }
 
     protected static ButtonDefinition selectButton(int x, int y, Button.OnPress onPress) {
@@ -334,15 +469,16 @@ public abstract class OccupationTextureScreen extends Screen {
             drawCenteredString(graphics, playerHeader, basePixels(PLAYER_X), LV_TEXT_Y);
         }
 
+        int titleY = imageDefinitions.isEmpty() ? FRAME_TOP - 5 : imageDefinitions.get(0).y - 5;
         if (!imageDefinitions.isEmpty()) {
             ImageDefinition occupationTitle = imageDefinitions.get(0);
-            drawCenteredString(graphics, occupationTitle(), occupationTitle.x + occupationTitle.width / 2, occupationTitle.y - 5);
+            drawCenteredString(graphics, occupationTitle(), occupationTitle.x + occupationTitle.width / 2, titleY);
         }
         if (imageDefinitions.size() > 1) {
             ImageDefinition titleFrame = imageDefinitions.get(1);
             drawCenteredString(graphics, titleFrameText, titleFrame.x + titleFrame.width / 2, titleFrame.y - 5);
         }
-        drawCenteredString(graphics, rightTitle(), ATTRIBUTE_CENTER_X, 16);
+        drawCenteredString(graphics, rightTitle(), ATTRIBUTE_CENTER_X, titleY);
         drawOccupationDescription(graphics);
         drawStatusRows(graphics);
     }

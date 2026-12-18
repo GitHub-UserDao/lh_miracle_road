@@ -11,7 +11,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 public class PlayerChannel {
 
-    private static final String PROTOCOL_VERSION = "26";
+    private static final String PROTOCOL_VERSION = "28";
 
     public static final SimpleChannel channel = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(LHMiracleRoad.MODID, "lh_miracle_road_player_attribute"),
@@ -111,6 +111,12 @@ public class PlayerChannel {
                 .decoder(DustCoatingAnimationMessage::new)
                 .encoder(DustCoatingAnimationMessage::encode)
                 .consumerMainThread(DustCoatingAnimationMessage::handle)
+                .add();
+
+        channel.messageBuilder(UpgradeResultMessage.class, 20, NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(UpgradeResultMessage::new)
+                .encoder(UpgradeResultMessage::encode)
+                .consumerMainThread(UpgradeResultMessage::handle)
                 .add();
     }
 

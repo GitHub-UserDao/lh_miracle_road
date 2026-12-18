@@ -19,7 +19,6 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 
 public class PlayerAttributeTool {
@@ -190,34 +189,44 @@ public class PlayerAttributeTool {
         }
     }
 
-    public static void points(ServerPlayer player, String attributeTypeName, int count) {
-        if (count != 1 && count != 10) return;
-        Optional<PlayerOccupationAttribute> optionalPlayerOccupationAttribute = player.getCapability(PlayerOccupationAttributeProvider.PLAYER_OCCUPATION_ATTRIBUTE_PROVIDER).resolve();
-        if (optionalPlayerOccupationAttribute.isEmpty()) return;
-        PlayerOccupationAttribute playerOccupationAttribute = optionalPlayerOccupationAttribute.get();
-        String occupationId = playerOccupationAttribute.getOccupationId();
-        if (occupationId == null || occupationId.isBlank()) return;
+    // 单次请求限制公式求值次数，避免异常数据包占用服务端主线程。
+    public static final int MAX_BATCH = 4096;
 
+    public static boolean applyUpgrades(ServerPlayer player, PlayerOccupationAttribute data, String occupationId,
+                                        int baseLevel, Map<String, Integer> changes) {
+        if (!occupationId.equals(data.getOccupationId()) || data.getOccupationLevel() != baseLevel
+                || changes.isEmpty() || changes.size() > MAX_BATCH) return false;
         Occupation occupation = OccupationConfig.getOccupation(occupationId);
-        OccupationAttribute type = occupation == null ? null : configuredAttribute(occupation, attributeTypeName);
-        if (type == null) return;
+        if (occupation == null || occupation.getOccupationAttributes() == null) return false;
 
-        Integer currentLevel = playerOccupationAttribute.getOccupationAttributeLevel().get(attributeTypeName);
-        if (currentLevel == null) return;
-        if (!isWithinAttributeLimit(playerOccupationAttribute, currentLevel, type.getMax_lv(), count)) return;
+        // 先验证全部属性和总消耗，避免某一项超限时已经扣掉其他项的费用。
+        Map<String, OccupationAttribute> types = new HashMap<>();
+        for (OccupationAttribute type : occupation.getOccupationAttributes()) {
+            if (type != null) types.putIfAbsent(type.getType_id(), type);
+        }
+        int total = 0;
+        for (var entry : changes.entrySet()) {
+            int count = entry.getValue();
+            OccupationAttribute type = types.get(entry.getKey());
+            Integer level = data.getOccupationAttributeLevel().get(entry.getKey());
+            if (count <= 0 || count > MAX_BATCH - total || type == null || level == null
+                    || !isWithinAttributeLimit(data, level, type.getMax_lv(), count)) return false;
+            total += count;
+        }
+        UpgradePayment payment = quoteUpgrade(data, total, LHMiracleRoadConfig.COMMON.EMPIRICAL_CALCULATION_FORMULA.get());
+        if (payment == null) return false;
 
-        String formula = LHMiracleRoadConfig.COMMON.EMPIRICAL_CALCULATION_FORMULA.get();
-        UpgradePayment payment = quoteUpgrade(playerOccupationAttribute, count, formula);
-        if (payment == null) return;
-
-        int newLevel = currentLevel + count;
-        applyConfiguredRewards(player, playerOccupationAttribute, type, newLevel, true);
-        playerOccupationAttribute.putOccupationAttributeLevel(attributeTypeName, newLevel);
-        playerOccupationAttribute.setPoints(payment.remainingPoints());
-        playerOccupationAttribute.setOccupationExperience(payment.remainingSouls());
-        playerOccupationAttribute.setOccupationLevel(playerOccupationAttribute.getOccupationLevel() + count);
-        applyLevelRewards(player, occupation, playerOccupationAttribute, true);
-        ItemPunishmentTool.refreshPenalties(player, playerOccupationAttribute);
+        changes.forEach((id, count) -> {
+            int level = data.getOccupationAttributeLevel().get(id) + count;
+            applyConfiguredRewards(player, data, types.get(id), level, true);
+            data.putOccupationAttributeLevel(id, level);
+        });
+        data.setPoints(payment.remainingPoints());
+        data.setOccupationExperience(payment.remainingSouls());
+        data.setOccupationLevel(baseLevel + total);
+        applyLevelRewards(player, occupation, data, true);
+        ItemPunishmentTool.refreshPenalties(player, data);
+        return true;
     }
 
     public static boolean isWithinAttributeLimit(PlayerOccupationAttribute attributes, int level, int configuredLimit, int count) {
@@ -233,9 +242,9 @@ public class PlayerAttributeTool {
         return quoteUpgrade(attributes, count, attributes.getEmpiricalCalculationFormula()) != null;
     }
 
-    private static UpgradePayment quoteUpgrade(PlayerOccupationAttribute attributes, int count, String formula) {
+    public static UpgradePayment quoteUpgrade(PlayerOccupationAttribute attributes, int count, String formula) {
         int level = attributes.getOccupationLevel();
-        if ((long) level + count > attributes.getMaxLevel()) return null;
+        if (count < 0 || count > MAX_BATCH || (long) level + count > attributes.getMaxLevel()) return null;
 
         // 先计算每一级的消耗，再统一扣除，避免一次升十级时只完成部分升级。
         int points = attributes.getPoints();
@@ -253,7 +262,7 @@ public class PlayerAttributeTool {
         return new UpgradePayment(points, souls);
     }
 
-    private record UpgradePayment(int remainingPoints, long remainingSouls) {
+    public record UpgradePayment(int remainingPoints, long remainingSouls) {
     }
 
     public static void resetLevel(ServerPlayer player, PlayerOccupationAttribute attributes) {

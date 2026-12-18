@@ -18,6 +18,14 @@ public class ElementParticle extends AbstractSheetParticle {
         this.setColor(options.getColor().x(), options.getColor().y(), options.getColor().z());
     }
 
+    /** 仅调整升级余火，保留普通元素粒子的尺寸和重力。 */
+    public void asEmber() {
+        scale(0.11F + random.nextFloat() * 0.15F);
+        gravity = -0.015F;
+        friction = 0.92F;
+        lifetime = 14 + random.nextInt(21);
+    }
+
     public int getLightColor(float partialTick) {
         int i = super.getLightColor(partialTick);
         int skyLight = 240;

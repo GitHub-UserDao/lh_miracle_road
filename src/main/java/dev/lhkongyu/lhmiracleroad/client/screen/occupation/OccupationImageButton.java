@@ -92,12 +92,21 @@ public class OccupationImageButton extends Button {
         graphics.blit(texture, 0, 0, u, v, sourceWidth, sourceHeight, textureWidth, textureHeight);
         if (brightness < 1.0F) graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
         if (drawLabel && !getMessage().getString().isEmpty()) {
-            int textWidth = Minecraft.getInstance().font.width(getMessage());
+            var font = Minecraft.getInstance().font;
+            // 放大按钮时单独限制字号，按实际字宽截断长译文，保留左右边距。
+            float labelScale = Math.min(TEXT_SCALE, 1.25F / scale);
+            int limit = (int) ((sourceWidth - 4) / labelScale);
+            Component label = getMessage();
+            if (font.width(label) > limit) {
+                String prefix = font.plainSubstrByWidth(label.getString(), Math.max(0, limit - font.width("…")));
+                label = Component.literal(prefix + "…");
+            }
+            int textWidth = font.width(label);
             graphics.pose().pushPose();
             graphics.pose().translate(sourceWidth / 2.0F, sourceHeight / 2.0F, 0);
-            graphics.pose().scale(TEXT_SCALE, TEXT_SCALE, 1.0F);
-            graphics.drawString(Minecraft.getInstance().font, getMessage().getVisualOrderText(), -textWidth / 2.0F,
-                    -Minecraft.getInstance().font.lineHeight / 2.0F, TEXT_COLOR, false);
+            graphics.pose().scale(labelScale, labelScale, 1.0F);
+            graphics.drawString(font, label.getVisualOrderText(), -textWidth / 2.0F,
+                    -font.lineHeight / 2.0F, TEXT_COLOR, false);
             graphics.pose().popPose();
         }
         graphics.pose().popPose();

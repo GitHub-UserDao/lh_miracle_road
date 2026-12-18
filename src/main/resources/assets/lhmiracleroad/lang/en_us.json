@@ -291,6 +291,10 @@
   "attribute.name.lhmiracleroad.armor_penetration": "Armor Penetration",
 
   "lhmiracleroad.gui.attribute.text.heavy": "heavy / burden %s / %s",
+  "lhmiracleroad.upgrade.success": "Level Up!",
+  "lhmiracleroad.upgrade.controls": "Left-click to preview, right-click to undo. Click Upgrade to confirm.",
+  "lhmiracleroad.upgrade.cost": "Gain %s levels for %s skill points and %s souls",
+  "lhmiracleroad.upgrade.rejected": "Upgrade conditions changed. Please allocate your points again.",
   "lhmiracleroad.upgrade.preview": "%s +%s  ·  Class level %s → %s",
   "lhmiracleroad.upgrade.extra": "Additional level bonuses",
   "lhmiracleroad.upgrade.milestone": "Level %s milestone",
