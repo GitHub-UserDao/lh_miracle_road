@@ -97,11 +97,7 @@ public class LightningBoltEntity extends MagicEntityProjectile {
         for (Entity target : targets) {
             double distanceSqr = target.distanceToSqr(this.position());
             if (!(distanceSqr <= (double)explosionRadiusSqr)) continue;
-            if (this.lightningBolt != null) {
-                target.thunderHit((ServerLevel)this.level(), this.lightningBolt);
-            }
-            LHMiracleRoadTool.attackMagicHurt((LivingEntity) this.getOwner(),(LivingEntity) target, SpellDamageTypes.LIGHTNING_MAGIC , this.damage);
-            this.victims.add(target);
+            strike((LivingEntity) target);
         }
     }
 
@@ -111,11 +107,23 @@ public class LightningBoltEntity extends MagicEntityProjectile {
                 .filter(target -> !this.victims.contains(target) && this.canHitEntity(target))
                 .toList();
         for (Entity target : targets) {
-            if (this.lightningBolt != null) {
-                target.thunderHit((ServerLevel)this.level(), this.lightningBolt);
-            }
-            LHMiracleRoadTool.attackMagicHurt((LivingEntity) this.getOwner(), (LivingEntity) target, SpellDamageTypes.LIGHTNING_MAGIC , this.damage);
-            this.victims.add(target);
+            strike((LivingEntity) target);
         }
+    }
+
+    private void strike(LivingEntity target) {
+        if (lightningBolt != null) {
+            int fireTicks = target.getRemainingFireTicks();
+            try {
+                // 原版雷击会先加 1 刻，恰好到 0 时点燃 8 秒。跳过点燃，保留苦力怕充能等交互。
+                if (fireTicks == -1 || fireTicks == 0) target.setRemainingFireTicks(-2);
+                target.thunderHit((ServerLevel) level(), lightningBolt);
+            } finally {
+                // 其他来源的火焰既不延长也不清除。
+                target.setRemainingFireTicks(fireTicks);
+            }
+        }
+        LHMiracleRoadTool.attackMagicHurt((LivingEntity) getOwner(), target, SpellDamageTypes.LIGHTNING_MAGIC, damage);
+        victims.add(target);
     }
 }

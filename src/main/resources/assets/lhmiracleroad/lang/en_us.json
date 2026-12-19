@@ -110,6 +110,8 @@
   "lhmiracleroad.config_editor.label.elemental_damage": "Elemental Damage",
   "lhmiracleroad.config_editor.label.holy_strike_damage_multiplier": "Holy Strike Damage Multiplier",
   "lhmiracleroad.config_editor.description.holy_strike_damage_multiplier": "Multiplier applied to the attacker's holy damage attribute to determine Holy Strike base damage. 0.25 means one quarter.",
+  "lhmiracleroad.config_editor.label.lightning_bolt_base_chance": "Base Lightning Bolt Chance",
+  "lhmiracleroad.config_editor.description.lightning_bolt_base_chance": "Base chance for lightning damage to trigger a bolt. Defaults to 0.10 (10%). Each of the first 10 Luck points adds 1.5 percentage points. The gain per point halves every 10 Luck. Bolts do not ignite targets.",
   "lhmiracleroad.config_editor.label.lightning_bolt_damage_multiplier": "Lightning Bolt Damage Multiplier",
   "lhmiracleroad.config_editor.description.lightning_bolt_damage_multiplier": "Multiplier applied to the attacker's lightning damage attribute to determine bolt base damage.",
   "lhmiracleroad.config_editor.label.lightning_armor_bonus_per_point": "Lightning Bonus per Armor Point",

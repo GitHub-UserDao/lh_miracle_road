@@ -225,6 +225,15 @@ public class AttributeGem {
         return (float) Math.min(2.0, hitDamage / attackDamage);
     }
 
+    // 每 10 点幸运为一档，整档加成按等比数列求和，未满一档的部分逐点计算。
+    static double lightningBoltChance(double baseChance, double luck) {
+        if (!(luck > 0) || !Double.isFinite(luck)) return baseChance;
+        int tiers = (int) (luck / 10.0);
+        double factor = Math.scalb(1.0, -tiers);
+        double bonus = 0.30 * (1.0 - factor) + (luck % 10.0) * 0.015 * factor;
+        return Math.min(1.0, baseChance + bonus);
+    }
+
     private static void getAttributeDamage(LivingEntity source, LivingEntity target, Attribute attributeDamage,
                                            ResourceKey<DamageType> resourceKey, DustInfusion.Coating dust, float damageScale) {
         float attributeInstanceDamage = (float) DustInfusion.attackAttribute(source, attributeDamage, dust);
@@ -241,9 +250,9 @@ public class AttributeGem {
             }
 
             if (resourceKey.equals(SpellDamageTypes.LIGHTNING_MAGIC)){
-                float luck = 0;
-                if (source instanceof Player player)  luck = (float) LHMiracleRoadTool.getLuckBonus(50.0,player.getLuck());
-                if (LHMiracleRoadTool.percentageProbability(25 + luck)) {
+                double luck = source instanceof Player player ? player.getLuck() : 0.0;
+                double baseChance = LHMiracleRoadConfig.COMMON.LIGHTNING_BOLT_BASE_CHANCE.get();
+                if (source.getRandom().nextDouble() < lightningBoltChance(baseChance, luck)) {
                     float damageMultiplier = LHMiracleRoadConfig.COMMON.LIGHTNING_BOLT_DAMAGE_MULTIPLIER.get().floatValue();
                     MagicRelease.createLightningBolt(source.level(), source, target.position(), attributeInstanceDamage * damageMultiplier, 3);
                 }

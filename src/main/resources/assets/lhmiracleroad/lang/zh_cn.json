@@ -110,6 +110,8 @@
   "lhmiracleroad.config_editor.label.elemental_damage": "属性伤害",
   "lhmiracleroad.config_editor.label.holy_strike_damage_multiplier": "圣击伤害倍率",
   "lhmiracleroad.config_editor.description.holy_strike_damage_multiplier": "圣击的基础伤害等于攻击者神圣伤害属性值乘以此倍率。0.25 表示四分之一。",
+  "lhmiracleroad.config_editor.label.lightning_bolt_base_chance": "落雷基础概率",
+  "lhmiracleroad.config_editor.description.lightning_bolt_base_chance": "雷电属性伤害触发落雷的基础概率，默认 0.10（10%）。前 10 点幸运每点增加 1.5 个百分点，之后每 10 点的单点收益减半。落雷不会点燃目标。",
   "lhmiracleroad.config_editor.label.lightning_bolt_damage_multiplier": "落雷伤害倍率",
   "lhmiracleroad.config_editor.description.lightning_bolt_damage_multiplier": "落雷的基础伤害等于攻击者雷电伤害属性值乘以此倍率。",
   "lhmiracleroad.config_editor.label.lightning_armor_bonus_per_point": "闪电每点护甲附伤系数",

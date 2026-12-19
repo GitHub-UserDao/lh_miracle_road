@@ -306,13 +306,13 @@
     {
       "attribute_id": "lhmiracleroad:attribute_damage_resistance",
       "operation": "addition",
-      "value": 1,
+      "value": 0.5,
       "parity": "odd"
     },
     {
       "attribute_id": "lhmiracleroad:abnormal_buildup_resistance",
       "operation": "addition",
-      "value": 1,
+      "value": 0.5,
       "parity": "even"
     },
     {

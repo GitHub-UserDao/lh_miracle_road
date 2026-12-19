@@ -192,6 +192,7 @@ public class LHMiracleRoadConfig {
         public final ForgeConfigSpec.DoubleValue POWDER_MATCHING_GEM_BONUS_MULTIPLIER;
 
         public final ForgeConfigSpec.DoubleValue HOLY_STRIKE_DAMAGE_MULTIPLIER;
+        public final ForgeConfigSpec.DoubleValue LIGHTNING_BOLT_BASE_CHANCE;
         public final ForgeConfigSpec.DoubleValue LIGHTNING_BOLT_DAMAGE_MULTIPLIER;
         public final ForgeConfigSpec.DoubleValue LIGHTNING_ARMOR_BONUS_PER_POINT;
         public final ForgeConfigSpec.DoubleValue LIGHTNING_ARMOR_BONUS_CAP;
@@ -381,6 +382,8 @@ public class LHMiracleRoadConfig {
             builder.push("elemental_damage");
             HOLY_STRIKE_DAMAGE_MULTIPLIER = builder.comment("Multiplier applied to the attacker's holy damage attribute to determine Holy Strike base damage. 0.25 means one quarter.")
                     .defineInRange("holy_strike_damage_multiplier", 0.25, 0.0, Float.MAX_VALUE);
+            LIGHTNING_BOLT_BASE_CHANCE = builder.comment("Base bolt chance on lightning damage. Defaults to 0.10 (10%). Each luck point adds 1.5 percentage points for the first 10 points, then half as much every 10 points.")
+                    .defineInRange("lightning_bolt_base_chance", 0.10, 0.0, 1.0);
             LIGHTNING_BOLT_DAMAGE_MULTIPLIER = builder.comment("Multiplier applied to the attacker's lightning damage attribute to determine bolt base damage.")
                     .defineInRange("lightning_bolt_damage_multiplier", 1.5, 0.0, Float.MAX_VALUE);
             LIGHTNING_ARMOR_BONUS_PER_POINT = builder.comment("Extra lightning damage as a fraction of base damage per whole point of the target's armor. Applies to lightning damage and triggered bolts.")
