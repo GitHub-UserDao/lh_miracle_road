@@ -59,7 +59,7 @@ public class LightningBoltRenderer
         PoseStack.Pose pose = poseStack.last();
         Matrix4f poseMatrix = pose.pose();
         Matrix3f normalMatrix = pose.normal();
-        VertexConsumer consumer = bufferSource.getBuffer(CommonRenderType.magic(this.getTextureLocation(entity)));
+        VertexConsumer consumer = bufferSource.getBuffer(CommonRenderType.magicBeam(this.getTextureLocation(entity)));
         consumer.vertex(poseMatrix, 0.0f, -8.0f, -8.0f).color(255, 255, 255, 255).uv(0.0f, 1.0f).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0xF000F0).normal(normalMatrix, 0.0f, 1.0f, 0.0f).endVertex();
         consumer.vertex(poseMatrix, 0.0f, 8.0f, -8.0f).color(255, 255, 255, 255).uv(0.0f, 0.0f).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0xF000F0).normal(normalMatrix, 0.0f, 1.0f, 0.0f).endVertex();
         consumer.vertex(poseMatrix, 0.0f, 8.0f, 8.0f).color(255, 255, 255, 255).uv(1.0f, 0.0f).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(0xF000F0).normal(normalMatrix, 0.0f, 1.0f, 0.0f).endVertex();

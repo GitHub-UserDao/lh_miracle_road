@@ -41,7 +41,7 @@ public final class HolyStrikeRenderer extends EntityRenderer<HolyStrikeEntity> {
         float cameraYaw = Minecraft.getInstance().gameRenderer.getMainCamera().getYRot();
         poseStack.mulPose(Axis.YP.rotationDegrees(-cameraYaw));
         PoseStack.Pose pose = poseStack.last();
-        VertexConsumer vertices = bufferSource.getBuffer(CommonRenderType.magic(getTextureLocation(entity)));
+        VertexConsumer vertices = bufferSource.getBuffer(CommonRenderType.magicBeam(getTextureLocation(entity)));
         vertex(vertices, pose, -BEAM_HALF_WIDTH, bottom, 0.0F, 1.0F);
         vertex(vertices, pose, BEAM_HALF_WIDTH, bottom, 1.0F, 1.0F);
         vertex(vertices, pose, BEAM_HALF_WIDTH, height, 1.0F, 0.0F);
