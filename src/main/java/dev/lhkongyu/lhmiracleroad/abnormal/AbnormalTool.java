@@ -3,7 +3,6 @@ package dev.lhkongyu.lhmiracleroad.abnormal;
 import dev.lhkongyu.lhmiracleroad.abnormal.capability.AbnormalProvider;
 import dev.lhkongyu.lhmiracleroad.attributes.AttributeInstanceAccess;
 import dev.lhkongyu.lhmiracleroad.attributes.LHMiracleRoadAttributes;
-import dev.lhkongyu.lhmiracleroad.client.particle.common.PhotonParticleOption;
 import dev.lhkongyu.lhmiracleroad.config.LHMiracleRoadConfig;
 import dev.lhkongyu.lhmiracleroad.generator.SpellDamageTypes;
 import dev.lhkongyu.lhmiracleroad.items.dust.DustInfusion;
@@ -25,7 +24,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 public class AbnormalTool {
     private static final float INFUSED_MOB_BASE_BUILDUP = 32.0F;
@@ -256,8 +254,7 @@ public class AbnormalTool {
             case NameTool.BLOOD -> spawnParticles(target.level(), (SimpleParticleType) ParticleRegistry.BLEED.get(),
                     position, particleCount, width / 3.0F, height / 8.0F, 0.1);
             case NameTool.ICE -> {
-                Vector3f color = ParticleTool.RGBChangeVector3f(203, 219, 252);
-                spawnParticles(target.level(), new PhotonParticleOption(color, 1.25f, 0),
+                spawnParticles(target.level(), ParticleRegistry.FROST.get(),
                         position, particleCount, width / 5.0F, height / 5.0F, 0.075);
                 spawnParticles(target.level(), (SimpleParticleType) ParticleRegistry.SNOW_FLAKE.get(),
                         position, particleCount / 2, width / 5.0F, height / 5.0F, 0.035);
@@ -272,8 +269,13 @@ public class AbnormalTool {
         int count = (int) Math.min(Math.max(particleCount * width * height, particleCount), 30);
 
         switch (abnormal) {
-            case NameTool.ICE -> spawnParticles(target.level(), (SimpleParticleType) ParticleRegistry.SNOW_FLAKE.get(),
-                    position, count, width / 5.0F, height / 5.0F, 0.035);
+            case NameTool.ICE -> {
+                int snow = count / 5 + (target.getRandom().nextInt(5) < count % 5 ? 1 : 0);
+                spawnParticles(target.level(), ParticleRegistry.FROST.get(),
+                        position, count - snow, width / 5.0F, height / 5.0F, 0.035);
+                if (snow > 0) spawnParticles(target.level(), (SimpleParticleType) ParticleRegistry.SNOW_FLAKE.get(),
+                        position, snow, width / 5.0F, height / 5.0F, 0.035);
+            }
             case NameTool.POISON -> spawnParticles(target.level(), (SimpleParticleType) ParticleRegistry.POISON.get(),
                     position, count, width / 5.0F, height / 5.0F, 0.03);
             case NameTool.FLAME -> spawnParticles(target.level(), (SimpleParticleType) ParticleRegistry.FIRE_PARTICLE.get(),

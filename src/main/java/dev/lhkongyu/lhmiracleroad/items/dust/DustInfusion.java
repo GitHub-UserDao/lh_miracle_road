@@ -142,8 +142,7 @@ public final class DustInfusion {
     }
 
     static boolean canApply(ItemStack weapon, Type type, long gameTime) {
-        if (weapon.isEmpty() || !(LHMiracleRoadTool.itemIsWeaponsAll(weapon)
-                || LHMiracleRoadTool.itemIsMagicStaff(weapon)) || !matchesGem(weapon, type)) {
+        if (weapon.isEmpty() || !LHMiracleRoadTool.canInfuseWeapon(weapon) || !matchesGem(weapon, type)) {
             return false;
         }
         Coating current = getActive(weapon, gameTime);
@@ -185,6 +184,7 @@ public final class DustInfusion {
 
     private static Coating getWeaponCoating(ItemStack weapon) {
         CompoundTag tag = weapon.getTagElement(TAG);
+        if (tag != null && LHMiracleRoadTool.itemIsMagicStaff(weapon)) return null;
         Coating coating = Coating.load(tag);
         if (coating == null) return null;
 

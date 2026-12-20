@@ -181,7 +181,7 @@ public class WeaponPodiumMenu extends ItemCombinerMenu {
             result = StrengthenGem.strengthen(baseItemStack);
         }else if (gemItemStack.is(TagsRegistry.GEM)) {
             //判断是否属于武器
-            if (!LHMiracleRoadTool.itemIsWeaponsAll(baseItemStack)) {
+            if (!LHMiracleRoadTool.canInfuseWeapon(baseItemStack)) {
                 error = WeaponPodiumError.NOT_METAMORPHOSIS;
                 resultSlots.setItem(0, ItemStack.EMPTY);
                 return;

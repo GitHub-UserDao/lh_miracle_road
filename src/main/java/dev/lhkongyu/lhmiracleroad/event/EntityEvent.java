@@ -266,13 +266,7 @@ public class EntityEvent {
 
         if (stack.isEmpty())  return;
 
-        CompoundTag tag = stack.getTagElement("lh_gem");
-
-        if (tag == null) return;
-
-        String type = tag.getString("type");
-
-        if (!NameTool.HOLY.equals(type)) return;
+        if (!NameTool.HOLY.equals(dev.lhkongyu.lhmiracleroad.tool.GemTool.getInfusion(stack))) return;
 
         // 回复血量
         if (entity.getHealth() < entity.getMaxHealth()) {

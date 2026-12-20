@@ -51,7 +51,7 @@ public abstract class OccupationTextureScreen extends Screen {
     private static final int FRAME_PADDING = 7;
 
     private static final ImageDefinition INITIAL_FRAME = attributeFrame(97);
-    private static final ImageDefinition UPGRADE_FRAME = attributeFrame(79);
+    private static final ImageDefinition UPGRADE_FRAME = attributeFrame(82);
 
     private static ImageDefinition attributeFrame(int height) {
         return new ImageDefinition(150, FRAME_TOP, 96, height, new ResourceLocation(LHMiracleRoad.MODID,
@@ -59,7 +59,7 @@ public abstract class OccupationTextureScreen extends Screen {
     }
 
     private ImageDefinition attributeFrame() {
-        return visibleRows() == 7 ? UPGRADE_FRAME : INITIAL_FRAME;
+        return visibleRows() == 8 ? UPGRADE_FRAME : INITIAL_FRAME;
     }
 
     protected static final ResourceLocation PAGE =

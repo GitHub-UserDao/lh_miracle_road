@@ -17,6 +17,10 @@
   ],
   "client": [
     "AbstractArrowTrailAccessor",
+    "CustomItemRenderMixin",
+    "CustomItemLayerAccessor",
+    "CustomItemStateAccessor",
+    "CustomItemTextureAccessor",
     "DustCoatingHeldItemMixin",
     "EpicFightDustCoatingMixin",
     "EpicFightDustTrailMixin",

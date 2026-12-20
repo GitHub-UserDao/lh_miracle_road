@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.lhkongyu.lhmiracleroad.client.render.WeaponCoatingRenderer;
 import dev.lhkongyu.lhmiracleroad.client.shaders.LHInternalShaders;
 import dev.lhkongyu.lhmiracleroad.client.shaders.OutlineShaderPack;
+import dev.lhkongyu.lhmiracleroad.renderType.CustomItemOutlines;
 import dev.lhkongyu.lhmiracleroad.renderType.ItemOutlineColor;
 import dev.lhkongyu.lhmiracleroad.renderType.ItemOutlineRenderType;
 import dev.lhkongyu.lhmiracleroad.renderType.ItemOutlineVertexConsumer;
@@ -60,6 +61,8 @@ public abstract class ItemOutlineRendererMixin {
     private void lh_miracle_road$renderOutline(ItemStack stack, ItemDisplayContext context, boolean leftHand,
                                                PoseStack poseStack, MultiBufferSource buffers, int packedLight,
                                                int packedOverlay, BakedModel model, CallbackInfo ci) {
+        // BEWLR 有时会委托普通物品渲染器绘制零件，整件武器由外层统一描边。
+        if (buffers instanceof CustomItemOutlines) return;
         var level = Minecraft.getInstance().level;
         int[] outlineColors = ItemOutlineColor.getColors(stack, level);
         if (!ItemOutlineColor.hasOutline(outlineColors)) return;

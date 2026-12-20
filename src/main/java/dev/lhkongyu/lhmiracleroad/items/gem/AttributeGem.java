@@ -43,7 +43,7 @@ public class AttributeGem {
 
 
     public static ItemStack attributeStrengthen(ItemStack baseItemStack, ItemStack gemItemStack){
-        if (GemTool.hasFixedInfusion(baseItemStack)) return ItemStack.EMPTY;
+        if (GemTool.hasFixedInfusion(baseItemStack) || LHMiracleRoadTool.itemIsMagicStaff(baseItemStack)) return ItemStack.EMPTY;
         CompoundTag tag = baseItemStack.getTagElement("lh_gem");
         ItemStack out = baseItemStack.copy();
         //如果存在质变的tag，就可以使用砥石清除质变
@@ -124,7 +124,7 @@ public class AttributeGem {
     }
 
     public static void setAttributeStrengthen(CompoundTag gemTag,ItemAttributeModifierEvent event){
-        if (GemTool.hasFixedInfusion(event.getItemStack())) return;
+        if (GemTool.hasFixedInfusion(event.getItemStack()) || LHMiracleRoadTool.itemIsMagicStaff(event.getItemStack())) return;
         String type = gemTag.getString("type");
         if (type.isEmpty()) return;
         UUID attributeUUID = DAMAGE_MODIFIER_ID;

@@ -55,7 +55,7 @@ public final class LootEquipmentUpgrades {
         var gemTag = stack.getTagElement("lh_gem");
         boolean strengthen = strengthenChance > 0 && (gemTag == null || gemTag.getInt("strengthen_lv") <= 0)
                 && random.nextDouble() < strengthenChance;
-        boolean infuse = infusionChance > 0 && GemTool.getInfusion(stack).isEmpty()
+        boolean infuse = infusionChance > 0 && LHMiracleRoadTool.canInfuseWeapon(stack) && GemTool.getInfusion(stack).isEmpty()
                 && random.nextDouble() < infusionChance;
 
         ItemStack result = strengthen ? StrengthenGem.strengthenTo(stack, rollLevel(random, minLevel, maxLevel)) : stack;

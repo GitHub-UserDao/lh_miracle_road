@@ -64,6 +64,26 @@ final class PowderRimRenderer {
 
     static boolean render(MultiBufferSource buffers, RenderType maskLayer, int argb, boolean powder,
                           boolean afterBase, Consumer<VertexConsumer> emitModel) {
+        return render(buffers, argb, powder, afterBase, emitModel,
+                () -> maskLayer.end(MASK_VERTICES, RenderSystem.getVertexSorting()), true);
+    }
+
+    // 多贴图模型共用一张遮罩。先测量整个物品的投影范围，再按各自的贴图写入同一深度缓冲。
+    static void renderParts(MultiBufferSource buffers, int argb, boolean powder,
+                            java.util.List<CustomItemMesh> parts) {
+        render(buffers, argb, powder, true, vertices -> {
+            for (var part : parts) part.emit(vertices, 0, 0);
+        }, () -> {
+            for (var part : parts) {
+                MASK_VERTICES.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+                part.emitMask(MASK_VERTICES);
+                part.layers().mask().end(MASK_VERTICES, RenderSystem.getVertexSorting());
+            }
+        }, false);
+    }
+
+    private static boolean render(MultiBufferSource buffers, int argb, boolean powder, boolean afterBase,
+                                  Consumer<VertexConsumer> emitModel, Runnable drawMask, boolean singleTexture) {
         if (drawing || !isReady() || !(buffers instanceof MultiBufferSource.BufferSource source)) return false;
         drawing = true;
         try {
@@ -74,7 +94,7 @@ final class PowderRimRenderer {
 
             var projection = new Matrix4f(RenderSystem.getProjectionMatrix()).mul(RenderSystem.getModelViewMatrix());
             var vertices = new MaskVertices(MASK_VERTICES, projection);
-            MASK_VERTICES.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+            if (singleTexture) MASK_VERTICES.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
             emitModel.accept(vertices);
             if (vertices.invalidProjection) return false;
             if (!vertices.hasBounds) return true;
@@ -89,7 +109,7 @@ final class PowderRimRenderer {
             int top = Math.min(VIEWPORT[1] + VIEWPORT[3], Mth.ceil(vertices.maxY) + pad);
             if (left >= right || bottom >= top) return true;
 
-            drawPasses(maskLayer, argb, left, bottom, right - left, top - bottom, search, reach, powder, afterBase);
+            drawPasses(drawMask, argb, left, bottom, right - left, top - bottom, search, reach, powder, afterBase);
             return true;
         } finally {
             if (MASK_VERTICES.building()) {
@@ -100,7 +120,7 @@ final class PowderRimRenderer {
         }
     }
 
-    private static void drawPasses(RenderType maskLayer, int argb, int x, int y, int width, int height,
+    private static void drawPasses(Runnable drawMask, int argb, int x, int y, int width, int height,
                                    int searchRadius, float reach, boolean powder, boolean afterBase) {
         int drawFramebuffer = GL11C.glGetInteger(GL30C.GL_DRAW_FRAMEBUFFER_BINDING);
         int readFramebuffer = GL11C.glGetInteger(GL30C.GL_READ_FRAMEBUFFER_BINDING);
@@ -128,7 +148,7 @@ final class PowderRimRenderer {
             maskShader.safeGetUniform("UseSceneDepth").set(useSceneDepth ? 1 : 0);
             maskShader.safeGetUniform("DepthSlopeLimit").set(DeferredItemOutlines.slopeLimit());
             maskShader.safeGetUniform("Crop").set(x, y, width, height);
-            maskLayer.end(MASK_VERTICES, RenderSystem.getVertexSorting());
+            drawMask.run();
 
             // 画面合成后，原物品无法再遮盖八个偏移副本的重叠区域。
             // 复用物品的精确轮廓裁掉重叠部分，避免副本覆盖模型表面。
@@ -244,7 +264,7 @@ final class PowderRimRenderer {
         }
 
         private void put(float x, float y, float z, float u, float v) {
-            parent.vertex(x, y, z).uv(u, v).endVertex();
+            if (MASK_VERTICES.building()) parent.vertex(x, y, z).uv(u, v).endVertex();
             projection.transform(clip.set(x, y, z, 1.0F));
             if (!clip.isFinite()) {
                 invalidProjection = true;

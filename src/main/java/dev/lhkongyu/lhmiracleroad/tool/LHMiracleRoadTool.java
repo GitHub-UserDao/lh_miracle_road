@@ -438,8 +438,7 @@ public class LHMiracleRoadTool {
         return itemIsWeaponsAll(stack)
                 || itemIsArmors(stack)
                 || itemIsTool(stack)
-                || itemIsShield(stack)
-                || itemIsMagicStaff(stack);
+                || itemIsShield(stack);
     }
 
     public static boolean itemIsShield(ItemStack stack){
@@ -457,8 +456,13 @@ public class LHMiracleRoadTool {
         return stack.getItem() instanceof ArmorItem || stack.getItem() instanceof ElytraItem;
     }
 
+    // 多重分类中只要注册为法杖，就仅允许普通强化，不参与质变和涂粉。
+    public static boolean canInfuseWeapon(ItemStack stack) {
+        return !itemIsMagicStaff(stack) && (itemIsWeapons(stack) || itemIsRangedWeapons(stack));
+    }
+
     public static boolean itemIsWeaponsAll(ItemStack stack){
-        return itemIsWeapons(stack) || itemIsRangedWeapons(stack);
+        return itemIsWeapons(stack) || itemIsRangedWeapons(stack) || itemIsMagicStaff(stack);
     }
 
     public static boolean itemIsWeapons(ItemStack stack){

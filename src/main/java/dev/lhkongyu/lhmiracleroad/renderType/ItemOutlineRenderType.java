@@ -39,6 +39,12 @@ public class ItemOutlineRenderType extends RenderType {
 
     // 蒙皮物品使用独立贴图，不从物品栏图集中取样。
     record MeshLayers(RenderType mask, RenderType outline) {}
+    static boolean isEffectShader(ShaderStateShard shader) {
+        return shader == RENDERTYPE_EYES_SHADER || shader == RENDERTYPE_ENTITY_TRANSLUCENT_EMISSIVE_SHADER
+                || shader == RENDERTYPE_ENERGY_SWIRL_SHADER || shader == RENDERTYPE_ENTITY_SHADOW_SHADER
+                || shader == RENDERTYPE_ITEM_OUTLINE || shader == POWDER_SHADER;
+    }
+
     static final java.util.function.Function<ResourceLocation, MeshLayers> MESH_LAYERS = Util.memoize(texture ->
             new MeshLayers(createPowderMask("lh_mesh_mask", texture), createLayer("lh_mesh_outline", texture, false)));
     static final RenderType POWDER_DISTANCE = create("lh_powder_distance", DefaultVertexFormat.POSITION,

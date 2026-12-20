@@ -25,7 +25,7 @@ public class GemTool {
     public static String getInfusion(ItemStack stack) {
         if (hasFixedInfusion(stack)) return NameTool.ICE;
         CompoundTag tag = stack.getTagElement("lh_gem");
-        return tag == null ? "" : tag.getString("type");
+        return tag == null || LHMiracleRoadTool.itemIsMagicStaff(stack) ? "" : tag.getString("type");
     }
 
     public static String getVisualInfusion(ItemStack stack, long gameTime) {

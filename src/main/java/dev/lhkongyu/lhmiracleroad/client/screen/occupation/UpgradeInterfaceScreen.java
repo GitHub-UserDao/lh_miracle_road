@@ -156,7 +156,7 @@ public class UpgradeInterfaceScreen extends OccupationTextureScreen {
 
     @Override
     protected int visibleRows() {
-        return 7;
+        return 8;
     }
 
     @Override
