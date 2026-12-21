@@ -5,6 +5,7 @@ import dev.lhkongyu.lhmiracleroad.abnormal.AbnormalTargetIcons;
 import dev.lhkongyu.lhmiracleroad.abnormal.AbnormalType;
 import dev.lhkongyu.lhmiracleroad.abnormal.capability.AbnormalProvider;
 import dev.lhkongyu.lhmiracleroad.abnormal.capability.IAbnormalCapability;
+import dev.lhkongyu.lhmiracleroad.abnormal.AbnormalSounds;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
@@ -64,6 +65,7 @@ public class SyncAbnormalPacket {
             if (mc.level == null || !(mc.level.getEntity(packet.entityId) instanceof LivingEntity living)) return;
             living.getCapability(AbnormalProvider.CAPABILITY).ifPresent(cap -> {
                 packet.applyTo(cap, Util.getMillis());
+                AbnormalSounds.onSync(living, cap, packet.triggeredType);
                 if (living != mc.player) AbnormalTargetIcons.track(living);
             });
         });

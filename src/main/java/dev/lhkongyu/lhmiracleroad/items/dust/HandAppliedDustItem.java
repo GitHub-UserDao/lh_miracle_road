@@ -3,6 +3,8 @@ package dev.lhkongyu.lhmiracleroad.items.dust;
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
 import dev.lhkongyu.lhmiracleroad.items.skill.WeaponSkillItem;
 import dev.lhkongyu.lhmiracleroad.packet.DustCoatingAnimationMessage;
+import dev.lhkongyu.lhmiracleroad.registry.SoundRegistry;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
@@ -67,18 +69,22 @@ public abstract class HandAppliedDustItem extends Item {
                 || !canCoat(player, powder, target)) return false;
 
         if (player instanceof ServerPlayer serverPlayer && isCoating(serverPlayer)) return true;
-        // 创造模式下的物品栏编辑由客户端以槽位更新的形式提交。
+
         if (!player.level().isClientSide || player.getAbilities().instabuild) {
             ItemStack result = target.copy();
             apply(result, player.level().getGameTime());
             if (!slot.mayPlace(result)) return false;
-            // 即使双手持有相同武器，替换前也要核对实际操作的物品堆。
+
             InteractionHand weaponHand = target == player.getMainHandItem() ? InteractionHand.MAIN_HAND
                     : target == player.getOffhandItem() ? InteractionHand.OFF_HAND : null;
             slot.setByPlayer(result);
             if (weaponHand != null) {
                 DustCoatingAnimationMessage.playFromInventory(player, otherHand(weaponHand), powder,
                         result.getItem(), animationColorKey());
+            } else {
+                player.level().playSound(player.getAbilities().instabuild ? player : null,
+                        player.getX(), player.getY(), player.getZ(), SoundRegistry.ITEM_COATING.get(),
+                        SoundSource.PLAYERS, 0.65F, 1F);
             }
             consumeDust(player, powder);
         }

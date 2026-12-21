@@ -34,6 +34,7 @@ public class AbnormalData {
     public long lastTriggerMillis = Long.MIN_VALUE;
     long lastEndMillis = Long.MIN_VALUE;
     boolean iconActive;
+    long nextSoundTick;
     private long fadeStartMillis;
     private float fadeFrom;
 

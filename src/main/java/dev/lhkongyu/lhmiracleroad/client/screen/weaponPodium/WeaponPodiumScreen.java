@@ -24,6 +24,9 @@ public class WeaponPodiumScreen extends ItemCombinerScreen<WeaponPodiumMenu> {
         int topPos = (this.height - this.imageHeight) / 2;
 
         graphics.blit(TEXTURE, leftPos, topPos, 0, 0, this.imageWidth, this.imageHeight);
+        for (var slot : menu.equipmentSlots()) {
+            graphics.blit(TEXTURE, leftPos + slot.x - 1, topPos + slot.y - 1, 176, 37, 18, 18);
+        }
 
         if (menu.getError() != WeaponPodiumError.NONE) {
             graphics.blit(TEXTURE, leftPos + 99, topPos + 38, this.imageWidth, 0, 28, 21);
@@ -57,6 +60,14 @@ public class WeaponPodiumScreen extends ItemCombinerScreen<WeaponPodiumMenu> {
                     208, 21, 16, 16
             );
         }
+    }
+
+    @Override
+    protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top, int button) {
+        for (var slot : menu.equipmentSlots()) {
+            if (isHovering(slot.x, slot.y, 16, 16, mouseX, mouseY)) return false;
+        }
+        return super.hasClickedOutside(mouseX, mouseY, left, top, button);
     }
 
     @Override

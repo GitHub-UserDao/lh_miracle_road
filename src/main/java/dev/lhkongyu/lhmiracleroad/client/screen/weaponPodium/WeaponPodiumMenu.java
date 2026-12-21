@@ -1,5 +1,8 @@
 package dev.lhkongyu.lhmiracleroad.client.screen.weaponPodium;
 
+import com.mojang.datafixers.util.Pair;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.inventory.InventoryMenu;
 import dev.lhkongyu.lhmiracleroad.config.strengthen.StrengthenConfig;
 import dev.lhkongyu.lhmiracleroad.items.gem.AttributeGem;
 import dev.lhkongyu.lhmiracleroad.items.gem.StrengthenGem;
@@ -32,9 +35,74 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class WeaponPodiumMenu extends ItemCombinerMenu {
+    private final int equipmentStart;
+    private static final int FRAME_BOTTOM = 137;
+    private static final int FRAME_SIZE = 18;
+
     private boolean runestoneReady;
     public WeaponPodiumMenu(int pContainerId, Inventory inventory, ContainerLevelAccess containerLevelAccess) {
         super(MenuRegistry.WEAPON_PODIUM_MENU.get(), pContainerId, inventory, containerLevelAccess);
+        equipmentStart = slots.size();
+        int armor = InventoryMenu.ARMOR_SLOT_START;
+        addEquipmentSlot(armor, -FRAME_SIZE, 3);
+        addEquipmentSlot(armor + 1, -FRAME_SIZE, 2);
+        addEquipmentSlot(InventoryMenu.SHIELD_SLOT, -FRAME_SIZE, 1);
+        addEquipmentSlot(armor + 2, 176, 2);
+        addEquipmentSlot(armor + 3, 176, 1);
+    }
+
+    // 直接绑定玩家背包，沿用原版装备槽的穿戴限制、绑定诅咒和装备回调。
+    private void addEquipmentSlot(int inventoryMenuIndex, int frameX, int rowFromBottom) {
+        Slot original = player.inventoryMenu.getSlot(inventoryMenuIndex);
+        int frameY = FRAME_BOTTOM - rowFromBottom * FRAME_SIZE;
+        addSlot(new Slot(original.container, original.getContainerSlot(), frameX + 1, frameY + 1) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return original.mayPlace(stack);
+            }
+
+            @Override
+            public boolean mayPickup(Player actor) {
+                return original.mayPickup(actor);
+            }
+
+            @Override
+            public int getMaxStackSize() {
+                return original.getMaxStackSize();
+            }
+
+            @Override
+            public void setByPlayer(ItemStack stack) {
+                original.setByPlayer(stack);
+            }
+
+            @Override
+            public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
+                return original.getNoItemIcon();
+            }
+        });
+    }
+
+    List<Slot> equipmentSlots() {
+        return slots.subList(equipmentStart, equipmentStart + 5);
+    }
+
+    @Override
+    public ItemStack quickMoveStack(Player actor, int index) {
+        if (index < equipmentStart) return super.quickMoveStack(actor, index);
+        Slot source = getSlot(index);
+        if (!source.hasItem() || !source.mayPickup(actor)) return ItemStack.EMPTY;
+        ItemStack stack = source.getItem();
+        ItemStack before = stack.copy();
+        // 优先送入强化台，输入槽不匹配或已满时退回背包。
+        if (!moveItemStackTo(stack, 0, getResultSlot(), false)
+                && !moveItemStackTo(stack, getResultSlot() + 1, equipmentStart, false)) {
+            return ItemStack.EMPTY;
+        }
+        if (stack.isEmpty()) source.setByPlayer(ItemStack.EMPTY);
+        else source.setChanged();
+        source.onTake(actor, stack);
+        return before;
     }
 
     private final List<ItemStack> additionalDrops = new ArrayList<>();
@@ -86,8 +154,7 @@ public class WeaponPodiumMenu extends ItemCombinerMenu {
         }
 
         this.access.execute((level, pos) -> {
-            level.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, .8f, 1.1f);
-            level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.BLOCKS, 1f, 1f);
+            level.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, .8f, 1f);
             additionalDrops.forEach(stack -> {
                 if (!stack.isEmpty()) {
                     level.addFreshEntity(new ItemEntity(level, pos.getX() + .5, pos.getY() + 1, pos.getZ() + .5, stack));

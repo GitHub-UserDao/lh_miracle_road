@@ -47,8 +47,14 @@ public class WeaponPodium extends FallingBlock {
     private static final Component CONTAINER_TITLE = Component.translatable("ui.lhmiracleroad.weapon_podium");
 
 
+    // 仅替换放置声，保留原本的破坏、踩踏和落地反馈。
+    private static final SoundType PODIUM_SOUND = new SoundType(
+            SoundType.AMETHYST.getVolume(), SoundType.AMETHYST.getPitch(),
+            SoundType.AMETHYST.getBreakSound(), SoundType.AMETHYST.getStepSound(),
+            SoundEvents.ANVIL_PLACE, SoundType.AMETHYST.getHitSound(), SoundType.AMETHYST.getFallSound());
+
     public WeaponPodium() {
-        super(Properties.copy(Blocks.ENCHANTING_TABLE).noOcclusion().sound(SoundType.AMETHYST));
+        super(Properties.copy(Blocks.ENCHANTING_TABLE).noOcclusion().sound(PODIUM_SOUND));
     }
 
     protected void falling(FallingBlockEntity pFallingEntity) {

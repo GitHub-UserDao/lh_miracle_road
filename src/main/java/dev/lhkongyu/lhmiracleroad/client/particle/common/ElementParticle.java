@@ -10,6 +10,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
 public class ElementParticle extends AbstractSheetParticle {
+    private boolean cooling;
     public ElementParticle(ClientLevel level, double x, double y, double z, SpriteSet spriteSet, double xd, double yd, double zd, ElementParticleOption options) {
         super(level, x, y, z, spriteSet, xd, yd, zd);
         this.gravity = 1.5F;
@@ -24,6 +25,17 @@ public class ElementParticle extends AbstractSheetParticle {
         gravity = -0.015F;
         friction = 0.92F;
         lifetime = 14 + random.nextInt(21);
+    }
+
+    /** 仅供余火觉醒使用。尺寸为世界坐标中的半径，余烬逐渐由金白转为橙红。 */
+    public void asAwakeningSpark(float radius, int ticks, float drag, boolean cool) {
+        // element 的 16×16 贴图仅中心 2×2 可见，按可见像素换算实际尺寸。
+        quadSize = radius * 8F;
+        lifetime = ticks;
+        friction = drag;
+        gravity = 0;
+        hasPhysics = false;
+        cooling = cool;
     }
 
     public int getLightColor(float partialTick) {
@@ -47,6 +59,11 @@ public class ElementParticle extends AbstractSheetParticle {
             this.yd *= -(0.6F + this.random.nextFloat() * 0.2F);
         }
         super.tick();
+        if (cooling) {
+            float t = Math.min(1F, (float) age / lifetime);
+            setColor(1F - 0.38F * t * t, 0.09F + 0.86F * (1 - t) * (1 - t),
+                    0.02F + 0.64F * Math.max(0, 1 - 3 * t));
+        }
     }
 
     @OnlyIn(Dist.CLIENT)

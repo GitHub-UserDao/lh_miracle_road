@@ -12,6 +12,7 @@ import dev.lhkongyu.lhmiracleroad.packet.PlayerAttributePointsMessage;
 import dev.lhkongyu.lhmiracleroad.packet.PlayerAttributeValuesRequest;
 import dev.lhkongyu.lhmiracleroad.packet.PlayerAttributeValuesSnapshot.AttributeValue;
 import dev.lhkongyu.lhmiracleroad.packet.PlayerChannel;
+import dev.lhkongyu.lhmiracleroad.registry.SoundRegistry;
 import dev.lhkongyu.lhmiracleroad.tool.ItemPunishmentTool;
 import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
 import dev.lhkongyu.lhmiracleroad.tool.PlayerAttributeTool;
@@ -36,7 +37,6 @@ import dev.lhkongyu.lhmiracleroad.packet.PlayerAttributeValuesSnapshot.ModifierV
 import java.util.LinkedHashMap;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
-import dev.lhkongyu.lhmiracleroad.abnormal.PlayerAbnormalHud;
 import dev.lhkongyu.lhmiracleroad.packet.UpgradeResultMessage;
 import dev.lhkongyu.lhmiracleroad.tool.particle.ParticleTool;
 import java.util.List;
@@ -250,8 +250,9 @@ public class UpgradeInterfaceScreen extends OccupationTextureScreen {
         var mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return;
         var player = mc.level.getPlayerByUUID(result.playerId());
-        if (result.success() && player != null) ParticleTool.spawnUpgradeEmbers(player);
+        if (result.success() && player != null) ParticleTool.spawnUpgradeAwakening(player);
         if (!mc.player.getUUID().equals(result.playerId())) return;
+        if (result.success()) mc.player.playSound(SoundRegistry.PLAYER_UPGRADE.get(), 0.85F, 1F);
         if (mc.screen instanceof UpgradeInterfaceScreen screen && result.request().equals(screen.request)) {
             if (result.success()) screen.onClose();
             else {
@@ -261,7 +262,6 @@ public class UpgradeInterfaceScreen extends OccupationTextureScreen {
                 mc.player.displayClientMessage(Component.translatable("lhmiracleroad.upgrade.rejected"), false);
             }
         }
-        if (result.success()) PlayerAbnormalHud.showUpgrade();
     }
 
     @Override

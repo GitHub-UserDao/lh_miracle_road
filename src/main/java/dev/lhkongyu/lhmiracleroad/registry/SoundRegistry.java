@@ -17,6 +17,19 @@ public final class SoundRegistry {
     public static final RegistryObject<SoundEvent> SOUL_CRUSH_FAIL = SOUNDS.register("item.soul_crush_fail",
             () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(LHMiracleRoad.MODID, "item.soul_crush_fail")));
 
+    public static final RegistryObject<SoundEvent> PLAYER_UPGRADE = sound("player.upgrade");
+    public static final RegistryObject<SoundEvent> ITEM_COATING = sound("item.coating");
+    public static final RegistryObject<SoundEvent> ABNORMAL_POISON_SUSTAIN = sound("abnormal.poison_sustain");
+    public static final RegistryObject<SoundEvent> ABNORMAL_BURN_SUSTAIN = sound("abnormal.burn_sustain");
+    public static final RegistryObject<SoundEvent> ABNORMAL_BLACK_FLAME_SUSTAIN = sound("abnormal.black_flame_sustain");
+    public static final RegistryObject<SoundEvent> ABNORMAL_SAKURA_SLASH_SUSTAIN = sound("abnormal.sakura_slash_sustain");
+    public static final RegistryObject<SoundEvent> ABNORMAL_BLEED = sound("abnormal.bleed");
+    public static final RegistryObject<SoundEvent> ABNORMAL_FROST = sound("abnormal.frost");
+
+    private static RegistryObject<SoundEvent> sound(String id) {
+        return SOUNDS.register(id, () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(LHMiracleRoad.MODID, id)));
+    }
+
     private SoundRegistry() {}
 
     public static void register(IEventBus modBus) {

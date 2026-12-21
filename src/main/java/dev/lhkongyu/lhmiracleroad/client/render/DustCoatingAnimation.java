@@ -7,6 +7,9 @@ import dev.lhkongyu.lhmiracleroad.client.particle.common.PhotonParticle;
 import dev.lhkongyu.lhmiracleroad.client.particle.common.PhotonParticleOption;
 import dev.lhkongyu.lhmiracleroad.packet.DustCoatingAnimationMessage;
 import dev.lhkongyu.lhmiracleroad.registry.GemVisualRegistry;
+import dev.lhkongyu.lhmiracleroad.registry.SoundRegistry;
+import net.minecraft.client.resources.sounds.EntityBoundSoundInstance;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.model.PlayerModel;
@@ -71,14 +74,18 @@ public final class DustCoatingAnimation {
         switchLevel(level);
         if (level == null || !(level.getEntity(message.playerId()) instanceof Player player)
                 || !player.getUUID().equals(message.playerUuid())) return;
-        if (message.powder().isEmpty()) {
-            ACTIVE.remove(player.getId());
-            return;
-        }
+        var sounds = Minecraft.getInstance().getSoundManager();
+        Animation previous = ACTIVE.remove(player.getId());
+        if (previous != null) sounds.stop(previous.sound());
+        if (message.powder().isEmpty()) return;
 
+        // 与动作共用开始和取消消息，只停止当前玩家自己的涂抹声。
+        var sound = new EntityBoundSoundInstance(SoundRegistry.ITEM_COATING.get(), SoundSource.PLAYERS,
+                0.65F, 1F, player, player.getRandom().nextLong());
+        sounds.play(sound);
         ACTIVE.put(player.getId(), new Animation(message.playerUuid(), message.powderHand(),
                 message.powder(), Item.byId(message.weaponId()), message.gem(),
-                player.tickCount, message.fromInventory()));
+                player.tickCount, message.fromInventory(), sound));
     }
 
     private static void switchLevel(@Nullable ClientLevel level) {
@@ -249,6 +256,9 @@ public final class DustCoatingAnimation {
             }
             Frame frame = animation.frame(player, 0.0F);
             if (frame == null) {
+                if (!animation.fromInventory() && player.tickCount - animation.startTick() < COATING_TICKS) {
+                    minecraft.getSoundManager().stop(animation.sound());
+                }
                 iterator.remove();
                 continue;
             }
@@ -379,7 +389,7 @@ public final class DustCoatingAnimation {
     }
 
     private record Animation(UUID uuid, InteractionHand powderHand, ItemStack powder, Item weapon, String gem,
-                             int startTick, boolean fromInventory) {
+                             int startTick, boolean fromInventory, EntityBoundSoundInstance sound) {
         @Nullable
         Frame frame(Player player, float partialTick) {
             float age = player.tickCount - startTick + partialTick;

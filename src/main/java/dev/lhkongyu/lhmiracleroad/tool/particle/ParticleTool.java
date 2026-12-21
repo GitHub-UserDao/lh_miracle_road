@@ -1,5 +1,9 @@
 package dev.lhkongyu.lhmiracleroad.tool.particle;
 
+import dev.lhkongyu.lhmiracleroad.abnormal.PlayerAbnormalHud;
+import dev.lhkongyu.lhmiracleroad.client.particle.common.BlastParticleOption;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.particle.NoRenderParticle;
 import dev.lhkongyu.lhmiracleroad.client.particle.common.GradientParticleOption;
 import dev.lhkongyu.lhmiracleroad.client.particle.common.ElementParticle;
 import dev.lhkongyu.lhmiracleroad.client.particle.common.ElementParticleOption;
@@ -28,7 +32,16 @@ import java.util.List;
 public class ParticleTool {
     private static final float COMBAT_SLASH_SIZE = 0.75F;
 
-    /** 客户端升级余火。沿身体分层取样，按躯干朝向向后飘散，抬头低头不改变喷射方向。 */
+    /** 余火升级。 */
+    @OnlyIn(Dist.CLIENT)
+    public static void spawnUpgradeAwakening(LivingEntity entity) {
+        var mc = Minecraft.getInstance();
+        if (mc.level == null || entity.level() != mc.level || !entity.isAlive()) return;
+        if (entity.distanceToSqr(mc.gameRenderer.getMainCamera().getPosition()) > 48 * 48) return;
+        mc.particleEngine.add(new UpgradeAwakening(mc.level, entity));
+    }
+
+    /** 余火升级。沿身体分层取样，按躯干朝向向后飘散，抬头低头不改变喷射方向。 */
     @OnlyIn(Dist.CLIENT)
     public static void spawnUpgradeEmbers(LivingEntity entity) {
         var engine = Minecraft.getInstance().particleEngine;
