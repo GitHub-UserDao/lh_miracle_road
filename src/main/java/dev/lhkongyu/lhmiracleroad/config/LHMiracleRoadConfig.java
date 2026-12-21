@@ -1,5 +1,6 @@
 package dev.lhkongyu.lhmiracleroad.config;
 
+import dev.lhkongyu.lhmiracleroad.config.strengthen.StrengthenConfig;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.gson.Gson;
@@ -253,9 +254,9 @@ public class LHMiracleRoadConfig {
             LOOT_OCCUPATION_BONUS_MAX = builder.comment("Maximum occupation bonus level.")
                     .defineInRange("loot_occupation_bonus_max", 4, 1, 10000);
             LOOT_STRENGTHEN_MIN = builder.comment("Minimum loot strengthening level.")
-                    .defineInRange("loot_strengthen_min", 1, 1, 10);
+                    .defineInRange("loot_strengthen_min", 1, 1, StrengthenConfig.MAX_LEVEL);
             LOOT_STRENGTHEN_MAX = builder.comment("Maximum loot strengthening level.")
-                    .defineInRange("loot_strengthen_max", 9, 1, 10);
+                    .defineInRange("loot_strengthen_max", 9, 1, StrengthenConfig.MAX_LEVEL);
             builder.pop();
 
             builder.comment("Independent rolls for each weapon carried by a newly spawned mob.")
@@ -265,9 +266,9 @@ public class LHMiracleRoadConfig {
             MOB_WEAPON_STRENGTHEN_CHANCE = builder.comment("Strengthening chance per weapon (0 to 1).")
                     .defineInRange("mob_weapon_strengthen_chance", 0.20, 0.0, 1.0);
             MOB_STRENGTHEN_MIN = builder.comment("Minimum strengthening level for mob weapons.")
-                    .defineInRange("mob_strengthen_min", 1, 1, 10);
+                    .defineInRange("mob_strengthen_min", 1, 1, StrengthenConfig.MAX_LEVEL);
             MOB_STRENGTHEN_MAX = builder.comment("Maximum strengthening level for mob weapons.")
-                    .defineInRange("mob_strengthen_max", 9, 1, 10);
+                    .defineInRange("mob_strengthen_max", 9, 1, StrengthenConfig.MAX_LEVEL);
             ENABLE_MOB_WEAPON_INFUSION = builder.comment("Allow mob weapons to spawn with a gem infusion.")
                     .define("enable_mob_weapon_infusion", true);
             MOB_WEAPON_INFUSION_CHANCE = builder.comment("Gem infusion chance per weapon (0 to 1).")
@@ -296,8 +297,8 @@ public class LHMiracleRoadConfig {
                     .defineInRange("common_gem_chance", 0.0025, 0.0, 1.0);
             COMMON_MYSTERIOUS_RUNESTONE_CHANCE = builder.comment("Independent chance per chest loot table to draw one Mysterious Runestone. Defaults to 0.005 (0.5%).")
                     .defineInRange("common_mysterious_runestone_chance", 0.005, 0.0, 1.0);
-            METEORIC_FRAGMENT_CHANCE = builder.comment("Chest chance for a meteoric iron fragment. Large fragments roll separately at half this chance.")
-                    .defineInRange("meteoric_fragment_chance", 0.008, 0.0, 1.0);
+            METEORIC_FRAGMENT_CHANCE = builder.comment("Chest chance for 1-3 weighted normal upgrade stone rolls (tiers 1-6, weights 50/25/15/8/4/2).")
+                    .defineInRange("meteoric_fragment_chance", 0.01, 0.0, 1.0);
             FORGET_WATER_PROBABILITY = builder.comment("The probability of Forget Water appearing in a treasure chest").defineInRange("forget_water_probability",0.025,0,1);
             DEATH_SOUL_PROBABILITY = builder.comment("The probability of Death Soul appearing in a treasure chest").defineInRange("death_soul_probability",0.03,0,1);
             KING_SOUL_PROBABILITY = builder.comment("The probability of King Soul appearing in a treasure chest").defineInRange("king_soul_probability",0.03,0,1);

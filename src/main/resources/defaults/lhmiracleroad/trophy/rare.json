@@ -3,7 +3,7 @@
     "name": "diamond",
     "roll_count_min": 1,
     "roll_count_max": 1,
-    "luckWeight": 0.0,
+    "luckWeight": 0,
     "weight": 30,
     "allowRepeat": true,
     "entries": [
@@ -21,7 +21,7 @@
     "name": "large_block_soul",
     "roll_count_min": 1,
     "roll_count_max": 1,
-    "luckWeight": 0.0,
+    "luckWeight": 0,
     "weight": 35,
     "allowRepeat": true,
     "entries": [
@@ -39,7 +39,7 @@
     "name": "meteoric_iron_fragment",
     "roll_count_min": 1,
     "roll_count_max": 1,
-    "luckWeight": 0.0,
+    "luckWeight": 0,
     "weight": 30,
     "allowRepeat": true,
     "entries": [
@@ -57,7 +57,7 @@
     "name": "exquisite_trophy",
     "roll_count_min": 1,
     "roll_count_max": 1,
-    "luckWeight": 0.0,
+    "luckWeight": 0,
     "weight": 20,
     "allowRepeat": true,
     "entries": [
@@ -75,7 +75,7 @@
     "name": "stray_large_block_soul",
     "roll_count_min": 1,
     "roll_count_max": 1,
-    "luckWeight": 0.0,
+    "luckWeight": 0,
     "weight": 25,
     "allowRepeat": true,
     "entries": [
@@ -93,7 +93,7 @@
     "name": "adventurer_large_block_soul",
     "roll_count_min": 1,
     "roll_count_max": 1,
-    "luckWeight": 0.0,
+    "luckWeight": 0,
     "weight": 20,
     "allowRepeat": true,
     "entries": [
@@ -111,7 +111,7 @@
     "name": "unknown_soldier_soul",
     "roll_count_min": 1,
     "roll_count_max": 1,
-    "luckWeight": 0.0,
+    "luckWeight": 0,
     "weight": 16,
     "allowRepeat": true,
     "entries": [
@@ -129,7 +129,7 @@
     "name": "meteoric_iron_big_fragment",
     "roll_count_min": 1,
     "roll_count_max": 1,
-    "luckWeight": 1.0,
+    "luckWeight": 1,
     "weight": 12,
     "allowRepeat": true,
     "entries": [
@@ -147,7 +147,7 @@
     "name": "whetstone",
     "roll_count_min": 1,
     "roll_count_max": 1,
-    "luckWeight": 0.0,
+    "luckWeight": 0,
     "weight": 20,
     "allowRepeat": true,
     "entries": [
@@ -273,7 +273,7 @@
     "name": "dust",
     "roll_count_min": 11,
     "roll_count_max": 11,
-    "luckWeight": 0.0,
+    "luckWeight": 0,
     "weight": 15,
     "allowRepeat": false,
     "entries": [
@@ -362,6 +362,40 @@
         "weight": 1,
         "min": 1,
         "max": 3,
+        "nbt": "",
+        "luckWeight": 0.0
+      }
+    ]
+  },
+  {
+    "name": "strengthen_gem",
+    "roll_count_min": 1,
+    "roll_count_max": 1,
+    "luckWeight": 0,
+    "weight": 11,
+    "allowRepeat": true,
+    "entries": [
+      {
+        "item": "lhmiracleroad:meteoric_iron_gravel",
+        "weight": 8,
+        "min": 1,
+        "max": 2,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:meteoric_iron_gem",
+        "weight": 2,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:meteorite_disk",
+        "weight": 1,
+        "min": 1,
+        "max": 1,
         "nbt": "",
         "luckWeight": 0.0
       }

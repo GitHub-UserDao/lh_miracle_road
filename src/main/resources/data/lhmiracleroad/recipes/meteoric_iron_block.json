@@ -3,7 +3,9 @@
   "category": "misc",
   "pattern": ["##", "##"],
   "key": {
-    "#": { "item": "lhmiracleroad:meteoric_iron_big_fragment" }
+    "#": {
+      "item": "lhmiracleroad:meteoric_iron_gravel"
+    }
   },
   "result": {
     "item": "lhmiracleroad:meteoric_iron_block",

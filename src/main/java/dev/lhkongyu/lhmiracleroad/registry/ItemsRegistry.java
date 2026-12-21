@@ -190,13 +190,13 @@ public class ItemsRegistry {
     public static final RegistryObject<Item> MYSTERIOUS_RUNESTONE = ITEMS.register("mysterious_runestone", () -> new CommonItem(new Item.Properties().rarity(Rarity.EPIC)));
     public static final RegistryObject<Item> WHETSTONE = ITEMS.register("whetstone", () -> new CommonItem(new Item.Properties().rarity(Rarity.RARE)));
 
-    public static final RegistryObject<Item> METEORITE_DISK = ITEMS.register("meteorite_disk", () -> new CommonItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
-
-    public static final RegistryObject<Item> METEORIC_IRON_BLOCK = ITEMS.register("meteoric_iron_block", () -> new CommonItem(new Item.Properties().rarity(Rarity.EPIC)));
-
-    public static final RegistryObject<Item> METEORIC_IRON_BIG_FRAGMENT = ITEMS.register("meteoric_iron_big_fragment", () -> new CommonItem(new Item.Properties().rarity(Rarity.RARE)));
-
     public static final RegistryObject<Item> METEORIC_IRON_FRAGMENT = ITEMS.register("meteoric_iron_fragment", () -> new CommonItem(new Item.Properties().rarity(Rarity.COMMON)));
+    public static final RegistryObject<Item> METEORIC_IRON_BIG_FRAGMENT = ITEMS.register("meteoric_iron_big_fragment", () -> new CommonItem(new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> METEORIC_IRON_GRAVEL = ITEMS.register("meteoric_iron_gravel", () -> new CommonItem(new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> METEORIC_IRON_BLOCK = ITEMS.register("meteoric_iron_block", () -> new CommonItem(new Item.Properties().rarity(Rarity.EPIC)));
+    public static final RegistryObject<Item> METEORIC_IRON_GEM = ITEMS.register("meteoric_iron_gem", () -> new CommonItem(new Item.Properties().rarity(Rarity.EPIC)));
+    public static final RegistryObject<Item> METEORITE_DISK = ITEMS.register("meteorite_disk", () -> new CommonItem(new Item.Properties().rarity(Rarity.EPIC)));
+    public static final RegistryObject<Item> METEORITE_CORE = ITEMS.register("meteorite_core", () -> new CommonItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
 
     public static final RegistryObject<Item> FLAME_DUST = registerDust("flame_dust", DustInfusion.Type.FLAME);
     public static final RegistryObject<Item> LIGHTNING_DUST = registerDust("lightning_dust", DustInfusion.Type.LIGHTNING);

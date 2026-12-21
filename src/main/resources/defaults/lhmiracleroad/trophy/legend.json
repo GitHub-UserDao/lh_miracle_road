@@ -3,7 +3,7 @@
     "name": "epic_trophy",
     "roll_count_min": 1,
     "roll_count_max": 1,
-    "luckWeight": 0.0,
+    "luckWeight": 0,
     "weight": 15,
     "allowRepeat": true,
     "entries": [
@@ -21,7 +21,7 @@
     "name": "curios_epic",
     "roll_count_min": 1,
     "roll_count_max": 1,
-    "luckWeight": 0.0,
+    "luckWeight": 0,
     "weight": 30,
     "allowRepeat": true,
     "entries": [
@@ -191,7 +191,7 @@
     "name": "attribute_gem",
     "roll_count_min": 1,
     "roll_count_max": 1,
-    "luckWeight": 0.0,
+    "luckWeight": 0,
     "weight": 30,
     "allowRepeat": true,
     "entries": [
@@ -289,7 +289,7 @@
     "name": "soul",
     "roll_count_min": 1,
     "roll_count_max": 1,
-    "luckWeight": 1.0,
+    "luckWeight": 1,
     "weight": 10,
     "allowRepeat": true,
     "entries": [
@@ -315,7 +315,7 @@
     "name": "meteorite_disk",
     "roll_count_min": 1,
     "roll_count_max": 1,
-    "luckWeight": 2.0,
+    "luckWeight": 2,
     "weight": 10,
     "allowRepeat": true,
     "entries": [
@@ -351,7 +351,7 @@
     "name": "curios_legend",
     "roll_count_min": 1,
     "roll_count_max": 1,
-    "luckWeight": 2.0,
+    "luckWeight": 2,
     "weight": 10,
     "allowRepeat": true,
     "entries": [
@@ -398,6 +398,74 @@
       {
         "item": "lhmiracleroad:heart_of_bloodlust",
         "weight": 10,
+        "min": 1,
+        "max": 1,
+        "nbt": "",
+        "luckWeight": 0.0
+      }
+    ]
+  },
+  {
+    "name": "strengthen_gem",
+    "roll_count_min": 1,
+    "roll_count_max": 1,
+    "luckWeight": 0,
+    "weight": 10,
+    "allowRepeat": true,
+    "entries": [
+      {
+        "item": "lhmiracleroad:meteoric_iron_fragment",
+        "weight": 5,
+        "min": 10,
+        "max": 16,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:meteoric_iron_big_fragment",
+        "weight": 5,
+        "min": 6,
+        "max": 10,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:meteoric_iron_gravel",
+        "weight": 5,
+        "min": 4,
+        "max": 8,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:meteoric_iron_block",
+        "weight": 5,
+        "min": 3,
+        "max": 5,
+        "nbt": "",
+        "luckWeight": 0.0
+      },
+      {
+        "item": "lhmiracleroad:meteoric_iron_gem",
+        "weight": 5,
+        "min": 1,
+        "max": 3,
+        "nbt": "",
+        "luckWeight": 0.0
+      }
+    ]
+  },
+  {
+    "name": "meteorite_core",
+    "roll_count_min": 1,
+    "roll_count_max": 1,
+    "luckWeight": 0,
+    "weight": 3,
+    "allowRepeat": true,
+    "entries": [
+      {
+        "item": "lhmiracleroad:meteorite_core",
+        "weight": 1,
         "min": 1,
         "max": 1,
         "nbt": "",

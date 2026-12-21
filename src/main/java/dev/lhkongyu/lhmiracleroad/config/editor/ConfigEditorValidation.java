@@ -1,5 +1,7 @@
 package dev.lhkongyu.lhmiracleroad.config.editor;
 
+import static dev.lhkongyu.lhmiracleroad.config.strengthen.StrengthenConfig.MAX_LEVEL;
+
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -18,6 +20,7 @@ final class ConfigEditorValidation {
     static final List<String> WEAPON_TYPES = List.of("melee", "ranged", "magic_staff");
     static final List<String> TROPHY_TYPES = List.of("common", "exquisite", "rare", "epic", "legend");
     static final Map<String, List<String>> STRENGTHEN_FIELDS = Map.of(
+            "soul_costs", List.of(),
             "weapon", List.of("attack", "attack_speed"),
             "ranged_weapon", List.of("ranged_attack"),
             "magic_staffs", List.of("magic_damage", "ars_spell_damage"),
@@ -179,12 +182,16 @@ final class ConfigEditorValidation {
         STRENGTHEN_FIELDS.forEach((key, fields) -> {
             JsonArray levels = array(edited, key);
             if (levels.equals(original.get(key))) return;
-            require(levels.size() == 10, key + ": expected exactly levels +1 to +10");
+            require(levels.size() == MAX_LEVEL, key + ": expected exactly levels +1 to +" + MAX_LEVEL);
             Set<Integer> seen = new HashSet<>();
             for (JsonElement entry : levels) {
                 JsonObject level = object(entry, key + " level");
-                require(seen.add(integer(level, "lv", 1, 10)), key + ": duplicate level");
-                number(level, "durability_magnification", 0.000001, 1000);
+                require(seen.add(integer(level, "lv", 1, MAX_LEVEL)), key + ": duplicate level");
+                if ("soul_costs".equals(key)) {
+                    integer(level, "souls", 0, Integer.MAX_VALUE);
+                    continue;
+                }
+                number(level, "durability_bonus", 0, 1000);
                 for (String field : fields) number(level, field, -1000000, 1000000);
                 if (!level.has("extra_attributes")) continue;
                 for (JsonElement element : array(level, "extra_attributes")) {

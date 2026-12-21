@@ -1,5 +1,6 @@
 package dev.lhkongyu.lhmiracleroad.event;
 
+import dev.lhkongyu.lhmiracleroad.config.strengthen.StrengthenConfig;
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
 import dev.lhkongyu.lhmiracleroad.data.ClientData;
 import dev.lhkongyu.lhmiracleroad.data.loot.MobWeaponBinding;
@@ -81,9 +82,9 @@ public class ItemEvent {
         Component nameComponent = tooltip.get(0);
         String name = nameComponent.getString();
         ChatFormatting color =
-                strengthenLV >= 10 ? ChatFormatting.GOLD :
-                        strengthenLV >= 7 ? ChatFormatting.LIGHT_PURPLE :
-                        strengthenLV >= 4 ? ChatFormatting.AQUA :
+                strengthenLV >= StrengthenConfig.MAX_LEVEL ? ChatFormatting.GOLD :
+                        strengthenLV >= 17 ? ChatFormatting.LIGHT_PURPLE :
+                        strengthenLV >= 9 ? ChatFormatting.AQUA :
                         ChatFormatting.GREEN;
         MutableComponent newName = Component.literal(Component.translatable(name).getString() + GemTool.getGemName(gemType,strengthenLV))
                 .withStyle(color);
@@ -101,41 +102,12 @@ public class ItemEvent {
         CompoundTag gemTag = stack.getTagElement("lh_gem");
         if (LHMiracleRoadTool.itemIsArmors(stack)) {
             if (LivingEntity.getEquipmentSlotForItem(stack) != event.getSlotType()) return;
-            //宝石强化 盔甲
+            if (gemTag != null) StrengthenGem.applyAttributes(event, gemTag);
+        } else if (event.getSlotType() == EquipmentSlot.MAINHAND) {
             if (gemTag != null) {
-                int strengthenLV = gemTag.getInt("strengthen_lv");
-                StrengthenGem.setGemStrengthenArmorAttribute(strengthenLV,event);
-                StrengthenGem.addExtraAttributes(event, strengthenLV);
-            }
-        } else if (event.getSlotType() == EquipmentSlot.MAINHAND){
-            //宝石强化 近战武器
-            if (gemTag != null && LHMiracleRoadTool.itemIsWeapons(stack)) {
-                int strengthenLV = gemTag.getInt("strengthen_lv");
-                StrengthenGem.setWeaponsAttribute(strengthenLV,event,gemTag);
-            }
-
-            //宝石强化 远程武器
-            if (gemTag != null && LHMiracleRoadTool.itemIsRangedWeapons(stack)) {
-                int strengthenLV = gemTag.getInt("strengthen_lv");
-                StrengthenGem.setRangedWeaponsAttribute(strengthenLV,event,gemTag);
-            }
-
-            //宝石强化 工具
-            if (gemTag != null && LHMiracleRoadTool.itemIsTool(stack)) {
-                int strengthenLV = gemTag.getInt("strengthen_lv");
-                StrengthenGem.setToolsAttribute(strengthenLV,event,gemTag);
-            }
-
-            //宝石强化 法杖
-            if (gemTag != null && LHMiracleRoadTool.itemIsMagicStaff(stack)) {
-                int strengthenLV = gemTag.getInt("strengthen_lv");
-                StrengthenGem.setMagicStaffAttribute(strengthenLV, event);
-            }
-
-            //武器质变
-            if (gemTag != null) {
+                // 质变读取合并后的强化值，包含已达到的所有阶段奖励。
+                StrengthenGem.applyAttributes(event, gemTag);
                 AttributeGem.setAttributeStrengthen(gemTag, event);
-                StrengthenGem.addExtraAttributes(event, gemTag.getInt("strengthen_lv"));
             }
             DustInfusion.addModifier(event);
         }

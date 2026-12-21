@@ -1,5 +1,6 @@
 package dev.lhkongyu.lhmiracleroad.tool;
 
+import dev.lhkongyu.lhmiracleroad.config.strengthen.StrengthenConfig;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttribute;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttributeProvider;
 import dev.lhkongyu.lhmiracleroad.items.dust.DustInfusion;
@@ -78,19 +79,7 @@ public class GemTool {
     }
 
     public static int getStrengthenGemSoulCount(int strengthenLV){
-        return switch (strengthenLV){
-            case 0 -> 200;
-            case 1 -> 500;
-            case 2 -> 800;
-            case 3 -> 1200;
-            case 4 -> 1800;
-            case 5 -> 2500;
-            case 6 -> 3200;
-            case 7 -> 4000;
-            case 8 -> 5000;
-            case 9 -> 7500;
-            default -> 0;
-        };
+        return StrengthenConfig.soulCost(strengthenLV + 1);
     }
 
     public static boolean isSoulSufficient(Player player,int soulCount){

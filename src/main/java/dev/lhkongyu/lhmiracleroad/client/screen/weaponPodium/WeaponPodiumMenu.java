@@ -1,6 +1,6 @@
 package dev.lhkongyu.lhmiracleroad.client.screen.weaponPodium;
 
-import com.mojang.datafixers.kinds.IdF;
+import dev.lhkongyu.lhmiracleroad.config.strengthen.StrengthenConfig;
 import dev.lhkongyu.lhmiracleroad.items.gem.AttributeGem;
 import dev.lhkongyu.lhmiracleroad.items.gem.StrengthenGem;
 import dev.lhkongyu.lhmiracleroad.registry.BlockRegistry;
@@ -63,7 +63,6 @@ public class WeaponPodiumMenu extends ItemCombinerMenu {
     @Override
     protected void onTake(Player player, ItemStack itemStack) {
         ItemStack sword =inputSlots.getItem(0);
-        sword.shrink(1);
 
         ItemStack gem = inputSlots.getItem(1);
 
@@ -78,6 +77,7 @@ public class WeaponPodiumMenu extends ItemCombinerMenu {
             else gem.shrink(1);
         }
 
+        sword.shrink(1);
         ItemStack hammer = inputSlots.getItem(2);
         hammer.hurtAndBreak(200, player, p -> p.broadcastBreakEvent(player.getUsedItemHand()));
 
@@ -145,7 +145,7 @@ public class WeaponPodiumMenu extends ItemCombinerMenu {
             int strengthenLV = tag.getInt("strengthen_lv");
 
             //判断强化等级是否超过最大等级
-            if (strengthenLV > 9) {
+            if (strengthenLV >= StrengthenConfig.MAX_LEVEL) {
                 error = WeaponPodiumError.MAX_LEVEL;
                 resultSlots.setItem(0, ItemStack.EMPTY);
                 return;
@@ -276,6 +276,11 @@ public class WeaponPodiumMenu extends ItemCombinerMenu {
 
     @Override
     public void clicked(int slot, int button, ClickType type, Player actor) {
+        // 打开界面后灵魂余额和强化配置仍可能改变，取出前在服务端重算。
+        if (slot == getResultSlot() && !actor.level().isClientSide && inputSlots.getItem(1).is(TagsRegistry.STRENGTHEN_GEM)) {
+            createResult();
+            if (resultSlots.getItem(0).isEmpty()) return;
+        }
         if (slot != getResultSlot() || !inputSlots.getItem(1).is(ItemsRegistry.MYSTERIOUS_RUNESTONE.get())) {
             super.clicked(slot, button, type, actor);
             return;

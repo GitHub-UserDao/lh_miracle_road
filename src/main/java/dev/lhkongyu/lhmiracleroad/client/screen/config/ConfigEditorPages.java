@@ -59,9 +59,6 @@ final class ConfigEditorPages {
         if (section == ConfigSection.COMMON && path.size() == 3 && isMobList(path.subList(0, 2))) {
             return new Field(local("实体路径", "Entity path"), Kind.RESOURCE, entityPaths());
         }
-        if (section == ConfigSection.STRENGTHEN && "value".equals(key) && path.contains("extra_attributes")) {
-            return new Field(local("数值（0.05 = 5%）", "Value (0.05 = 5%)"), Kind.DEFAULT, List.of());
-        }
         if (section == ConfigSection.STRENGTHEN && "lv".equals(key)) {
             return new Field(label(key), Kind.READ_ONLY, List.of());
         }
@@ -331,9 +328,11 @@ final class ConfigEditorPages {
             case "magic_staffs", "magic_staff" -> local("法杖", "Magic staffs");
             case "tool" -> local("工具", "Tools");
             case "armor" -> local("护甲", "Armor");
-            case "extra_attributes" -> local("额外属性", "Extra attributes");
+            case "extra_attributes" -> local("阶段额外属性（达到本级后累加）", "Milestone attributes (cumulative)");
             case "lv" -> local("强化等级", "Upgrade level");
-            case "durability_magnification" -> local("本级耐久倍率", "Durability multiplier");
+            case "soul_costs" -> local("逐级灵魂消耗", "Soul costs per level");
+            case "souls" -> local("升至本级所需灵魂", "Souls to reach this level");
+            case "durability_bonus" -> local("本级增加的原耐久比例", "Base durability bonus per level");
             case "attack" -> local("攻击伤害", "Attack damage");
             case "attack_speed" -> local("攻击速度", "Attack speed");
             case "ranged_attack" -> local("远程伤害倍率加成", "Ranged damage bonus");

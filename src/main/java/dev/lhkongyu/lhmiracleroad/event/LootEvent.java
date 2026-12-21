@@ -6,7 +6,6 @@ import dev.lhkongyu.lhmiracleroad.config.LHMiracleRoadConfig;
 import dev.lhkongyu.lhmiracleroad.data.loot.function.CurioFunction;
 import dev.lhkongyu.lhmiracleroad.registry.ItemsRegistry;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
@@ -17,7 +16,6 @@ import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import net.minecraftforge.event.LootTableLoadEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.registries.RegistryObject;
 
 import java.util.List;
 
@@ -51,11 +49,6 @@ public class LootEvent {
                     .add(LootItem.lootTableItem(ItemsRegistry.GREEDY_SILVER_SERPENT_RING.get()))
                     .build());
 
-            event.getTable().addPool(LootPool.lootPool()
-                    .when(LootItemRandomChanceCondition.randomChance(0.003f))
-                    .add(LootItem.lootTableItem(ItemsRegistry.METEORIC_IRON_BLOCK.get()))
-                    .apply(CurioFunction.builder())
-                    .build());
         }
 
         //丛林神庙
@@ -176,18 +169,18 @@ public class LootEvent {
     }
 
     private static void meteoricIronLoot(final LootTableLoadEvent event) {
-        float fragmentChance = LHMiracleRoadConfig.COMMON.METEORIC_FRAGMENT_CHANCE.get().floatValue();
-        addItemDrops(event, fragmentChance, List.of(ItemsRegistry.METEORIC_IRON_FRAGMENT));
-        addItemDrops(event, fragmentChance / 2, List.of(ItemsRegistry.METEORIC_IRON_BIG_FRAGMENT));
-    }
-
-    private static void addItemDrops(LootTableLoadEvent event, float chance, List<RegistryObject<Item>> items) {
-        for (RegistryObject<Item> item : items) {
-            event.getTable().addPool(LootPool.lootPool()
-                    .when(LootItemRandomChanceCondition.randomChance(chance))
-                    .add(LootItem.lootTableItem(item.get()))
-                    .build());
-        }
+        // 每张宝箱表只判定一次。命中后独立抽取，高阶强化石权重较低。
+        float chance = LHMiracleRoadConfig.COMMON.METEORIC_FRAGMENT_CHANCE.get().floatValue();
+        event.getTable().addPool(LootPool.lootPool()
+                .when(LootItemRandomChanceCondition.randomChance(chance))
+                .setRolls(UniformGenerator.between(1, 3))
+                .add(LootItem.lootTableItem(ItemsRegistry.METEORIC_IRON_FRAGMENT.get()).setWeight(50))
+                .add(LootItem.lootTableItem(ItemsRegistry.METEORIC_IRON_BIG_FRAGMENT.get()).setWeight(25))
+                .add(LootItem.lootTableItem(ItemsRegistry.METEORIC_IRON_GRAVEL.get()).setWeight(15))
+                .add(LootItem.lootTableItem(ItemsRegistry.METEORIC_IRON_BLOCK.get()).setWeight(8))
+                .add(LootItem.lootTableItem(ItemsRegistry.METEORIC_IRON_GEM.get()).setWeight(4))
+                .add(LootItem.lootTableItem(ItemsRegistry.METEORITE_DISK.get()).setWeight(2))
+                .build());
     }
 
     private static void superlativeCurrencyLootTable(final  LootTableLoadEvent event){
@@ -212,11 +205,6 @@ public class LootEvent {
                 .apply(CurioFunction.builder())
                 .build());
 
-        event.getTable().addPool(LootPool.lootPool()
-                .when(LootItemRandomChanceCondition.randomChance(0.03f))
-                .add(LootItem.lootTableItem(ItemsRegistry.METEORIC_IRON_BLOCK.get()))
-                .apply(CurioFunction.builder())
-                .build());
     }
 
     private static void entityLoot(final  LootTableLoadEvent event){

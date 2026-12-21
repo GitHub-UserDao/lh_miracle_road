@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["##", "##"],
+  "key": {
+    "#": {
+      "item": "lhmiracleroad:meteoric_iron_big_fragment"
+    }
+  },
+  "result": {
+    "item": "lhmiracleroad:meteoric_iron_gravel",
+    "count": 1
+  }
+}
