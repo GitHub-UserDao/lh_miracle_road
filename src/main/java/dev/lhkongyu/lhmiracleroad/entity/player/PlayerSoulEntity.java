@@ -3,12 +3,12 @@ package dev.lhkongyu.lhmiracleroad.entity.player;
 import com.mojang.authlib.GameProfile;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttributeProvider;
 import dev.lhkongyu.lhmiracleroad.config.LHMiracleRoadConfig;
-import dev.lhkongyu.lhmiracleroad.client.particle.soul.SoulParticleOption;
+import dev.lhkongyu.lhweaponstrengthen.client.particle.soul.SoulParticleOption;
 import dev.lhkongyu.lhmiracleroad.registry.EntityRegistry;
 import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
 import dev.lhkongyu.lhmiracleroad.tool.SoulAmounts;
 import dev.lhkongyu.lhmiracleroad.tool.SyncTool;
-import dev.lhkongyu.lhmiracleroad.tool.particle.ParticleTool;
+import dev.lhkongyu.lhweaponstrengthen.tool.particle.ParticleTool;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -44,7 +44,6 @@ public class PlayerSoulEntity extends Entity {
     private static final EntityDataAccessor<Integer> DURATION = SynchedEntityData.defineId(PlayerSoulEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Optional<UUID>> SOUL_UUID = SynchedEntityData.defineId(PlayerSoulEntity.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<String> SOUL_NAME = SynchedEntityData.defineId(PlayerSoulEntity.class, EntityDataSerializers.STRING);
-
 
     public Entity getOwner() {
         if (this.cachedOwner != null && !this.cachedOwner.isRemoved()) {

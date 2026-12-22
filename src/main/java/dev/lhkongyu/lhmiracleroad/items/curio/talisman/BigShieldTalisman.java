@@ -1,8 +1,7 @@
 package dev.lhkongyu.lhmiracleroad.items.curio.talisman;
 
-
 import com.google.common.collect.Multimap;
-import dev.lhkongyu.lhmiracleroad.attributes.LHMiracleRoadAttributes;
+import dev.lhkongyu.lhweaponstrengthen.attributes.LHWeaponStrengthenAttributes;
 import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig.Stat;
 import dev.lhkongyu.lhmiracleroad.items.curio.TalismanItem;
 import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
@@ -73,7 +72,7 @@ public class BigShieldTalisman extends TalismanItem {
         }
 
         if (count == 0){
-            var attribute = entity.getAttribute(LHMiracleRoadAttributes.DAMAGE_REDUCTION);
+            var attribute = entity.getAttribute(LHWeaponStrengthenAttributes.DAMAGE_REDUCTION);
             if (attribute != null) attribute.removeModifier(MODIFIER_ID);
         }
     }
@@ -83,7 +82,7 @@ public class BigShieldTalisman extends TalismanItem {
     }
 
     private static void applyModifier(LivingEntity entity, boolean onlyIfPresent) {
-        var attribute = entity.getAttribute(LHMiracleRoadAttributes.DAMAGE_REDUCTION);
+        var attribute = entity.getAttribute(LHWeaponStrengthenAttributes.DAMAGE_REDUCTION);
         if (attribute == null) return;
         AttributeModifier current = attribute.getModifier(MODIFIER_ID);
         if (onlyIfPresent && current == null) return;

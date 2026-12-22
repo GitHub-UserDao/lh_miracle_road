@@ -1,6 +1,6 @@
 package dev.lhkongyu.lhmiracleroad.config.editor;
 
-import static dev.lhkongyu.lhmiracleroad.config.strengthen.StrengthenConfig.MAX_LEVEL;
+import static dev.lhkongyu.lhweaponstrengthen.config.strengthen.StrengthenConfig.MAX_LEVEL;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;

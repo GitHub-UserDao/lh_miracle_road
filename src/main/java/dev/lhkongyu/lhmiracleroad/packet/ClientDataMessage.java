@@ -48,9 +48,7 @@ public record ClientDataMessage(JsonObject data) {
         ClientData.resetEquipment(new ClientData.EquipmentRules(
                 equipmentFlag(snapshot, "weightEnabled", config.ENABLE_EQUIPMENT_WEIGHT.get()),
                 equipmentFlag(snapshot, "offhandWeightEnabled", config.IS_OFFHAND_CALCULATE_HEAVY.get()),
-                equipmentFlag(snapshot, "attributePenaltiesEnabled", config.IS_SKILL_POINTS_RESTRICT.get()),
-                equipmentFlag(snapshot, "bladeTrailParticlesEnabled", config.ENABLE_BLADE_TRAIL_PARTICLES.get()),
-                equipmentFlag(snapshot, "weaponCoatingParticlesEnabled", config.ENABLE_WEAPON_COATING_PARTICLES.get())));
+                equipmentFlag(snapshot, "attributePenaltiesEnabled", config.IS_SKILL_POINTS_RESTRICT.get())));
         ClientData.EQUIPMENT.putAll(profiles);
     }
 

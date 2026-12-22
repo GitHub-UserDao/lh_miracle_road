@@ -47,7 +47,7 @@ public final class ConfigEditorScreen extends Screen {
     private static final int TEXT = 0xF2ECE0;
     private static final int WARNING = 0xFAC476;
     private static final ConfigSection[] TOP_LEVEL_SECTIONS = Arrays.stream(ConfigSection.values())
-            .filter(section -> section != ConfigSection.SHOW_GUI_ATTRIBUTE && topLevelSection(section) == section)
+            .filter(section -> section.enabled() && section != ConfigSection.SHOW_GUI_ATTRIBUTE && topLevelSection(section) == section)
             .toArray(ConfigSection[]::new);
     static final int HEADER_BOTTOM = 55;
     private static final int ROW_HEIGHT = 24;
@@ -82,7 +82,7 @@ public final class ConfigEditorScreen extends Screen {
     private ConfigEditorScreen() {
         super(Component.translatableWithFallback("lhmiracleroad.config_editor.title", "Config editor"));
         for (ConfigSection value : ConfigSection.values()) {
-            if (value != ConfigSection.OCCUPATION && value != ConfigSection.SHOW_GUI_ATTRIBUTE) pages.put(value, new Page());
+            if (value.enabled() && value != ConfigSection.OCCUPATION && value != ConfigSection.SHOW_GUI_ATTRIBUTE) pages.put(value, new Page());
         }
     }
 

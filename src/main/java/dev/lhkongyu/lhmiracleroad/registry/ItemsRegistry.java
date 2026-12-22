@@ -1,7 +1,7 @@
 package dev.lhkongyu.lhmiracleroad.registry;
 
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
-import dev.lhkongyu.lhmiracleroad.items.CommonItem;
+import dev.lhkongyu.lhweaponstrengthen.items.CommonItem;
 import dev.lhkongyu.lhmiracleroad.items.SoulItem;
 import dev.lhkongyu.lhmiracleroad.items.TrophyItem;
 import dev.lhkongyu.lhmiracleroad.items.WaterBottleItem;
@@ -13,13 +13,7 @@ import dev.lhkongyu.lhmiracleroad.items.curio.bracelet.HeavyBracelet;
 import dev.lhkongyu.lhmiracleroad.items.curio.bracelet.LuckyBracelet;
 import dev.lhkongyu.lhmiracleroad.items.curio.ring.*;
 import dev.lhkongyu.lhmiracleroad.items.curio.talisman.*;
-import dev.lhkongyu.lhmiracleroad.items.dust.DustInfusion;
-import dev.lhkongyu.lhmiracleroad.items.dust.EnchantingDustItem;
-import dev.lhkongyu.lhmiracleroad.items.dust.RepairLightDustItem;
-import dev.lhkongyu.lhmiracleroad.entity.hammer.HammerSlamPattern.Profile;
-import dev.lhkongyu.lhmiracleroad.items.sword.HeavyHammerItem;
-import dev.lhkongyu.lhmiracleroad.block.tiers.ModTiers;
-import dev.lhkongyu.lhmiracleroad.tool.NameTool;
+import dev.lhkongyu.lhweaponstrengthen.tool.NameTool;
 import net.minecraft.world.item.*;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
@@ -113,7 +107,6 @@ public class ItemsRegistry {
 
     public static final RegistryObject<Item> ABYSSBIND_BRACELET = ITEMS.register("abyssbind_bracelet", () -> new BraceletItem(new Item.Properties().rarity(Rarity.RARE),null));
 
-
     //护符
     public static final RegistryObject<Item> BIG_SHIELD_TALISMAN = ITEMS.register("big_shield_talisman", () -> new BigShieldTalisman(new Item.Properties().rarity(Rarity.EPIC),null));
 
@@ -147,7 +140,6 @@ public class ItemsRegistry {
 
     public static final RegistryObject<Item> BLOOD_TALISMAN = ITEMS.register("blood_talisman", BloodTalisman::addAttributeModifier);
 
-
     //营地
     public static final RegistryObject<Item> CAMPSITE = ITEMS.register("campsite", () -> new Item(new Item.Properties().rarity(Rarity.COMMON)));
 
@@ -167,60 +159,7 @@ public class ItemsRegistry {
     public static final RegistryObject<Item> LEGEND_TROPHY = ITEMS.register("legend_trophy",
                     () -> new TrophyItem(new Item.Properties().rarity(Rarity.UNCOMMON), NameTool.LEGEND));
     //宝石
-    public static final RegistryObject<Item> FLAME_GEM = ITEMS.register("flame_gem", () -> new CommonItem(new Item.Properties().rarity(Rarity.EPIC)));
-
-    public static final RegistryObject<Item> LIGHTNING_GEM = ITEMS.register("lightning_gem", () -> new CommonItem(new Item.Properties().rarity(Rarity.EPIC)));
-
-    public static final RegistryObject<Item> DARK_GEM = ITEMS.register("dark_gem", () -> new CommonItem(new Item.Properties().rarity(Rarity.EPIC)));
-
-    public static final RegistryObject<Item> BLOOD_GEM = ITEMS.register("blood_gem", () -> new CommonItem(new Item.Properties().rarity(Rarity.EPIC)));
-
-    public static final RegistryObject<Item> ICE_GEM = ITEMS.register("ice_gem", () -> new CommonItem(new Item.Properties().rarity(Rarity.EPIC)));
-
-    public static final RegistryObject<Item> HOLY_GEM = ITEMS.register("holy_gem", () -> new CommonItem(new Item.Properties().rarity(Rarity.EPIC)));
-
-    public static final RegistryObject<Item> SOUL_GEM = ITEMS.register("soul_gem", () -> new CommonItem(new Item.Properties().rarity(Rarity.EPIC)));
-
-    public static final RegistryObject<Item> HEAVY_GEM = ITEMS.register("heavy_gem", () -> new CommonItem(new Item.Properties().rarity(Rarity.EPIC)));
-
-    public static final RegistryObject<Item> POISON_GEM = ITEMS.register("poison_gem", () -> new CommonItem(new Item.Properties().rarity(Rarity.EPIC)));
-
-    public static final RegistryObject<Item> SHARP_GEM = ITEMS.register("sharp_gem", () -> new CommonItem(new Item.Properties().rarity(Rarity.EPIC)));
-
     public static final RegistryObject<Item> MYSTERIOUS_RUNESTONE = ITEMS.register("mysterious_runestone", () -> new CommonItem(new Item.Properties().rarity(Rarity.EPIC)));
-    public static final RegistryObject<Item> WHETSTONE = ITEMS.register("whetstone", () -> new CommonItem(new Item.Properties().rarity(Rarity.RARE)));
-
-    public static final RegistryObject<Item> METEORIC_IRON_FRAGMENT = ITEMS.register("meteoric_iron_fragment", () -> new CommonItem(new Item.Properties().rarity(Rarity.COMMON)));
-    public static final RegistryObject<Item> METEORIC_IRON_BIG_FRAGMENT = ITEMS.register("meteoric_iron_big_fragment", () -> new CommonItem(new Item.Properties().rarity(Rarity.RARE)));
-    public static final RegistryObject<Item> METEORIC_IRON_GRAVEL = ITEMS.register("meteoric_iron_gravel", () -> new CommonItem(new Item.Properties().rarity(Rarity.RARE)));
-    public static final RegistryObject<Item> METEORIC_IRON_BLOCK = ITEMS.register("meteoric_iron_block", () -> new CommonItem(new Item.Properties().rarity(Rarity.EPIC)));
-    public static final RegistryObject<Item> METEORIC_IRON_GEM = ITEMS.register("meteoric_iron_gem", () -> new CommonItem(new Item.Properties().rarity(Rarity.EPIC)));
-    public static final RegistryObject<Item> METEORITE_DISK = ITEMS.register("meteorite_disk", () -> new CommonItem(new Item.Properties().rarity(Rarity.EPIC)));
-    public static final RegistryObject<Item> METEORITE_CORE = ITEMS.register("meteorite_core", () -> new CommonItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
-
-    public static final RegistryObject<Item> FLAME_DUST = registerDust("flame_dust", DustInfusion.Type.FLAME);
-    public static final RegistryObject<Item> LIGHTNING_DUST = registerDust("lightning_dust", DustInfusion.Type.LIGHTNING);
-    public static final RegistryObject<Item> DARK_DUST = registerDust("dark_dust", DustInfusion.Type.DARK);
-    public static final RegistryObject<Item> BLOOD_DUST = registerDust("blood_dust", DustInfusion.Type.BLOOD);
-    public static final RegistryObject<Item> ICE_DUST = registerDust("ice_dust", DustInfusion.Type.ICE);
-    public static final RegistryObject<Item> POISON_DUST = registerDust("poison_dust", DustInfusion.Type.POISON);
-    public static final RegistryObject<Item> HOLY_DUST = registerDust("holy_dust", DustInfusion.Type.HOLY);
-    public static final RegistryObject<Item> SOUL_DUST = registerDust("soul_dust", DustInfusion.Type.SOUL);
-    public static final RegistryObject<Item> REPAIR_LIGHT_DUST = ITEMS.register("repair_light_dust",
-            () -> new RepairLightDustItem(new Item.Properties()));
-    public static final RegistryObject<Item> SAKURA_DUST = registerDust("sakura_dust", DustInfusion.Type.SAKURA);
-    public static final RegistryObject<Item> BLACK_FLAME_DUST = registerDust("black_flame_dust", DustInfusion.Type.BLACK_FLAME);
-
-// 武器
-    public static final RegistryObject<Item> HAMMER_IRON = ITEMS.register("hammer_iron", () -> new HeavyHammerItem(ModTiers.HAMMER_IRON, 8, -3.4F, Profile.IRON, new Item.Properties()));
-    public static final RegistryObject<Item> HAMMER_NETHERITE = ITEMS.register("hammer_netherite", () -> new HeavyHammerItem(ModTiers.HAMMER_NETHERITE, 9, -3.3F, Profile.NETHERITE, new Item.Properties()));
-    public static final RegistryObject<Item> HAMMER_ANCIENT = ITEMS.register("hammer_ancient", () -> new HeavyHammerItem(ModTiers.HAMMER_ANCIENT, 9, -3.2F, Profile.ANCIENT, new Item.Properties()));
-    public static final RegistryObject<Item> ANCIENT_CORE = ITEMS.register("ancient_core", () -> new CommonItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
-
-    private static RegistryObject<Item> registerDust(String id, DustInfusion.Type type) {
-        return ITEMS.register(id, () -> new EnchantingDustItem(new Item.Properties(), type));
-    }
-
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);
     }

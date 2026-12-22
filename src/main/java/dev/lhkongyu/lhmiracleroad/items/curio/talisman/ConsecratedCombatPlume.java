@@ -18,7 +18,6 @@ public class ConsecratedCombatPlume {
 
     public static final double DAMAGE_REDUCTION = .2;
 
-
     public static TalismanItem addAttributeModifier(){
         return new TalismanItem(new Item.Properties().rarity(Rarity.EPIC),null);
     }

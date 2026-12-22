@@ -2,8 +2,6 @@ package dev.lhkongyu.lhmiracleroad.items.curio.talisman;
 
 import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig.Stat;
 import com.google.common.collect.ImmutableMultimap;
-import dev.lhkongyu.lhmiracleroad.attributes.LHMiracleRoadAttributes;
-import dev.lhkongyu.lhmiracleroad.items.curio.RingItem;
 import dev.lhkongyu.lhmiracleroad.items.curio.TalismanItem;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;

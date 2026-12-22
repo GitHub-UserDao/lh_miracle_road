@@ -4,7 +4,7 @@
     "show_value_type":  "base"
   },
   {
-    "attribute":  "lhmiracleroad:healing",
+    "attribute":  "lhweaponstrengthen:healing",
     "show_value_type":  "base_percentage"
   },
   {
@@ -28,7 +28,7 @@
     "show_value_type":  "base_percentage"
   },
   {
-    "attribute":  "lhmiracleroad:damage_addition",
+    "attribute":  "lhweaponstrengthen:damage_addition",
     "show_value_type":  "extra_percentage"
   },
   {
@@ -36,23 +36,23 @@
     "show_value_type":  "base"
   },
   {
-    "attribute":  "lhmiracleroad:ranged_damage",
+    "attribute":  "lhweaponstrengthen:ranged_damage",
     "show_value_type":  "base_percentage"
   },
   {
-    "attribute":  "lhmiracleroad:armor_penetration",
+    "attribute":  "lhweaponstrengthen:armor_penetration",
     "show_value_type":  "base_percentage"
   },
   {
-    "attribute":  "lhmiracleroad:critical_hit_rate",
+    "attribute":  "lhweaponstrengthen:critical_hit_rate",
     "show_value_type":  "base_percentage"
   },
   {
-    "attribute":  "lhmiracleroad:critical_hit_damage",
+    "attribute":  "lhweaponstrengthen:critical_hit_damage",
     "show_value_type":  "base_percentage"
   },
   {
-    "attribute":  "lhmiracleroad:hunger",
+    "attribute":  "lhweaponstrengthen:hunger",
     "show_value_type":  "extra_percentage"
   },
   {
@@ -60,7 +60,7 @@
     "show_value_type":  "base"
   },
   {
-    "attribute":  "lhmiracleroad:damage_reduction",
+    "attribute":  "lhweaponstrengthen:damage_reduction",
     "show_value_type":  "extra_percentage"
   },
   {
@@ -96,75 +96,75 @@
     "show_value_type":  "base"
   },
   {
-    "attribute":  "lhmiracleroad:magic_damage_addition",
+    "attribute":  "lhweaponstrengthen:magic_damage_addition",
     "show_value_type":  "extra_percentage"
   },
   {
-    "attribute":  "lhmiracleroad:mining_speed",
+    "attribute":  "lhweaponstrengthen:mining_speed",
     "show_value_type":  "extra_percentage"
   },
   {
-    "attribute":  "lhmiracleroad:magic_attribute_damage",
+    "attribute":  "lhweaponstrengthen:magic_attribute_damage",
     "show_value_type":  "base"
   },
   {
-    "attribute":  "lhmiracleroad:flame_attribute_damage",
+    "attribute":  "lhweaponstrengthen:flame_attribute_damage",
     "show_value_type":  "base"
   },
   {
-    "attribute":  "lhmiracleroad:lightning_attribute_damage",
+    "attribute":  "lhweaponstrengthen:lightning_attribute_damage",
     "show_value_type":  "base"
   },
   {
-    "attribute":  "lhmiracleroad:dark_attribute_damage",
+    "attribute":  "lhweaponstrengthen:dark_attribute_damage",
     "show_value_type":  "base"
   },
   {
-    "attribute":  "lhmiracleroad:holy_attribute_damage",
+    "attribute":  "lhweaponstrengthen:holy_attribute_damage",
     "show_value_type":  "base"
   },
   {
-    "attribute":  "lhmiracleroad:soul_attribute_damage",
+    "attribute":  "lhweaponstrengthen:soul_attribute_damage",
     "show_value_type":  "base"
   },
   {
-    "attribute":  "lhmiracleroad:abnormal_bleed_buildup",
+    "attribute":  "lhweaponstrengthen:abnormal_bleed_buildup",
     "show_value_type":  "base "
   },
   {
-    "attribute":  "lhmiracleroad:abnormal_frost_buildup",
+    "attribute":  "lhweaponstrengthen:abnormal_frost_buildup",
     "show_value_type":  "base "
   },
   {
-    "attribute":  "lhmiracleroad:abnormal_poison_buildup",
+    "attribute":  "lhweaponstrengthen:abnormal_poison_buildup",
     "show_value_type":  "base "
   },
   {
-    "attribute":  "lhmiracleroad:abnormal_burn_buildup",
+    "attribute":  "lhweaponstrengthen:abnormal_burn_buildup",
     "show_value_type":  "base "
   },
   {
-    "attribute":  "lhmiracleroad:abnormal_damage",
+    "attribute":  "lhweaponstrengthen:abnormal_damage",
     "show_value_type":  "extra_percentage"
   },
   {
-    "attribute":  "lhmiracleroad:abnormal_buildup",
+    "attribute":  "lhweaponstrengthen:abnormal_buildup",
     "show_value_type":  "extra_percentage"
   },
   {
-    "attribute":  "lhmiracleroad:abnormal_bleed_damage",
+    "attribute":  "lhweaponstrengthen:abnormal_bleed_damage",
     "show_value_type":  "extra_percentage"
   },
   {
-    "attribute":  "lhmiracleroad:abnormal_frost_damage",
+    "attribute":  "lhweaponstrengthen:abnormal_frost_damage",
     "show_value_type":  "extra_percentage"
   },
   {
-    "attribute":  "lhmiracleroad:abnormal_poison_damage",
+    "attribute":  "lhweaponstrengthen:abnormal_poison_damage",
     "show_value_type":  "extra_percentage"
   },
   {
-    "attribute":  "lhmiracleroad:abnormal_burn_damage",
+    "attribute":  "lhweaponstrengthen:abnormal_burn_damage",
     "show_value_type":  "extra_percentage"
   },
   {

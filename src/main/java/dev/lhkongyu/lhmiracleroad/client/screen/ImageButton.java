@@ -1,6 +1,5 @@
 package dev.lhkongyu.lhmiracleroad.client.screen;
 
-import dev.lhkongyu.lhmiracleroad.tool.ResourceLocationTool;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;

@@ -1,36 +1,15 @@
 package dev.lhkongyu.lhmiracleroad.tool;
 
 import com.google.gson.JsonObject;
-import dev.lhkongyu.lhmiracleroad.abnormal.AbnormalType;
-import dev.lhkongyu.lhmiracleroad.abnormal.capability.AbnormalProvider;
-import dev.lhkongyu.lhmiracleroad.abnormal.sync.AbnormalNetwork;
-import dev.lhkongyu.lhmiracleroad.abnormal.sync.SyncAbnormalPacket;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttribute;
 import dev.lhkongyu.lhmiracleroad.packet.ClientOccupationMessage;
 import dev.lhkongyu.lhmiracleroad.packet.ClientSoulMessage;
 import dev.lhkongyu.lhmiracleroad.packet.PlayerChannel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.network.PacketDistributor;
 
 import java.util.UUID;
-import javax.annotation.Nullable;
 
 public class SyncTool {
-
-    public static void abnormalSync(LivingEntity entity) {
-        abnormalSync(entity, null);
-    }
-
-    public static void abnormalSync(LivingEntity entity, @Nullable AbnormalType triggeredType) {
-        entity.getCapability(AbnormalProvider.CAPABILITY).ifPresent(cap -> {
-
-            AbnormalNetwork.CHANNEL.send(
-                    PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> entity),
-                    new SyncAbnormalPacket(entity.getId(), cap, triggeredType)
-            );
-        });
-    }
 
     /**
      * 将服务端信息同步至客户端信息中

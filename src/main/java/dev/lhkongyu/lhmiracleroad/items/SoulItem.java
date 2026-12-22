@@ -2,15 +2,14 @@ package dev.lhkongyu.lhmiracleroad.items;
 
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttributeProvider;
 import dev.lhkongyu.lhmiracleroad.config.SoulItemConfig;
-import dev.lhkongyu.lhmiracleroad.registry.ParticleRegistry;
-import dev.lhkongyu.lhmiracleroad.registry.SoundRegistry;
+import dev.lhkongyu.lhweaponstrengthen.registry.ParticleRegistry;
+import dev.lhkongyu.lhweaponstrengthen.registry.SoundRegistry;
 import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
 import dev.lhkongyu.lhmiracleroad.tool.SyncTool;
-import dev.lhkongyu.lhmiracleroad.tool.particle.ParticleTool;
+import dev.lhkongyu.lhweaponstrengthen.tool.particle.ParticleTool;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;

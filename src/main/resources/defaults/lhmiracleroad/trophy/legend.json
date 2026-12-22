@@ -196,7 +196,7 @@
     "allowRepeat": true,
     "entries": [
       {
-        "item": "lhmiracleroad:sharp_gem",
+        "item": "lhweaponstrengthen:sharp_gem",
         "weight": 20,
         "min": 1,
         "max": 1,
@@ -204,7 +204,7 @@
         "luckWeight": 0.0
       },
       {
-        "item": "lhmiracleroad:heavy_gem",
+        "item": "lhweaponstrengthen:heavy_gem",
         "weight": 20,
         "min": 1,
         "max": 1,
@@ -212,7 +212,7 @@
         "luckWeight": 0.0
       },
       {
-        "item": "lhmiracleroad:flame_gem",
+        "item": "lhweaponstrengthen:flame_gem",
         "weight": 15,
         "min": 1,
         "max": 1,
@@ -220,7 +220,7 @@
         "luckWeight": 0.0
       },
       {
-        "item": "lhmiracleroad:blood_gem",
+        "item": "lhweaponstrengthen:blood_gem",
         "weight": 15,
         "min": 1,
         "max": 1,
@@ -228,7 +228,7 @@
         "luckWeight": 0.0
       },
       {
-        "item": "lhmiracleroad:ice_gem",
+        "item": "lhweaponstrengthen:ice_gem",
         "weight": 15,
         "min": 1,
         "max": 1,
@@ -236,7 +236,7 @@
         "luckWeight": 0.0
       },
       {
-        "item": "lhmiracleroad:poison_gem",
+        "item": "lhweaponstrengthen:poison_gem",
         "weight": 15,
         "min": 1,
         "max": 1,
@@ -244,7 +244,7 @@
         "luckWeight": 0.0
       },
       {
-        "item": "lhmiracleroad:lightning_gem",
+        "item": "lhweaponstrengthen:lightning_gem",
         "weight": 5,
         "min": 1,
         "max": 1,
@@ -252,7 +252,7 @@
         "luckWeight": 1.0
       },
       {
-        "item": "lhmiracleroad:dark_gem",
+        "item": "lhweaponstrengthen:dark_gem",
         "weight": 5,
         "min": 1,
         "max": 1,
@@ -260,7 +260,7 @@
         "luckWeight": 1.0
       },
       {
-        "item": "lhmiracleroad:holy_gem",
+        "item": "lhweaponstrengthen:holy_gem",
         "weight": 5,
         "min": 1,
         "max": 1,
@@ -268,7 +268,7 @@
         "luckWeight": 1.0
       },
       {
-        "item": "lhmiracleroad:soul_gem",
+        "item": "lhweaponstrengthen:soul_gem",
         "weight": 5,
         "min": 1,
         "max": 1,
@@ -320,7 +320,7 @@
     "allowRepeat": true,
     "entries": [
       {
-        "item": "lhmiracleroad:meteorite_disk",
+        "item": "lhweaponstrengthen:meteorite_disk",
         "weight": 1,
         "min": 1,
         "max": 1,
@@ -338,7 +338,7 @@
     "allowRepeat": true,
     "entries": [
       {
-        "item": "lhmiracleroad:ancient_core",
+        "item": "lhweaponstrengthen:ancient_core",
         "weight": 1,
         "min": 1,
         "max": 1,
@@ -414,7 +414,7 @@
     "allowRepeat": true,
     "entries": [
       {
-        "item": "lhmiracleroad:meteoric_iron_fragment",
+        "item": "lhweaponstrengthen:meteoric_iron_fragment",
         "weight": 5,
         "min": 10,
         "max": 16,
@@ -422,7 +422,7 @@
         "luckWeight": 0.0
       },
       {
-        "item": "lhmiracleroad:meteoric_iron_big_fragment",
+        "item": "lhweaponstrengthen:meteoric_iron_big_fragment",
         "weight": 5,
         "min": 6,
         "max": 10,
@@ -430,7 +430,7 @@
         "luckWeight": 0.0
       },
       {
-        "item": "lhmiracleroad:meteoric_iron_gravel",
+        "item": "lhweaponstrengthen:meteoric_iron_gravel",
         "weight": 5,
         "min": 4,
         "max": 8,
@@ -438,7 +438,7 @@
         "luckWeight": 0.0
       },
       {
-        "item": "lhmiracleroad:meteoric_iron_block",
+        "item": "lhweaponstrengthen:meteoric_iron_block",
         "weight": 5,
         "min": 3,
         "max": 5,
@@ -446,7 +446,7 @@
         "luckWeight": 0.0
       },
       {
-        "item": "lhmiracleroad:meteoric_iron_gem",
+        "item": "lhweaponstrengthen:meteoric_iron_gem",
         "weight": 5,
         "min": 1,
         "max": 3,
@@ -464,7 +464,7 @@
     "allowRepeat": true,
     "entries": [
       {
-        "item": "lhmiracleroad:meteorite_core",
+        "item": "lhweaponstrengthen:meteorite_core",
         "weight": 1,
         "min": 1,
         "max": 1,

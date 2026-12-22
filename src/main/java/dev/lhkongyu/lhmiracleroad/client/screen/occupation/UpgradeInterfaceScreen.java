@@ -1,7 +1,7 @@
 package dev.lhkongyu.lhmiracleroad.client.screen.occupation;
 
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
-import dev.lhkongyu.lhmiracleroad.attributes.LHMiracleRoadAttributes;
+import dev.lhkongyu.lhweaponstrengthen.attributes.LHWeaponStrengthenAttributes;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttribute;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttributeProvider;
 import dev.lhkongyu.lhmiracleroad.config.occupation.Occupation;
@@ -12,11 +12,10 @@ import dev.lhkongyu.lhmiracleroad.packet.PlayerAttributePointsMessage;
 import dev.lhkongyu.lhmiracleroad.packet.PlayerAttributeValuesRequest;
 import dev.lhkongyu.lhmiracleroad.packet.PlayerAttributeValuesSnapshot.AttributeValue;
 import dev.lhkongyu.lhmiracleroad.packet.PlayerChannel;
-import dev.lhkongyu.lhmiracleroad.registry.SoundRegistry;
+import dev.lhkongyu.lhweaponstrengthen.registry.SoundRegistry;
 import dev.lhkongyu.lhmiracleroad.tool.ItemPunishmentTool;
 import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
 import dev.lhkongyu.lhmiracleroad.tool.PlayerAttributeTool;
-import dev.lhkongyu.lhmiracleroad.tool.ResourceLocationTool;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.locale.Language;
@@ -38,7 +37,7 @@ import java.util.LinkedHashMap;
 import java.util.UUID;
 import net.minecraft.client.Minecraft;
 import dev.lhkongyu.lhmiracleroad.packet.UpgradeResultMessage;
-import dev.lhkongyu.lhmiracleroad.tool.particle.ParticleTool;
+import dev.lhkongyu.lhweaponstrengthen.tool.particle.ParticleTool;
 import java.util.List;
 
 public class UpgradeInterfaceScreen extends OccupationTextureScreen {
@@ -400,8 +399,8 @@ public class UpgradeInterfaceScreen extends OccupationTextureScreen {
 
     private void drawBurden(GuiGraphics graphics, int mouseX, int mouseY) {
         if (minecraft.player == null || !ItemPunishmentTool.equipmentWeightEnabled(true)) return;
-        AttributeInstance heavyAttribute = minecraft.player.getAttribute(LHMiracleRoadAttributes.HEAVY);
-        AttributeInstance burdenAttribute = minecraft.player.getAttribute(LHMiracleRoadAttributes.BURDEN);
+        AttributeInstance heavyAttribute = minecraft.player.getAttribute(LHWeaponStrengthenAttributes.HEAVY);
+        AttributeInstance burdenAttribute = minecraft.player.getAttribute(LHWeaponStrengthenAttributes.BURDEN);
         if (heavyAttribute == null || burdenAttribute == null) return;
         double heavy = heavyAttribute.getValue();
         double burden = burdenAttribute.getValue();

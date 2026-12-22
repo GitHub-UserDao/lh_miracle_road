@@ -1,5 +1,8 @@
 package dev.lhkongyu.lhmiracleroad.command;
 
+import dev.lhkongyu.lhweaponstrengthen.api.*;
+
+
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -11,7 +14,6 @@ import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttributeProvider;
 import dev.lhkongyu.lhmiracleroad.config.initItem.InitItemConfig;
 import dev.lhkongyu.lhmiracleroad.config.occupation.Occupation;
 import dev.lhkongyu.lhmiracleroad.config.occupation.OccupationConfig;
-import dev.lhkongyu.lhmiracleroad.config.editor.ConfigEditorService;
 import dev.lhkongyu.lhmiracleroad.config.punishment.PunishmentConfig;
 import dev.lhkongyu.lhmiracleroad.data.loot.nbt.CreedTalismanData;
 import dev.lhkongyu.lhmiracleroad.data.loot.nbt.MiraculousTalismanData;
@@ -32,7 +34,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.registries.ForgeRegistries;
 
@@ -148,7 +149,7 @@ public class GetPlayerOccupationLevelCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
           dispatcher.register(Commands.literal("lh_miracle_road")
                   .then(Commands.literal("config").requires(source -> source.hasPermission(2))
-                          .executes(context -> ConfigEditorService.open(context.getSource().getPlayerOrException())))
+                          .executes(context -> ConfigModules.open(context.getSource().getPlayerOrException())))
                   .then(Commands.literal("punishment")
                           .requires(source -> source.hasPermission(2))
                           .then(Commands.literal("create")

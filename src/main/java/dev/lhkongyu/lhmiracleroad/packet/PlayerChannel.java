@@ -11,7 +11,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 public class PlayerChannel {
 
-    private static final String PROTOCOL_VERSION = "30";
+    private static final String PROTOCOL_VERSION = "31";
 
     public static final SimpleChannel channel = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(LHMiracleRoad.MODID, "lh_miracle_road_player_attribute"),
@@ -87,31 +87,7 @@ public class PlayerChannel {
                 .consumerMainThread(OccupationCatalogMessage::handle)
                 .add();
 
-        channel.messageBuilder(WeaponTypesMessage.class, 12, NetworkDirection.PLAY_TO_CLIENT)
-                .decoder(WeaponTypesMessage::new)
-                .encoder(WeaponTypesMessage::encode)
-                .consumerMainThread(WeaponTypesMessage::handle)
-                .add();
-
         ConfigEditorPackets.register(channel);
-
-        channel.messageBuilder(ProjectileTrailMessage.class, 17, NetworkDirection.PLAY_TO_CLIENT)
-                .decoder(ProjectileTrailMessage::new)
-                .encoder(ProjectileTrailMessage::encode)
-                .consumerMainThread(ProjectileTrailMessage::handle)
-                .add();
-
-        channel.messageBuilder(WeaponSkillRequest.class, 18, NetworkDirection.PLAY_TO_SERVER)
-                .decoder(WeaponSkillRequest::new)
-                .encoder(WeaponSkillRequest::encode)
-                .consumerMainThread(WeaponSkillRequest::handle)
-                .add();
-
-        channel.messageBuilder(DustCoatingAnimationMessage.class, 19, NetworkDirection.PLAY_TO_CLIENT)
-                .decoder(DustCoatingAnimationMessage::new)
-                .encoder(DustCoatingAnimationMessage::encode)
-                .consumerMainThread(DustCoatingAnimationMessage::handle)
-                .add();
 
         channel.messageBuilder(UpgradeResultMessage.class, 20, NetworkDirection.PLAY_TO_CLIENT)
                 .decoder(UpgradeResultMessage::new)

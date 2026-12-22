@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
-import dev.lhkongyu.lhmiracleroad.renderType.CommonRenderType;
+import dev.lhkongyu.lhweaponstrengthen.renderType.CommonRenderType;
 import dev.lhkongyu.lhmiracleroad.entity.player.FakeSoulClientPlayer;
 import dev.lhkongyu.lhmiracleroad.entity.player.PlayerSoulEntity;
 import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
@@ -85,7 +85,6 @@ public class PlayerSoulRenderer extends EntityRenderer<PlayerSoulEntity> {
 
         return LayerDefinition.create(meshdefinition, 64, 64);
     }
-
 
     @Override
     public void render(PlayerSoulEntity entity, float yaw, float partialTicks, PoseStack poseStack, MultiBufferSource bufferSource, int light) {

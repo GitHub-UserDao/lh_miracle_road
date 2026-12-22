@@ -2,7 +2,7 @@ package dev.lhkongyu.lhmiracleroad.items.curio.ring;
 
 import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig.Stat;
 import com.google.common.collect.ImmutableMultimap;
-import dev.lhkongyu.lhmiracleroad.attributes.LHMiracleRoadAttributes;
+import dev.lhkongyu.lhweaponstrengthen.attributes.LHWeaponStrengthenAttributes;
 import dev.lhkongyu.lhmiracleroad.items.curio.RingItem;
 import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
 import net.minecraft.resources.ResourceLocation;
@@ -25,7 +25,7 @@ public class AncientSpellCraftRing {
 
     public static RingItem addAttributeModifier(){
         ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
-        builder.put(LHMiracleRoadAttributes.MAGIC_DAMAGE_ADDITION, Stat.ANCIENT_SPELLCRAFT_RING_MAGIC_DAMAGE_ADDITION.modifier(UUID.fromString("382fa8b3-8cbe-ae9b-4945-6bb58e894f2f"), AttributeModifier.Operation.MULTIPLY_BASE));
+        builder.put(LHWeaponStrengthenAttributes.MAGIC_DAMAGE_ADDITION, Stat.ANCIENT_SPELLCRAFT_RING_MAGIC_DAMAGE_ADDITION.modifier(UUID.fromString("382fa8b3-8cbe-ae9b-4945-6bb58e894f2f"), AttributeModifier.Operation.MULTIPLY_BASE));
 
         if (LHMiracleRoadTool.isModExist("irons_spellbooks")) {
             Map<UUID,String> attributeNameMap = new LinkedHashMap<>();

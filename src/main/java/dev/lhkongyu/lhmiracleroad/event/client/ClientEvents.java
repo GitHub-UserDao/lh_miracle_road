@@ -1,20 +1,15 @@
 package dev.lhkongyu.lhmiracleroad.event.client;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttributeProvider;
-import dev.lhkongyu.lhmiracleroad.client.render.DustCoatingAnimation;
 import dev.lhkongyu.lhmiracleroad.client.screen.occupation.OccupationChooseScreen;
 import dev.lhkongyu.lhmiracleroad.client.screen.occupation.OccupationLoadingScreen;
 import dev.lhkongyu.lhmiracleroad.client.screen.occupation.UpgradeInterfaceScreen;
 import dev.lhkongyu.lhmiracleroad.data.ClientData;
 import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig;
-import dev.lhkongyu.lhmiracleroad.config.strengthen.StrengthenConfig;
-import dev.lhkongyu.lhmiracleroad.items.skill.WeaponSkillItem;
 import dev.lhkongyu.lhmiracleroad.items.trophy.TrophyManager;
 import dev.lhkongyu.lhmiracleroad.packet.PlayerChannel;
 import dev.lhkongyu.lhmiracleroad.packet.PlayerOccupationMessage;
-import dev.lhkongyu.lhmiracleroad.packet.WeaponSkillRequest;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -27,7 +22,6 @@ import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.client.event.ScreenEvent;
-import net.minecraftforge.client.settings.KeyConflictContext;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -39,14 +33,9 @@ public class ClientEvents {
     public static final KeyMapping LH_MIRACLE_ROAD_TREE_KEY =
             new KeyMapping(
                     "key.display_miracle_road", GLFW.GLFW_KEY_H, "key.categories." + LHMiracleRoad.MODID);
-    private static final KeyMapping WEAPON_SKILL_KEY =
-            new KeyMapping(WeaponSkillItem.KEY_ID, KeyConflictContext.IN_GAME,
-                    InputConstants.Type.MOUSE, GLFW.GLFW_MOUSE_BUTTON_RIGHT, "key.categories." + LHMiracleRoad.MODID);
-
     @SubscribeEvent
     public static void registerKeyMappingsEvent(RegisterKeyMappingsEvent event) {
         event.register(LH_MIRACLE_ROAD_TREE_KEY);
-        event.register(WEAPON_SKILL_KEY);
     }
 
     public static void submitOccupation(String occupationId) {
@@ -71,7 +60,6 @@ public class ClientEvents {
         private static int hintTicks;
         private static OccupationHint pendingHint;
         private static boolean waitingForInitialTerrain;
-        private static WeaponSkillRequest pendingSkill;
 
         @SubscribeEvent
         public static void onLogin(ClientPlayerNetworkEvent.LoggingIn event) {
@@ -94,15 +82,12 @@ public class ClientEvents {
             hintTicks = 0;
             pendingHint = null;
             waitingForInitialTerrain = false;
-            pendingSkill = null;
             ClientData.OCCUPATION_CATALOG.clear();
             ClientData.STARTER_ITEM_PREVIEWS.clear();
             ClientData.resetEquipment(null);
-            ClientData.setWeaponTypes(null);
             ClientData.setSoulRewards(null);
             CurioConfig.setClientSnapshot(null);
             ClientData.setOccupationLevelBase(null);
-            StrengthenConfig.setClientSnapshot(null);
             TrophyManager.setClientSnapshot(null);
         }
 
@@ -123,47 +108,6 @@ public class ClientEvents {
                     queueOccupationChoiceHint();
                     minecraft.setScreen(null);
                 }));
-            }
-        }
-
-        @SubscribeEvent
-        public static void onWeaponSkillKey(InputEvent.Key event) {
-            if (event.getAction() == GLFW.GLFW_PRESS) {
-                queueWeaponSkill(InputConstants.getKey(event.getKey(), event.getScanCode()));
-            }
-        }
-
-        @SubscribeEvent(priority = EventPriority.HIGHEST)
-        public static void onWeaponSkillMouse(InputEvent.MouseButton.Pre event) {
-            if (event.getAction() == GLFW.GLFW_PRESS
-                    && queueWeaponSkill(InputConstants.Type.MOUSE.getOrCreate(event.getButton()))) {
-                event.setCanceled(true);
-            }
-        }
-
-        private static boolean queueWeaponSkill(InputConstants.Key key) {
-            Minecraft minecraft = Minecraft.getInstance();
-            if (!WEAPON_SKILL_KEY.isActiveAndMatches(key) || !canRequestWeaponSkill(minecraft)) return false;
-            if (pendingSkill != null || DustCoatingAnimation.blocksSkill(minecraft.player)) return true;
-            pendingSkill = WeaponSkillRequest.forPlayer(minecraft.player);
-            return pendingSkill != null;
-        }
-
-        private static boolean canRequestWeaponSkill(Minecraft minecraft) {
-            Player player = minecraft.player;
-            return minecraft.screen == null && minecraft.getOverlay() == null && minecraft.mouseHandler.isMouseGrabbed()
-                    && player != null && player.isAlive() && !player.isSpectator() && !player.isUsingItem();
-        }
-
-        @SubscribeEvent
-        public static void sendWeaponSkillRequest(TickEvent.ClientTickEvent event) {
-            if (event.phase != TickEvent.Phase.END || pendingSkill == null) return;
-            WeaponSkillRequest request = pendingSkill;
-            pendingSkill = null;
-            Minecraft minecraft = Minecraft.getInstance();
-            if (canRequestWeaponSkill(minecraft) && request.equals(WeaponSkillRequest.forPlayer(minecraft.player))) {
-                DustCoatingAnimation.interruptFlourish(minecraft.player);
-                PlayerChannel.sendToServer(request);
             }
         }
 

@@ -2,7 +2,7 @@ package dev.lhkongyu.lhmiracleroad.items.curio.ring;
 
 import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig.Stat;
 import com.google.common.collect.ImmutableMultimap;
-import dev.lhkongyu.lhmiracleroad.attributes.LHMiracleRoadAttributes;
+import dev.lhkongyu.lhweaponstrengthen.attributes.LHWeaponStrengthenAttributes;
 import dev.lhkongyu.lhmiracleroad.items.curio.RingItem;
 import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
 import net.minecraft.resources.ResourceLocation;
@@ -22,8 +22,8 @@ public class FlameRing {
 
     public static RingItem addAttributeModifier(){
         ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
-        builder.put(LHMiracleRoadAttributes.FLAME_ATTRIBUTE_DAMAGE, Stat.FLAME_RING_MAGIC_DAMAGE_ADDITION.modifier(UUID.fromString("af4df519-c7b3-4e7c-83cc-9322789574a3"), AttributeModifier.Operation.MULTIPLY_BASE));
-        builder.put(LHMiracleRoadAttributes.DAMAGE_REDUCTION, Stat.FLAME_RING_DAMAGE_REDUCTION.modifier(UUID.fromString("b8dd6bbb-dff9-45ba-b2a8-59911d754cd3"), AttributeModifier.Operation.MULTIPLY_TOTAL));
+        builder.put(LHWeaponStrengthenAttributes.FLAME_ATTRIBUTE_DAMAGE, Stat.FLAME_RING_MAGIC_DAMAGE_ADDITION.modifier(UUID.fromString("af4df519-c7b3-4e7c-83cc-9322789574a3"), AttributeModifier.Operation.MULTIPLY_BASE));
+        builder.put(LHWeaponStrengthenAttributes.DAMAGE_REDUCTION, Stat.FLAME_RING_DAMAGE_REDUCTION.modifier(UUID.fromString("b8dd6bbb-dff9-45ba-b2a8-59911d754cd3"), AttributeModifier.Operation.MULTIPLY_TOTAL));
         if (LHMiracleRoadTool.isModExist("irons_spellbooks")) {
             String attributeName = "irons_spellbooks:fire_spell_power";
             ResourceLocation resourceLocation = ForgeRegistries.ATTRIBUTES.getKeys()

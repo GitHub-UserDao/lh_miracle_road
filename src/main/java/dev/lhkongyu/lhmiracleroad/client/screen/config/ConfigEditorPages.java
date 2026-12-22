@@ -1,5 +1,7 @@
 package dev.lhkongyu.lhmiracleroad.client.screen.config;
 
+import dev.lhkongyu.lhweaponstrengthen.entity.magic.Magic;
+
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;

@@ -11,7 +11,6 @@ import java.util.Map;
 
 public class DataCompressTool {
 
-
     /**
      * 压缩装备数据包
      */

@@ -1,9 +1,7 @@
 package dev.lhkongyu.lhmiracleroad.packet;
 
 import dev.lhkongyu.lhmiracleroad.registry.ItemsRegistry;
-import dev.lhkongyu.lhmiracleroad.registry.ParticleRegistry;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;

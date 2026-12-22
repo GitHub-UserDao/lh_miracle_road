@@ -17,7 +17,7 @@
           "min": 1.0
         },
         {
-          "mod_id": "lhmiracleroad",
+          "mod_id": "lhweaponstrengthen",
           "attribute_id": "healing",
           "value": 0.02,
           "lv_promote": 20,
@@ -94,7 +94,7 @@
           "min": 0.005
         },
         {
-          "mod_id": "lhmiracleroad",
+          "mod_id": "lhweaponstrengthen",
           "attribute_id": "ranged_damage",
           "value": 0.03,
           "lv_promote": 20,
@@ -103,7 +103,7 @@
           "min": 0.01
         },
         {
-          "mod_id": "lhmiracleroad",
+          "mod_id": "lhweaponstrengthen",
           "attribute_id": "mining_speed",
           "value": 0.03,
           "lv_promote": 0,
@@ -119,7 +119,7 @@
       "max_lv": 99,
       "pointsRewards": [
         {
-          "mod_id": "lhmiracleroad",
+          "mod_id": "lhweaponstrengthen",
           "attribute_id": "burden",
           "value": 2.0,
           "lv_promote": 20,
@@ -128,7 +128,7 @@
           "min": 1.0
         },
         {
-          "mod_id": "lhmiracleroad",
+          "mod_id": "lhweaponstrengthen",
           "attribute_id": "hunger",
           "value": 0.01,
           "lv_promote": 0,
@@ -180,7 +180,7 @@
           "min": 0.005
         },
         {
-          "mod_id": "lhmiracleroad",
+          "mod_id": "lhweaponstrengthen",
           "attribute_id": "magic_damage_addition",
           "value": 0.03,
           "lv_promote": 25,
@@ -257,7 +257,7 @@
           "min": 0.0
         },
         {
-          "mod_id": "lhmiracleroad",
+          "mod_id": "lhweaponstrengthen",
           "attribute_id": "critical_hit_rate",
           "value": 2.0,
           "lv_promote": 8,
@@ -266,7 +266,7 @@
           "min": 1.0
         },
         {
-          "mod_id": "lhmiracleroad",
+          "mod_id": "lhweaponstrengthen",
           "attribute_id": "critical_hit_damage",
           "value": 0.015,
           "lv_promote": 20,
@@ -282,7 +282,7 @@
       "max_lv": 99,
       "pointsRewards": [
         {
-          "mod_id": "lhmiracleroad",
+          "mod_id": "lhweaponstrengthen",
           "attribute_id": "abnormal_damage",
           "value": 0.01,
           "lv_promote": 30,
@@ -291,7 +291,7 @@
           "min": 0.0025
         },
         {
-          "mod_id": "lhmiracleroad",
+          "mod_id": "lhweaponstrengthen",
           "attribute_id": "abnormal_buildup",
           "value": 0.02,
           "lv_promote": 30,
@@ -304,13 +304,13 @@
   ],
   "levelRewards": [
     {
-      "attribute_id": "lhmiracleroad:attribute_damage_resistance",
+      "attribute_id": "lhweaponstrengthen:attribute_damage_resistance",
       "operation": "addition",
       "value": 0.5,
       "parity": "odd"
     },
     {
-      "attribute_id": "lhmiracleroad:abnormal_buildup_resistance",
+      "attribute_id": "lhweaponstrengthen:abnormal_buildup_resistance",
       "operation": "addition",
       "value": 0.5,
       "parity": "even"

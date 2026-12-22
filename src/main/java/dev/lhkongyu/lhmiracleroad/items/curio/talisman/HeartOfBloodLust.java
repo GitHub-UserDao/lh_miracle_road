@@ -4,7 +4,6 @@ import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig.Stat;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerCurio;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerCurioProvider;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 

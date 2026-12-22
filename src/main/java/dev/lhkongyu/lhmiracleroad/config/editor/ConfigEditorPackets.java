@@ -4,13 +4,10 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
 import dev.lhkongyu.lhmiracleroad.client.screen.config.ConfigEditorScreen;
-import dev.lhkongyu.lhmiracleroad.client.screen.weaponPodium.WeaponPodiumMenu;
 import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig;
-import dev.lhkongyu.lhmiracleroad.config.strengthen.StrengthenConfig;
 import dev.lhkongyu.lhmiracleroad.items.trophy.TrophyManager;
 import dev.lhkongyu.lhmiracleroad.packet.PlayerChannel;
 import dev.lhkongyu.lhmiracleroad.packet.ClientDataMessage;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.api.distmarker.Dist;
@@ -120,7 +117,7 @@ public final class ConfigEditorPackets {
         void handle(Supplier<NetworkEvent.Context> supplier) {
             NetworkEvent.Context context = supplier.get();
             context.setPacketHandled(true);
-            if (section == ConfigSection.CLIENT) return;
+            if (!section.enabled() || section == ConfigSection.CLIENT) return;
             ServerPlayer player = context.getSender();
             if (player != null && player.hasPermissions(2)) {
                 switch (action) {
@@ -148,7 +145,7 @@ public final class ConfigEditorPackets {
         void handle(Supplier<NetworkEvent.Context> supplier) {
             NetworkEvent.Context context = supplier.get();
             context.setPacketHandled(true);
-            if (section == ConfigSection.CLIENT) return;
+            if (!section.enabled() || section == ConfigSection.CLIENT) return;
             ServerPlayer player = context.getSender();
             if (player != null && player.hasPermissions(2)) {
                 accept(player);
@@ -237,11 +234,6 @@ public final class ConfigEditorPackets {
                 if (section == ConfigSection.EQUIPMENT) ClientDataMessage.installEquipmentSnapshot(data);
                 if (section == ConfigSection.TROPHY) TrophyManager.setClientSnapshot(data);
                 if (section == ConfigSection.CURIO) CurioConfig.setClientSnapshot(data);
-                if (section == ConfigSection.STRENGTHEN) {
-                    StrengthenConfig.setClientSnapshot(data);
-                    var player = Minecraft.getInstance().player;
-                    if (player != null && player.containerMenu instanceof WeaponPodiumMenu podium) podium.createResult();
-                }
             });
             supplier.get().setPacketHandled(true);
         }

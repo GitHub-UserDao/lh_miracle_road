@@ -1,6 +1,6 @@
 package dev.lhkongyu.lhmiracleroad.tool;
 
-import dev.lhkongyu.lhmiracleroad.attributes.LHMiracleRoadAttributes;
+import dev.lhkongyu.lhweaponstrengthen.attributes.LHWeaponStrengthenAttributes;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttribute;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttributeProvider;
 import dev.lhkongyu.lhmiracleroad.config.LHMiracleRoadConfig;
@@ -48,7 +48,7 @@ public class PlayerAttributeTool {
     private static void applyConfiguredOccupation(ServerPlayer player, Occupation occupation,
                                                   PlayerOccupationAttribute attributes, boolean resetLevels, boolean recoverHealth) {
         clearOccupationModifiers(player, attributes);
-        player.getAttribute(LHMiracleRoadAttributes.BURDEN).setBaseValue(LHMiracleRoadConfig.COMMON.INIT_BURDEN.get());
+        player.getAttribute(LHWeaponStrengthenAttributes.BURDEN).setBaseValue(LHMiracleRoadConfig.COMMON.INIT_BURDEN.get());
 
         Map<String, Integer> levels = resetLevels ? new HashMap<>() : new HashMap<>(attributes.getOccupationAttributeLevel());
         if (occupation.getOccupationAttributes() != null) {

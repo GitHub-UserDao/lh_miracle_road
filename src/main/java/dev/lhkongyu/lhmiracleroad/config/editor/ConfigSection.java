@@ -16,6 +16,10 @@ public enum ConfigSection {
     CURIO,
     CLIENT;
 
+    public boolean enabled() {
+        return this != STRENGTHEN && this != WEAPON_TYPES;
+    }
+
     public Component label() {
         return Component.translatable("lhmiracleroad.config_editor.section." + name().toLowerCase(Locale.ROOT));
     }

@@ -6,14 +6,12 @@ import com.google.gson.JsonParser;
 import com.google.common.collect.Multimap;
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttributeProvider;
-import dev.lhkongyu.lhmiracleroad.client.screen.weaponPodium.WeaponPodiumMenu;
+import dev.lhkongyu.lhweaponstrengthen.client.screen.weaponPodium.WeaponPodiumMenu;
 import dev.lhkongyu.lhmiracleroad.config.ShowGuiAttributeConfig;
 import dev.lhkongyu.lhmiracleroad.config.SoulItemConfig;
 import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig;
 import dev.lhkongyu.lhmiracleroad.config.occupation.OccupationConfig;
 import dev.lhkongyu.lhmiracleroad.config.punishment.PunishmentConfig;
-import dev.lhkongyu.lhmiracleroad.config.strengthen.StrengthenConfig;
-import dev.lhkongyu.lhmiracleroad.config.strengthen.WeaponTypeConfig;
 import dev.lhkongyu.lhmiracleroad.items.trophy.TrophyManager;
 import dev.lhkongyu.lhmiracleroad.packet.PlayerAttributeValuesSnapshot;
 import dev.lhkongyu.lhmiracleroad.tool.CurioEquipmentTool;
@@ -62,7 +60,7 @@ public final class ConfigEditorService {
     }
 
     static void read(ServerPlayer player, ConfigSection section, boolean open) {
-        if (section == ConfigSection.CLIENT || !player.hasPermissions(2)) return;
+        if (!section.enabled() || section == ConfigSection.CLIENT || !player.hasPermissions(2)) return;
         try {
             ConfigEditorPackets.respond(player, section, storage(section).read(section), "", open);
         } catch (IOException | RuntimeException failure) {
@@ -84,7 +82,7 @@ public final class ConfigEditorService {
 
     private static void edit(ServerPlayer player, ConfigSection section, String revision, String json, String defaultsTarget) {
         boolean reset = defaultsTarget != null;
-        if (section == ConfigSection.CLIENT || !player.hasPermissions(2)) return;
+        if (!section.enabled() || section == ConfigSection.CLIENT || !player.hasPermissions(2)) return;
         try {
             var current = storage(section).read(section);
             if (!revision.equals(current.revision())) {
@@ -292,8 +290,6 @@ public final class ConfigEditorService {
         switch (section) {
             case OCCUPATION -> OccupationConfig.reloadFromEditor();
             case SHOW_GUI_ATTRIBUTE -> ShowGuiAttributeConfig.reloadFromEditor();
-            case STRENGTHEN -> StrengthenConfig.reloadFromEditor();
-            case WEAPON_TYPES -> WeaponTypeConfig.reloadFromEditor();
             case EQUIPMENT -> PunishmentConfig.reloadFromEditor();
             case TROPHY -> TrophyManager.reloadFromEditor();
             case COMMON -> ForgeTomlConfigEditor.COMMON.reload();

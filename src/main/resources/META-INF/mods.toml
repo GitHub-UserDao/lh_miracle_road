@@ -68,3 +68,16 @@ description='''${mod_description}'''
 # stop your mod loading on the server for example.
 #[features.${mod_id}]
 #openGLVersion="[3.2,)"
+[[dependencies.lhmiracleroad]]
+modId="lhweaponstrengthen"
+mandatory=true
+versionRange="[1.0.0,2)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.lhmiracleroad]]
+modId="curios"
+mandatory=true
+versionRange="[5.12.1,6)"
+ordering="AFTER"
+side="BOTH"

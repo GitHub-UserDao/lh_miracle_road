@@ -1,6 +1,5 @@
 package dev.lhkongyu.lhmiracleroad.items.curio;
 
-import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
 import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig.Stat;
 import dev.lhkongyu.lhmiracleroad.items.curio.bracelet.AbyssbindBracelet;
@@ -21,10 +20,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import top.theillusivec4.curios.api.SlotContext;
-import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
 import java.util.List;
-import java.util.UUID;
 
 public class BraceletItem extends LHMiracleRoadCurioItem {
 
@@ -91,7 +88,7 @@ public class BraceletItem extends LHMiracleRoadCurioItem {
                 lines.add(Component.literal(string).withStyle(ChatFormatting.DARK_PURPLE));
             }
 
-            Player viewer = Minecraft.getInstance().player;
+            Player viewer = ClientViewer.current();
             var mark = viewer == null ? null : viewer.getEffect(EffectRegistry.HUNTER_MARK.get());
             // 原版效果数据包使用有符号字节存储效果等级。
             int layers = mark == null ? 0 : (mark.getAmplifier() & 0xFF) + 1;
@@ -115,5 +112,9 @@ public class BraceletItem extends LHMiracleRoadCurioItem {
                 lines.add(Component.literal(string));
             }
         }
+    }
+
+    private static class ClientViewer {
+        static Player current() { return Minecraft.getInstance().player; }
     }
 }

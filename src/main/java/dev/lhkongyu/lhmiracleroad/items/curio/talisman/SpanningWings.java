@@ -1,18 +1,13 @@
 package dev.lhkongyu.lhmiracleroad.items.curio.talisman;
 
 import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig.Stat;
-import dev.lhkongyu.lhmiracleroad.capability.PlayerCurio;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerCurioProvider;
 import dev.lhkongyu.lhmiracleroad.items.curio.TalismanItem;
 import dev.lhkongyu.lhmiracleroad.registry.EffectRegistry;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
-import net.minecraftforge.event.entity.living.LivingDamageEvent;
-
-import java.util.Optional;
 
 public class SpanningWings {
 

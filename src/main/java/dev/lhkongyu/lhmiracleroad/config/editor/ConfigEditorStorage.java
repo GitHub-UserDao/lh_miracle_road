@@ -13,7 +13,7 @@ import dev.lhkongyu.lhmiracleroad.config.occupation.OccupationConfig;
 import dev.lhkongyu.lhmiracleroad.config.SoulItemConfig;
 import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig;
 
-import dev.lhkongyu.lhmiracleroad.config.strengthen.ItemMagicStaff;
+import dev.lhkongyu.lhweaponstrengthen.config.strengthen.ItemMagicStaff;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -48,7 +48,7 @@ final class ConfigEditorStorage {
     private static final Path OCCUPATIONS = Path.of("Occupation");
     private static final Path SHOW_GUI_ATTRIBUTE = Path.of(ShowGuiAttributeConfig.FILE_NAME);
     private static final Path SOUL = Path.of(SoulItemConfig.FILE_NAME);
-    private static final Path STRENGTHEN = Path.of(dev.lhkongyu.lhmiracleroad.config.strengthen.StrengthenConfig.DIRECTORY);
+    private static final Path STRENGTHEN = Path.of(dev.lhkongyu.lhweaponstrengthen.config.strengthen.StrengthenConfig.DIRECTORY);
     private static final Path WEAPON_TYPES = Path.of("strengthen", "weapon_types.json");
     private static final Path EQUIPMENT = Path.of("punishment");
     private static final Path PRESETS = EQUIPMENT.resolve("punishment.json");

@@ -4,7 +4,7 @@ import com.google.common.collect.Multimap;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
-import dev.lhkongyu.lhmiracleroad.attributes.LHMiracleRoadAttributes;
+import dev.lhkongyu.lhweaponstrengthen.attributes.LHWeaponStrengthenAttributes;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttribute;
 import dev.lhkongyu.lhmiracleroad.config.LHMiracleRoadConfig;
 import dev.lhkongyu.lhmiracleroad.config.occupation.OccupationConfig;
@@ -59,7 +59,7 @@ public final class ItemPunishmentTool {
 
         double heavy = profile(stack, client).heavy();
         if (heavy <= 0) return;
-        event.addModifier(LHMiracleRoadAttributes.HEAVY, weightModifier(slot.getName(), heavy));
+        event.addModifier(LHWeaponStrengthenAttributes.HEAVY, weightModifier(slot.getName(), heavy));
     }
 
     public static void addCurioWeight(CurioAttributeModifierEvent event) {
@@ -69,7 +69,7 @@ public final class ItemPunishmentTool {
         if (slot.cosmetic()) return;
         double heavy = profile(event.getItemStack(), client).heavy();
         if (heavy > 0) {
-            event.addModifier(LHMiracleRoadAttributes.HEAVY, weightModifier(curioSlot(slot.identifier(), slot.index()), heavy));
+            event.addModifier(LHWeaponStrengthenAttributes.HEAVY, weightModifier(curioSlot(slot.identifier(), slot.index()), heavy));
         }
     }
 
@@ -145,7 +145,7 @@ public final class ItemPunishmentTool {
     }
 
     private static EquipmentProfile fallback(Multimap<Attribute, AttributeModifier> modifiers, Attribute attribute, double scale) {
-        if (modifiers.containsKey(LHMiracleRoadAttributes.BURDEN)) return EMPTY;
+        if (modifiers.containsKey(LHWeaponStrengthenAttributes.BURDEN)) return EMPTY;
         double heavy = 0;
         for (AttributeModifier modifier : modifiers.get(attribute)) heavy = Math.max(0, modifier.getAmount() * scale);
         List<Requirement> requirements = attribute == Attributes.ATTACK_DAMAGE && heavy > 0
@@ -155,19 +155,19 @@ public final class ItemPunishmentTool {
     }
 
     public static void refreshEquipmentWeights(ServerPlayer player) {
-        AttributeInstance attribute = player.getAttribute(LHMiracleRoadAttributes.HEAVY);
+        AttributeInstance attribute = player.getAttribute(LHWeaponStrengthenAttributes.HEAVY);
         if (attribute == null) return;
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             UUID id = modifierId("weight/" + slot.getName());
             attribute.removeModifier(id);
-            for (AttributeModifier modifier : player.getItemBySlot(slot).getAttributeModifiers(slot).get(LHMiracleRoadAttributes.HEAVY)) {
+            for (AttributeModifier modifier : player.getItemBySlot(slot).getAttributeModifiers(slot).get(LHWeaponStrengthenAttributes.HEAVY)) {
                 if (id.equals(modifier.getId())) attribute.addTransientModifier(modifier);
             }
         }
     }
 
     public static void refreshCurioWeights(ServerPlayer player) {
-        AttributeInstance attribute = player.getAttribute(LHMiracleRoadAttributes.HEAVY);
+        AttributeInstance attribute = player.getAttribute(LHWeaponStrengthenAttributes.HEAVY);
         if (attribute == null) return;
         CuriosApi.getCuriosInventory(player).ifPresent(inventory ->
                 inventory.getCurios().forEach((type, handler) -> {
@@ -247,8 +247,8 @@ public final class ItemPunishmentTool {
             speed.removeModifier(LOAD_MODIFIER);
             return;
         }
-        AttributeInstance heavy = player.getAttribute(LHMiracleRoadAttributes.HEAVY);
-        AttributeInstance burden = player.getAttribute(LHMiracleRoadAttributes.BURDEN);
+        AttributeInstance heavy = player.getAttribute(LHWeaponStrengthenAttributes.HEAVY);
+        AttributeInstance burden = player.getAttribute(LHWeaponStrengthenAttributes.BURDEN);
         if (heavy == null || burden == null) return;
 
         LHMiracleRoadConfig.Common config = LHMiracleRoadConfig.COMMON;

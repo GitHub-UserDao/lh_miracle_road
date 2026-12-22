@@ -1,33 +1,26 @@
 package dev.lhkongyu.lhmiracleroad.event;
 
+import dev.lhkongyu.lhweaponstrengthen.api.*;
+
+
 import com.google.common.collect.Maps;
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
-import dev.lhkongyu.lhmiracleroad.abnormal.AbnormalTool;
-import dev.lhkongyu.lhmiracleroad.abnormal.BlackFlameDamageSource;
-import dev.lhkongyu.lhmiracleroad.attributes.AttributeInstanceAccess;
-import dev.lhkongyu.lhmiracleroad.attributes.DamageResistance;
-import dev.lhkongyu.lhmiracleroad.attributes.LHMiracleRoadAttributes;
+import dev.lhkongyu.lhweaponstrengthen.attributes.LHWeaponStrengthenAttributes;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerCurioProvider;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttribute;
 import dev.lhkongyu.lhmiracleroad.capability.PlayerOccupationAttributeProvider;
 import dev.lhkongyu.lhmiracleroad.config.LHMiracleRoadConfig;
 import dev.lhkongyu.lhmiracleroad.entity.player.PlayerSoulEntity;
-import dev.lhkongyu.lhmiracleroad.generator.SpellDamageTypes;
+import dev.lhkongyu.lhweaponstrengthen.generator.SpellDamageTypes;
 import dev.lhkongyu.lhmiracleroad.items.curio.talisman.ConsecratedCombatPlume;
 import dev.lhkongyu.lhmiracleroad.items.curio.talisman.HawkTalisman;
 import dev.lhkongyu.lhmiracleroad.items.curio.talisman.HuntingBowTalisman;
-import dev.lhkongyu.lhmiracleroad.items.gem.AttributeGem;
-import dev.lhkongyu.lhmiracleroad.registry.ItemsRegistry;
 import dev.lhkongyu.lhmiracleroad.tool.ItemPunishmentTool;
 import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
 import dev.lhkongyu.lhmiracleroad.tool.PlayerAttributeTool;
 import dev.lhkongyu.lhmiracleroad.tool.SoulAmounts;
 import dev.lhkongyu.lhmiracleroad.tool.SyncTool;
-import dev.lhkongyu.lhmiracleroad.tool.particle.ParticleTool;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -37,11 +30,9 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Arrow;
-import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -158,7 +149,7 @@ public class PlayerForgeEvent {
             Map<String, AttributeModifier> modifierMap = playerOccupationAttribute.getAttributeModifier();
             if (modifierMap == null || modifierMap.isEmpty()) return;
 
-            player.getAttribute(LHMiracleRoadAttributes.BURDEN).setBaseValue(LHMiracleRoadConfig.COMMON.INIT_BURDEN.get());
+            player.getAttribute(LHWeaponStrengthenAttributes.BURDEN).setBaseValue(LHMiracleRoadConfig.COMMON.INIT_BURDEN.get());
             for (String key : modifierMap.keySet()) {
                 Attribute attribute = LHMiracleRoadTool.stringConversionAttribute(key);
                 AttributeInstance instance = attribute == null ? null : player.getAttribute(attribute);
@@ -173,19 +164,6 @@ public class PlayerForgeEvent {
             SyncTool.synchronizationClient(playerOccupationAttribute, (ServerPlayer) player);
         }
     }
-
-    private static double attributeMultiplier(Player player, DamageSource source) {
-        double multiplier = player.getAttributeValue(LHMiracleRoadAttributes.DAMAGE_ADDITION);
-        if (LHMiracleRoadTool.isMagicDamageTypes(source)) {
-            AttributeInstance magic = player.getAttribute(LHMiracleRoadAttributes.MAGIC_DAMAGE_ADDITION);
-            if (magic != null) {
-                multiplier *= ((AttributeInstanceAccess) magic)
-                        .lh_miracle_road$computeIncreasedValueForInitial(magic.getBaseValue() > 0 ? 0 : 1);
-            }
-        }
-        return multiplier * AbnormalTool.damageMultiplier(player, source);
-    }
-
     private static double curioMultiplier(Player player, LivingEntity target, DamageSource source) {
         return player.getCapability(PlayerCurioProvider.PLAYER_CURIO_PROVIDER).map(curio -> {
             double multiplier = 1.0;
@@ -198,55 +176,7 @@ public class PlayerForgeEvent {
         }).orElse(1.0);
     }
 
-    private static double criticalMultiplier(Player player, LivingEntity target, DamageSource source) {
-        if (AbnormalTool.isAbnormalDamageTypes(source)) return 1.0;
-        double damage = player.getAttributeValue(LHMiracleRoadAttributes.CRITICAL_HIT_DAMAGE);
-        boolean falling = player.fallDistance > 0.0F && !player.onGround() && !player.isInWater()
-                && !player.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS) && !player.isPassenger();
-        if (falling && !LHMiracleRoadTool.isMagicDamageTypes(source)) {
-            ItemStack weapon = player.getMainHandItem();
-            if (weapon.is(ItemsRegistry.HAMMER_IRON.get()) || weapon.is(ItemsRegistry.HAMMER_NETHERITE.get())
-                    || weapon.is(ItemsRegistry.HAMMER_ANCIENT.get())) {
-                damage += 0.5;
-            }
-            // 沿用原版下落暴击的倍率补偿。
-            return damage / 1.5;
-        }
-        if (!LHMiracleRoadTool.percentageProbability(player.getAttributeValue(LHMiracleRoadAttributes.CRITICAL_HIT_RATE))) {
-            return 1.0;
-        }
-        if (player instanceof ServerPlayer serverPlayer) {
-            ParticleTool.spawnCriticalHit(serverPlayer, target, source);
-            serverPlayer.serverLevel().playSound(null, target.getX(), target.getY(), target.getZ(),
-                    SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.5F, 1.0F);
-        }
-        return damage;
-    }
-
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void damageAddition(LivingDamageEvent event) {
-        if (event.isCanceled()) return;
-        DamageSource source = event.getSource();
-        LivingEntity target = event.getEntity();
-        if (source.getEntity() instanceof Player player) {
-            double current = event.getAmount();
-            // 固定魔法伤害先计入基数，宝石附伤已在生成时计算过该属性。
-            if (LHMiracleRoadTool.isMagic(source) && !(source instanceof AttributeGem.MagicAttributeSource)) {
-                AttributeInstance magic = player.getAttribute(LHMiracleRoadAttributes.MAGIC_ATTRIBUTE_DAMAGE);
-                if (magic != null) {
-                    current = ((AttributeInstanceAccess) magic).lh_miracle_road$computeIncreasedValueForInitial(current);
-                }
-            }
-
-            double attributes = attributeMultiplier(player, source);
-            double curios = curioMultiplier(player, target, source);
-            double critical = criticalMultiplier(player, target, source);
-            event.setAmount((float) (current * attributes * curios * critical));
-
-            if (event.getSource().is(SpellDamageTypes.FLAME_MAGIC) && !(event.getSource() instanceof BlackFlameDamageSource)) {
-                AbnormalTool.attackAbnormalBurnBuildup(target, player,event.getAmount());
-            }
-
+    private static void afterAttack(Player player, LivingDamageEvent event) {
             if (event.getSource().is(SpellDamageTypes.SOUL_MAGIC)) {
                 Optional<PlayerOccupationAttribute> optional =
                         player.getCapability(PlayerOccupationAttributeProvider.PLAYER_OCCUPATION_ATTRIBUTE_PROVIDER).resolve();
@@ -260,18 +190,8 @@ public class PlayerForgeEvent {
                 }
             }
         }
-
-        event.setAmount(DamageResistance.reduce(target, event.getSource(), event.getAmount()));
-
-        //玩家受到伤害最后计算
-        if (target instanceof ServerPlayer player) {
-            AttributeInstance attributeInstance = player.getAttribute(LHMiracleRoadAttributes.DAMAGE_REDUCTION);
-            if (attributeInstance != null) {
-                double damageReduction = Math.max(1 - attributeInstance.getValue() + 1,0.1);
-                float damage = (float) (event.getAmount() * damageReduction);
-                event.setAmount(damage);
-            }
-            //饰品伤害减免
+    private static void afterDefense(LivingDamageEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
             player.getCapability(PlayerCurioProvider.PLAYER_CURIO_PROVIDER).ifPresent(playerCurio -> {
                 if (playerCurio.isEquipConsecratedCombatPlume()){
                     ConsecratedCombatPlume.damageReduction(player, event);
@@ -279,14 +199,7 @@ public class PlayerForgeEvent {
             });
         }
     }
-
-//    @SubscribeEvent
-//    public static void onArrowLoose(ArrowLooseEvent event) {
-//        Player player = event.getEntity();
-//        AttributeInstance attr = player.getAttribute(LHMiracleRoadAttributes.BOW_MINING_SPEED);
-//        if (attr != null) {
-//            float speed = (float) attr.getValue();
-//            event.setCharge((int) (event.getCharge() * speed));
-//        }
-//    }
+    public static void connect() {
+        CombatHooks.register(PlayerForgeEvent::curioMultiplier, PlayerForgeEvent::afterAttack, PlayerForgeEvent::afterDefense);
+    }
 }

@@ -44,7 +44,7 @@
     "allowRepeat": true,
     "entries": [
       {
-        "item": "lhmiracleroad:meteoric_iron_fragment",
+        "item": "lhweaponstrengthen:meteoric_iron_fragment",
         "weight": 1,
         "min": 2,
         "max": 5,
@@ -134,7 +134,7 @@
     "allowRepeat": true,
     "entries": [
       {
-        "item": "lhmiracleroad:meteoric_iron_big_fragment",
+        "item": "lhweaponstrengthen:meteoric_iron_big_fragment",
         "weight": 1,
         "min": 1,
         "max": 2,
@@ -152,7 +152,7 @@
     "allowRepeat": true,
     "entries": [
       {
-        "item": "lhmiracleroad:whetstone",
+        "item": "lhweaponstrengthen:whetstone",
         "weight": 1,
         "min": 1,
         "max": 3,
@@ -170,7 +170,7 @@
     "allowRepeat": true,
     "entries": [
       {
-        "item": "lhmiracleroad:meteoric_iron_block",
+        "item": "lhweaponstrengthen:meteoric_iron_block",
         "weight": 1,
         "min": 1,
         "max": 2,
@@ -278,7 +278,7 @@
     "allowRepeat": false,
     "entries": [
       {
-        "item": "lhmiracleroad:flame_dust",
+        "item": "lhweaponstrengthen:flame_dust",
         "weight": 1,
         "min": 1,
         "max": 3,
@@ -286,7 +286,7 @@
         "luckWeight": 0.0
       },
       {
-        "item": "lhmiracleroad:lightning_dust",
+        "item": "lhweaponstrengthen:lightning_dust",
         "weight": 1,
         "min": 1,
         "max": 3,
@@ -294,7 +294,7 @@
         "luckWeight": 0.0
       },
       {
-        "item": "lhmiracleroad:dark_dust",
+        "item": "lhweaponstrengthen:dark_dust",
         "weight": 1,
         "min": 1,
         "max": 3,
@@ -302,7 +302,7 @@
         "luckWeight": 0.0
       },
       {
-        "item": "lhmiracleroad:blood_dust",
+        "item": "lhweaponstrengthen:blood_dust",
         "weight": 1,
         "min": 1,
         "max": 3,
@@ -310,7 +310,7 @@
         "luckWeight": 0.0
       },
       {
-        "item": "lhmiracleroad:ice_dust",
+        "item": "lhweaponstrengthen:ice_dust",
         "weight": 1,
         "min": 1,
         "max": 3,
@@ -318,7 +318,7 @@
         "luckWeight": 0.0
       },
       {
-        "item": "lhmiracleroad:poison_dust",
+        "item": "lhweaponstrengthen:poison_dust",
         "weight": 1,
         "min": 1,
         "max": 3,
@@ -326,7 +326,7 @@
         "luckWeight": 0.0
       },
       {
-        "item": "lhmiracleroad:holy_dust",
+        "item": "lhweaponstrengthen:holy_dust",
         "weight": 1,
         "min": 1,
         "max": 3,
@@ -334,7 +334,7 @@
         "luckWeight": 0.0
       },
       {
-        "item": "lhmiracleroad:soul_dust",
+        "item": "lhweaponstrengthen:soul_dust",
         "weight": 1,
         "min": 1,
         "max": 3,
@@ -342,7 +342,7 @@
         "luckWeight": 0.0
       },
       {
-        "item": "lhmiracleroad:repair_light_dust",
+        "item": "lhweaponstrengthen:repair_light_dust",
         "weight": 1,
         "min": 1,
         "max": 3,
@@ -350,7 +350,7 @@
         "luckWeight": 0.0
       },
       {
-        "item": "lhmiracleroad:sakura_dust",
+        "item": "lhweaponstrengthen:sakura_dust",
         "weight": 1,
         "min": 1,
         "max": 3,
@@ -358,7 +358,7 @@
         "luckWeight": 0.0
       },
       {
-        "item": "lhmiracleroad:black_flame_dust",
+        "item": "lhweaponstrengthen:black_flame_dust",
         "weight": 1,
         "min": 1,
         "max": 3,
@@ -376,7 +376,7 @@
     "allowRepeat": true,
     "entries": [
       {
-        "item": "lhmiracleroad:meteoric_iron_gravel",
+        "item": "lhweaponstrengthen:meteoric_iron_gravel",
         "weight": 8,
         "min": 1,
         "max": 2,
@@ -384,7 +384,7 @@
         "luckWeight": 0.0
       },
       {
-        "item": "lhmiracleroad:meteoric_iron_gem",
+        "item": "lhweaponstrengthen:meteoric_iron_gem",
         "weight": 2,
         "min": 1,
         "max": 1,
@@ -392,7 +392,7 @@
         "luckWeight": 0.0
       },
       {
-        "item": "lhmiracleroad:meteorite_disk",
+        "item": "lhweaponstrengthen:meteorite_disk",
         "weight": 1,
         "min": 1,
         "max": 1,
