@@ -17,8 +17,10 @@ import net.minecraft.resources.ResourceLocation;
 public final class RoadIntegration {
     public static void register() {
         PlayerForgeEvent.connect();
+        // 每次计算时读取奇迹之路的当前击杀公式，配置重载后立即生效。
+        CombatHooks.registerSoulDamageScore(LHMiracleRoadTool::evaluateSoulReward);
         PodiumApi.registerLoot(LootEquipmentUpgrades::apply);
-        PodiumApi.registerCurrency(new PodiumApi.Currency() {
+        PodiumApi.Currency souls = new PodiumApi.Currency() {
             public long balance(Player player) {
                 return player.getCapability(PlayerOccupationAttributeProvider.PLAYER_OCCUPATION_ATTRIBUTE_PROVIDER)
                         .map(data -> data.getOccupationExperience()).orElse(0L);
@@ -33,7 +35,9 @@ public final class RoadIntegration {
             public Component insufficient() {
                 return Component.translatable("tooltip.lhweaponstrengthen.weapon_podium.soul_not_sufficient");
             }
-        });
+        };
+        PodiumApi.registerCurrency(souls);
+        CombatHooks.registerSoulBalance(souls::balance);
         PodiumApi.register(new ResourceLocation("lhmiracleroad","mysterious_runestone"), new PodiumApi.Process() {
             public int cost(ItemStack base) { return 5000; }
             public WeaponPodiumError validate(ItemStack base, ItemStack hammer) {
