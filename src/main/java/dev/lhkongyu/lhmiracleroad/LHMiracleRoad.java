@@ -22,6 +22,7 @@ import org.slf4j.Logger;
 @Mod.EventBusSubscriber(modid = LHMiracleRoad.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class LHMiracleRoad
 {
+
     public static final String MODID = "lhmiracleroad";
     public static final Logger LOGGER = LogUtils.getLogger();
 
