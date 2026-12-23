@@ -329,7 +329,7 @@
   "lhmiracleroad.instructions.reset.occupation": "%s reset occupation success",
   "lhmiracleroad.instructions.prompt": "%s Select first occupation",
   "lhmiracleroad.instructions.attribute_max_level.set": "%s attribute level max %s",
-  "itemGroup.lhmiracleroad.items": "miracle road",
+  "itemGroup.lhmiracleroad.items": "lhmiracleroad",
   "item.lhmiracleroad.broken_soul": "broken soul",
   "item.lhmiracleroad.group_soul": "group soul",
   "item.lhmiracleroad.evil_soul": "evil soul",

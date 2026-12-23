@@ -32,7 +32,7 @@ public class LHMiracleRoad
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, LHMiracleRoadConfig.COMMON_SPEC);
         ModLoadingContext.get().registerConfig(ModConfig.Type.CLIENT, LHMiracleRoadConfig.CLIENT_SPEC);
         PlayerChannel.register();
-        ConfigModules.register(MODID, "LH Miracle Road", dev.lhkongyu.lhmiracleroad.config.editor.ConfigEditorService::open);
+        ConfigModules.register(MODID, "itemGroup.lhmiracleroad.items", dev.lhkongyu.lhmiracleroad.config.editor.ConfigEditorService::open);
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         ItemsRegistry.register(bus);
         TabsRegistry.register(bus);

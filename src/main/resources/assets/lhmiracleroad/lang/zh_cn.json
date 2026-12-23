@@ -335,7 +335,7 @@
   "lhmiracleroad.instructions.reset.occupation": "%s 重置职业成功",
   "lhmiracleroad.instructions.prompt": "%s 请先选择职业",
   "lhmiracleroad.instructions.attribute_max_level.set": "%s 属性最大等级 %s",
-  "itemGroup.lhmiracleroad.items": "奇迹之路",
+  "itemGroup.lhmiracleroad.items": "LH的魂系加点",
   "item.lhmiracleroad.broken_soul": "残破之魂",
   "item.lhmiracleroad.group_soul": "残破群魂",
   "item.lhmiracleroad.evil_soul": "恶魂",

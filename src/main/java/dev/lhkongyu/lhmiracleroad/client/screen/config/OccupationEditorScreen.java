@@ -86,7 +86,7 @@ public final class OccupationEditorScreen extends Screen {
     private Pane draggingPane;
 
     OccupationEditorScreen(ConfigEditorScreen editor) {
-        super(words("Config editor", "配置编辑器"));
+        super(Component.translatable("itemGroup.lhmiracleroad.items"));
         this.editor = editor;
     }
 
