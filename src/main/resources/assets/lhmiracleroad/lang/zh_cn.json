@@ -363,6 +363,7 @@
   "item.lhmiracleroad.death_soul.tooltip.details.2": "使用时获得 %s 技能点，基础成功率为 50%%，成功时持有灵魂变为 %s 倍",
   "item.lhmiracleroad.death_soul.tooltip.details.3": "失败时将祭奠你所有的灵魂...",
   "item.lhmiracleroad.death_soul.prompt": "未满足要求",
+  "item.lhmiracleroad.soul": "+%s 灵魂",
   "item.lhmiracleroad.soon_elapse_soul": "即将逝去的灵魂",
   "item.lhmiracleroad.incomplete_soul": "不完整的灵魂",
   "item.lhmiracleroad.large_block_soul": "大块灵魂",
