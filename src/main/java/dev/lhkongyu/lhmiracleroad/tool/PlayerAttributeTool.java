@@ -105,7 +105,8 @@ public class PlayerAttributeTool {
         if (attributeId == null || attributeId.isBlank()) return null;
         String namespace = reward.getMod_id();
         if (namespace == null || namespace.isBlank()) namespace = "minecraft";
-        ResourceLocation id = ResourceLocation.tryParse(attributeId.contains(":") ? attributeId : namespace + ":" + attributeId);
+        String name = attributeId.contains(":") ? attributeId : namespace + ":" + attributeId;
+        ResourceLocation id = ResourceLocation.tryParse(LHMiracleRoadTool.attributeId(name));
         if (id == null) return null;
         Attribute attribute = ForgeRegistries.ATTRIBUTES.getValue(id);
         if (attribute == null && id.getNamespace().equals("minecraft") && !id.getPath().contains(".")) {

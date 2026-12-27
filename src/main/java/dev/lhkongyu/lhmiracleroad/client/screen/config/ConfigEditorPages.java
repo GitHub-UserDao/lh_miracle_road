@@ -376,7 +376,7 @@ final class ConfigEditorPages {
                     Component.translatable("attribute.name.generic." + key);
             case "burden", "critical_hit_rate", "critical_hit_damage", "magic_damage_addition",
                     "damage_reduction", "soul_increase", "healing", "jump", "ranged_damage", "abnormal_damage", "abnormal_buildup" ->
-                    Component.translatable("attribute.name.lhmiracleroad." + key);
+                    Component.translatable("attribute.name.lhweaponstrengthen." + key);
             case "level" -> local("属性等级加成", "Bonus attribute levels");
             case "buff_level" -> local("效果增幅（从 0 起）", "Effect amplifier (starts at 0)");
             case "hunter_mark_max_addition" -> local("狩猎印记上限", "Maximum hunter marks");

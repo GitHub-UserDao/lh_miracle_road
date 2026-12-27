@@ -3,6 +3,7 @@ package dev.lhkongyu.lhmiracleroad.items.trophy;
 import com.google.common.reflect.TypeToken;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import dev.lhkongyu.lhmiracleroad.LHMiracleRoad;
 import dev.lhkongyu.lhmiracleroad.config.BundledDefaults;
@@ -48,7 +49,7 @@ public class TrophyManager {
             clientData = null;
         } else {
             Map<String, List<TrophyData>> replacement = new HashMap<>();
-            json.entrySet().forEach(entry -> replacement.put(entry.getKey(), GSON.fromJson(entry.getValue(), GROUPS)));
+            json.entrySet().forEach(entry -> replacement.put(entry.getKey(), readGroups(entry.getValue().getAsJsonArray())));
             clientData = Map.copyOf(replacement);
         }
         DISPLAY_CACHE.clear();
@@ -75,15 +76,18 @@ public class TrophyManager {
         Path file = PATH.resolve(type + ".json");
         BundledDefaults.install("trophy/" + type + ".json", file);
         try (Reader reader = Files.newBufferedReader(file)) {
-            List<TrophyData> data = GSON.fromJson(reader, GROUPS);
-            if (data == null)
-                data = new ArrayList<>();
-            for (TrophyData trophyData : data) {
-                if (trophyData.entries == null)
-                    trophyData.entries = new ArrayList<>();
-            }
-            return data;
+            return readGroups(GSON.fromJson(reader, JsonArray.class));
         }
+    }
+
+    private static List<TrophyData> readGroups(JsonArray groups) {
+        if (groups == null) return new ArrayList<>();
+        TrophyEntry.resolveLegacyItems(groups);
+        List<TrophyData> data = GSON.fromJson(groups, GROUPS);
+        for (TrophyData group : data) {
+            if (group.entries == null) group.entries = new ArrayList<>();
+        }
+        return data;
     }
 
     public static List<ItemStack> getRewards(String type, float luck) {

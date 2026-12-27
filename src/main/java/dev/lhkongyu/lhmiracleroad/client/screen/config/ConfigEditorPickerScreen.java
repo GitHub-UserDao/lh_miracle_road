@@ -1,5 +1,6 @@
 package dev.lhkongyu.lhmiracleroad.client.screen.config;
 
+import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -8,10 +9,8 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -103,8 +102,7 @@ final class ConfigEditorPickerScreen extends Screen {
     }
 
     static Choice namedChoice(String value) {
-        ResourceLocation id = ResourceLocation.tryParse(value);
-        var attribute = id == null ? null : ForgeRegistries.ATTRIBUTES.getValue(id);
+        var attribute = LHMiracleRoadTool.stringConversionAttribute(value);
         Component label = attribute == null ? Component.literal(value)
                 : Component.translatableWithFallback(attribute.getDescriptionId(), value);
         return new Choice(value, label);

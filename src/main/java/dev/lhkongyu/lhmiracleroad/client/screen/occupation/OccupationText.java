@@ -1,6 +1,7 @@
 package dev.lhkongyu.lhmiracleroad.client.screen.occupation;
 
 import dev.lhkongyu.lhmiracleroad.config.occupation.Occupation;
+import dev.lhkongyu.lhmiracleroad.tool.LHMiracleRoadTool;
 import dev.lhkongyu.lhmiracleroad.tool.ResourceLocationTool;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
@@ -27,10 +28,11 @@ public final class OccupationText {
         if (id == null) return fallback;
 
         Language language = Language.getInstance();
-        String key = "attribute.name." + id.getNamespace() + "." + id.getPath();
+        String mapped = LHMiracleRoadTool.attributeId(id.toString());
+        String key = "attribute.name." + mapped.replace(':', '.');
         if (language.has(key)) return Component.translatable(key);
 
-        var attribute = ForgeRegistries.ATTRIBUTES.getValue(id);
+        var attribute = LHMiracleRoadTool.stringConversionAttribute(mapped);
         // 旧版奖励配置中的原版属性可能省略 generic. 前缀。
         if (attribute == null && "minecraft".equals(id.getNamespace()) && !id.getPath().contains(".")) {
             attribute = ForgeRegistries.ATTRIBUTES.getValue(new ResourceLocation("minecraft", "generic." + id.getPath()));

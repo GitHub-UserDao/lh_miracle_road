@@ -80,7 +80,7 @@ public final class ShowGuiAttributeConfig {
     }
 
     public static Attribute resolveAttribute(String name) {
-        ResourceLocation id = ResourceLocation.tryParse(name);
+        ResourceLocation id = ResourceLocation.tryParse(LHMiracleRoadTool.attributeId(name));
         if (id == null || id.getPath().isEmpty()) return null;
         if (name.contains(":")) {
             Attribute registered = ForgeRegistries.ATTRIBUTES.getValue(id);

@@ -12,6 +12,7 @@ import dev.lhkongyu.lhmiracleroad.config.ShowGuiAttributeConfig;
 import dev.lhkongyu.lhmiracleroad.config.occupation.OccupationConfig;
 import dev.lhkongyu.lhmiracleroad.config.SoulItemConfig;
 import dev.lhkongyu.lhmiracleroad.config.curio.CurioConfig;
+import dev.lhkongyu.lhmiracleroad.items.trophy.TrophyEntry;
 
 import dev.lhkongyu.lhweaponstrengthen.config.strengthen.ItemMagicStaff;
 
@@ -307,6 +308,7 @@ final class ConfigEditorStorage {
     private static JsonArray editorArray(Map<Path, byte[]> files, Path directory, String key) throws IOException {
         Path file = directory.resolve(key + ".json");
         JsonArray rows = array(parse(files, file), file);
+        if (directory.equals(TROPHIES)) TrophyEntry.resolveLegacyItems(rows);
         if (directory.equals(STRENGTHEN) && !"soul_costs".equals(key)) {
             for (JsonElement element : rows) {
                 if ("magic_staffs".equals(key) && element instanceof JsonObject row
